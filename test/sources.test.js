@@ -97,8 +97,8 @@ test('여러 출처 수집: 실패한 출처는 지난 공고 유지, 중복 제
 test('양산노인일자리창출지원센터 취업정보: 진행상황 열, 짧은 제목, 센터 연락처 기본값', async () => {
   const B = require('../lib/sources/board');
   const rows = B.parseBoardList(fx('yangsansj-list.html').toString(), 'https://yangsansj.or.kr/yss/work/w03.do');
-  assert.deepEqual(rows.map(r => [r.title, r.date, r.stateText]), [['미화직 모집', '20261127', '모집중'], ['조리사 모집', '20261127', '모집중'], ['경비직 모집', '20261002', '마감']]);
-  assert.equal(rows[0].url, 'https://yangsansj.or.kr/yss/work/w03.do?mode=view&idx=40211');
+  assert.deepEqual(rows.filter(r => r.date).map(r => [r.title, r.date, r.stateText]), [['미화직 모집', '20261127', '모집중'], ['조리사 모집', '20261127', '모집중'], ['경비직 모집', '20261002', '마감']]);
+  assert.equal(rows.find(r => r.date).url, 'https://yangsansj.or.kr/yss/work/w03.do?mode=view&idx=40211'); assert.ok(rows.some(r => r.title === '구인/구직' && !r.date)); // 메뉴 줄은 목록엔 있지만 수집에서 빠짐
   const fetchImpl = async url => { const b = String(url).includes('mode=view') ? fx('yangsansj-detail.html') : fx('yangsansj-list.html'); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
   const src = B.createBoardSource({ id: 'yangsansj', name: '센터', lists: B.YANGSANSJ_LISTS, fetchImpl, defaults: { phone: '055-392-5651', who: '어르신 대상' } });
   const { jobs, report } = await src.collect(NOW);

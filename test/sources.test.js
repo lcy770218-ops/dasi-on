@@ -181,3 +181,13 @@ test('공고문 PDF: 글자 꺼내기 → 접수기간·인원·급여·자격·
   assert.equal(j.attachments.length, 2);
   assert.match(j.note, /시험사업단 참여자 모집 공고/);
 });
+
+test('양산시청 상세: 제목 아래 담당 부서·연락처를 읽고, 접수 시간을 근무시간으로 착각하지 않는다', () => {
+  const d = Y.parseDetail(fx('yangsan-detail-meta.html').toString(), 'https://www.yangsan.go.kr/portal/saeol/gosi/view.do');
+  assert.deepEqual(d.meta, { dept: '동면', phone: '055-392-7104', clerk: '김지윤' });
+  const j = Y.toJob({ id: '80578', title: '2027년 동면 공중화장실 기간제 근로자 채용 공고', date: '20261201', url: 'u' }, { text: d.body, attachments: d.attachments, meta: d.meta }, '양산시청', new Date('2026-12-03T03:00:00Z'));
+  assert.equal(j.phone, '055-392-7104'); assert.equal(j.clerk, '동면 김지윤'); assert.equal(j.org, '양산시 동면');
+  assert.equal(j.timeText, ''); assert.equal(j.slot, null); // "5. 접수기간 : … 09:00~18:00" 은 접수 시간
+  assert.equal(j.people, 11); assert.equal(j.deadline, '20261210');
+  assert.equal(j.attachments.length, 1);
+});

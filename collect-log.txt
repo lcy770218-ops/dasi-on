@@ -1,10 +1,10 @@
-지난 결과 40건에서 이어서 모읍니다 (2026-12-03T11:02:00.614Z)
-수집 출처: 노인일자리 (한국노인인력개발원)(키 없음), 양산시청, 양산노인일자리창출지원센터, 양산시청 구인정보, 고용24(키 없음)
+지난 결과 40건에서 이어서 모읍니다 (2026-12-03T11:04:09.874Z)
+수집 출처: 노인일자리 (한국노인인력개발원)(키 없음), 양산시청, 양산노인일자리창출지원센터, 양산시청 구인정보, 양산시니어클럽, 양산시노인복지관, 웅상종합사회복지관, 양산시복지재단, 고용24(키 없음)
 공고를 모으는 중… (처음에는 몇 분 걸릴 수 있어요)
 양산시청: 첨부 2027 문화예술단 지도강사 채용 공고문.hwpx 를 읽지 못했습니다 - fetch failed
 양산시청: 첨부 서버에 접속되지 않아 이번에는 첨부를 건너뜁니다
 수집 완료 - 양산시청: 30건 (54초)
-수집 완료 - 양산노인일자리창출지원센터: 10건 (5초)
+수집 완료 - 양산노인일자리창출지원센터: 10건 (6초)
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
@@ -15,9 +15,20 @@
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
-수집 완료 - 양산시청 구인정보: 2건 (9초)
+수집 완료 - 양산시청 구인정보: 2건 (8초)
+수집 완료 - 양산시니어클럽: 3건 (3초)
+양산시노인복지관 공지사항 목록 실패: fetch failed
+양산시노인복지관 채용공고 목록 실패: fetch failed
+수집 실패 - 양산시노인복지관: UNREACHABLE fetch failed / fetch failed
+수집 완료 - 웅상종합사회복지관: 0건 (6초)
+양산시복지재단 채용공고 목록 실패: fetch failed
+수집 실패 - 양산시복지재단: UNREACHABLE fetch failed
   ✓ 양산시청: 30건
   ✓ 양산노인일자리창출지원센터: 10건
   ✓ 양산시청 구인정보: 2건
-결과를 /tmp/out/jobs.json 에 저장했습니다: 40건
-완료: 40건.
+  ✓ 양산시니어클럽: 3건
+  ✗ 양산시노인복지관: UNREACHABLE: fetch failed / fetch failed
+  ✓ 웅상종합사회복지관: 0건
+  ✗ 양산시복지재단: UNREACHABLE: fetch failed
+결과를 /tmp/out/jobs.json 에 저장했습니다: 43건
+완료: 43건.

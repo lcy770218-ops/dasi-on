@@ -71,7 +71,7 @@ const CATS = [
   { id: 'safe', name: '안전·교통', icon: 'shield', desc: '등하교·교통 안내', titles: ['어린이 등하교 안전지킴이', '교통안전 안내', '산불 감시', '공원 순찰'] },
   { id: 'care', name: '돌봄·복지', icon: 'heart', desc: '안부·말벗·보육', titles: ['홀몸어르신 안부 확인', '노노케어 활동', '어린이집 보조교사', '경로당 운영 도우미'] },
   { id: 'food', name: '조리·급식', icon: 'utensils', desc: '급식·반찬 나눔', titles: ['경로당 급식 도우미', '학교 배식 보조', '반찬 나눔 조리', '도시락 배달 준비'] },
-  { id: 'fac', name: '시설·경비', icon: 'building', desc: '공공시설·주차장', titles: ['공공시설 관리', '공영주차장 관리', '체육시설 관리 보조', '아파트 경비 보조'] },
+  { id: 'fac', name: '시설·경비', icon: 'building', desc: '시설관리·경비·수리', titles: ['공공시설 관리', '공영주차장 관리', '체육시설 관리 보조', '아파트 경비 보조'] },
   { id: 'adm', name: '행정·사무', icon: 'file', desc: '민원 안내·자료 정리', titles: ['행정업무 보조', '주민센터 민원 안내', '작은도서관 정리 보조', '공공 자료 정리'] },
   { id: 'edu', name: '교육·강사', icon: 'cap', desc: '학습·독서 지도', titles: ['방과후 학습 지도', '어린이 독서 지도', '한글 교실 강사', '아동센터 학습 멘토'] },
   { id: 'culture', name: '문화·관광', icon: 'landmark', desc: '문화해설·행사', titles: ['문화관광해설 보조', '박물관 전시 안내', '마을 축제 진행 보조', '역사 탐방 안내'] },
@@ -144,7 +144,7 @@ function freshen(v) {
   if (v === 'talent') S.talents = null;
   if (v === 'talentAdd') { S.talentDraft = ''; S.polish = { text: '', method: '', busy: false }; }
   if (v === 'hire') S.hire.list = null;
-  if (v === 'contact' || v === 'talentHub') { S.offers = null; S.sent = null; }
+  if (['contact', 'received', 'sent', 'talentHub'].includes(v)) { S.offers = null; S.sent = null; }
 }
 function go(v, p) {
   stopListening();
@@ -272,17 +272,19 @@ V.find = () => `${header()}
     ${bigCard('data-act="nav" data-v="time"', 'cal', '<em>요일·시간별</em><br>일자리', '원하는 요일과 시간으로 찾아요')}
   </main>${tabs('home')}`;
 
-/* 재능연결은행: 1 경력 등록 · 2 인재 찾기 · 3 제안·연락 (가입은 필요할 때만 묻는다) */
+/* 재능연결은행: 내 경력 등록 · 인재 찾기 · 받은 제안 · 보낸 제안 (가입은 필요할 때만 묻는다) */
 V.talentHub = () => {
   if (S.me && (S.offers === null || S.sent === null)) loadContact().then(() => { if (cur().v === 'talentHub') rerenderKeepScroll(); });
-  const news = S.me && S.offers && S.sent ? S.offers.filter(o => !o.readAt).length + S.sent.filter(o => o.newAnswer).length : 0;
+  const unread = S.me && S.offers ? S.offers.filter(o => !o.readAt).length : 0;
+  const answers = S.me && S.sent ? S.sent.filter(o => o.newAnswer).length : 0;
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>재능연결</em>은행</h1><p>봉사를 넘어, 경력이 소득이 되는 재취업 연결</p></div>
-    ${bigCard('data-act="nav" data-v="talent"', 'award', '1. <em>경력</em> 등록', '내 경력을 남기면 일자리 제안이 와요')}
-    ${bigCard('data-act="nav" data-v="hire"', 'search', '2. <em>인재</em> 찾기', '경력을 보고 일자리를 제안해요')}
-    ${bigCard('data-act="nav" data-v="contact"', 'phone', '3. <em>제안</em>·연락', news ? `새 소식 ${news}건 · 받은 제안 · 보낸 제안` : '받은 제안 · 보낸 제안 확인', '', news || '')}
-    <p class="small" style="text-align:center">${S.me ? esc(S.me.name) + '님으로 이용 중이에요.' : '경력 등록, 제안·연락은 가입 후 쓸 수 있어요.'}</p>
+    ${bigCard('data-act="nav" data-v="talent"', 'award', '내 <em>경력</em> 등록', '일을 찾는 분 · 경력을 남기면 제안이 와요')}
+    ${bigCard('data-act="nav" data-v="hire"', 'search', '<em>인재</em> 찾기', '사람을 구하는 분 · 경력을 보고 제안해요')}
+    ${bigCard('data-act="nav" data-v="received"', 'phone', '받은 <em>제안</em>', unread ? `새 제안 ${unread}건이 있어요` : '나에게 온 일자리 제안', '', unread || '')}
+    ${bigCard('data-act="nav" data-v="sent"', 'file', '보낸 <em>제안</em>', answers ? `새 답 ${answers}건이 있어요` : '내가 보낸 제안의 답', '', answers || '')}
+    <p class="small" style="text-align:center">${S.me ? esc(S.me.name) + '님으로 이용 중이에요.' : '인재 찾기는 가입 없이 둘러볼 수 있어요.'}</p>
   </main>${tabs('home')}`;
 };
 
@@ -376,11 +378,11 @@ V.job = p => {
 };
 
 /* ---- 재능연결은행 ---- */
-const FIELD_NAMES = ['교육·강의', '운전·운송', '사무·회계', '기술·수리', '요리·조리', '돌봄·상담', '농업·원예', '기타'];
+const FIELD_NAMES = CATS.map(c => c.name); // 경력 분야 = 일자리 업종 (같은 12개)
 const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['정중히 거절', 'closed'] };
 const statusPill = st => { const [t, c] = STATUS_TEXT[st] || STATUS_TEXT.sent; return `<span class="pill ${c}">${t}</span>`; };
 const loadingView = title => `${header()}<main class="screen"><div class="page-h"><h1>${title}</h1><p>불러오는 중이에요…</p></div></main>${tabs('home')}`;
-const NEEDS_LOGIN = ['talent', 'talentAdd', 'contact', 'offerNew'];
+const NEEDS_LOGIN = ['talent', 'talentAdd', 'contact', 'received', 'sent', 'offerNew'];
 
 /* 1. 경력 등록 (가입 후) */
 V.talent = () => {
@@ -421,8 +423,9 @@ V.hire = () => {
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="tag">${esc(t.field)}</span><span class="small">${esc(t.who)}</span></div>
       <strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
       ${t.text !== t.title ? `<p class="note-text small">${esc(t.text)}</p>` : ''}
+      ${t.mine ? '<p class="small"><span class="pill open">내 경력</span> 다른 분에게는 이렇게 보여요. 내 경력에는 제안할 수 없어요.</p>' : `
       ${t.myOffer ? `<p>${statusPill(t.myOffer)}</p>` : ''}
-      ${t.myOffer === 'sent' ? '' : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${t.myOffer ? '다시 제안하기' : '이 분께 일자리 제안하기'}</button>`}
+      ${t.myOffer === 'sent' ? '' : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${t.myOffer ? '다시 제안하기' : '이 분께 일자리 제안하기'}</button>`}`}
     </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>다른 분이 경력을 등록하면 여기에 보여요.</div>'}
   </main>${tabs('home')}`;
 };
@@ -446,27 +449,19 @@ V.offerNew = p => {
   </main>${tabs('home')}`;
 };
 
-/* 3. 제안·연락 (받은 제안 + 보낸 제안) */
-V.contact = () => {
-  if (S.offers === null || S.sent === null) { loadContact(); return loadingView('<em>제안</em>·연락'); }
-  const waiting = S.offers.filter(o => o.status === 'sent').length;
-  return `${header()}
-  <main class="screen">
-    <div class="page-h"><h1><em>제안</em>·연락</h1><p>받은 제안에 답하고, 보낸 제안의 답을 확인해요.</p></div>
-    <p class="hint">내가 받은 제안을 열어 보면 보낸 사람에게 '읽음'으로 보여요. 보낸 제안도 상대가 읽었는지 알 수 있어요.</p>
-    <h2 class="sec-h">받은 제안 <span style="color:var(--accent)">${S.offers.length}건</span></h2>
-    ${waiting ? `<p class="hint">답을 기다리는 제안이 ${waiting}건 있어요. '관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
-    ${S.offers.length ? S.offers.map(o => `<div class="offer">
+/* 받은 제안 / 보낸 제안 */
+function receivedCard(o) {
+  return `<div class="offer">
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${o.readAt ? statusPill(o.status) : '<span class="pill new">새 제안</span>'}</div>
       <strong>${esc(o.title)}</strong>
       <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
       ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
       ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
       ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">괜찮아요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
-      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`).join('')
-      : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 구인자가 제안할 수 있어요.</div>'}
-    <h2 class="sec-h">보낸 제안 <span style="color:var(--accent)">${S.sent.length}건</span></h2>
-    ${S.sent.length ? S.sent.map(o => `<div class="offer">
+      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`;
+}
+function sentCard(o) {
+  return `<div class="offer">
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.who)} · ${esc(o.field)}</span>${o.newAnswer ? '<span class="pill new">새 답</span>' : statusPill(o.status)}</div>
       <strong>${esc(o.title)}</strong>
       <p class="small">상대 경력: ${esc(o.talentTitle)}</p>
@@ -475,15 +470,34 @@ V.contact = () => {
         <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}전화하기</a>` : ''}
       ${o.status === 'sent' && o.readAt ? '<p class="small">읽었지만 아직 답이 없어요. 상대가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
       ${o.status === 'declined' ? '<p class="small">상대가 정중히 거절했어요.</p>' : ''}
-    </div>`).join('') : '<div class="empty">보낸 제안이 없어요.<br>인재 찾기에서 제안해 보세요.</div>'}
+    </div>`;
+}
+V.received = () => {
+  if (S.offers === null || S.sent === null) { loadContact(); return loadingView('받은 <em>제안</em>'); }
+  const waiting = S.offers.filter(o => o.status === 'sent').length;
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>받은 <em>제안</em> ${S.offers.length}건</h1><p>제안을 보고 답해 주세요. 열어 보면 보낸 분에게 '읽음'으로 보여요.</p></div>
+    ${waiting ? `<p class="hint">'관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
+    ${S.offers.length ? S.offers.map(receivedCard).join('') : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 구인자가 제안할 수 있어요.</div>'}
     <button class="btn ghost" data-act="refreshContact">새로 확인하기</button>
   </main>${tabs('home')}`;
 };
+V.sent = () => {
+  if (S.offers === null || S.sent === null) { loadContact(); return loadingView('보낸 <em>제안</em>'); }
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>보낸 <em>제안</em> ${S.sent.length}건</h1><p>상대가 읽었는지, '관심 있어요'를 눌렀는지 볼 수 있어요.</p></div>
+    ${S.sent.length ? S.sent.map(sentCard).join('') : '<div class="empty">보낸 제안이 없어요.<br>인재 찾기에서 제안해 보세요.</div>'}
+    <button class="btn ghost" data-act="refreshContact">새로 확인하기</button>
+  </main>${tabs('home')}`;
+};
+V.contact = () => V.received(); // 예전 이름 호환
 
 /* 가입이 필요할 때만 나오는 화면 */
 V.auth = () => `${header()}
   <main class="screen">
-    <div class="page-h"><h1>가입이 <em>필요해요</em></h1><p>경력 등록과 제안·연락은 가입한 분만 쓸 수 있어요.</p></div>
+    <div class="page-h"><h1>가입이 <em>필요해요</em></h1><p>경력 등록과 제안 보내기·받기는 가입한 분만 쓸 수 있어요.</p></div>
     ${bigCard('data-act="joinStart"', 'user', '처음이에요<br><em>가입하기</em>', '휴대폰 번호와 비밀번호 4자리면 돼요')}
     ${S.authMode === 'pin' ? bigCard('data-act="nav" data-v="login"', 'lock', '가입했어요<br><em>로그인</em>', '번호와 비밀번호로 들어가요') : ''}
   </main>${tabs('home')}`;
@@ -636,10 +650,11 @@ V.my = () => {
       ${S.me ? `<div class="member"><span class="av">${esc(S.me.name.slice(0, 1))}</span><div><b>${esc(S.me.name)}</b>${S.me.org ? ` <span class="tag">${esc(S.me.org)}</span>` : ''}<p class="small">${esc(S.me.phoneMasked)}${S.me.birthYear ? ' · ' + S.me.birthYear + '년생' : ''}</p></div></div>
         <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">
           <button class="btn line" data-act="nav" data-v="talent">${ic('award')}내 경력</button>
-          <button class="btn line" data-act="nav" data-v="contact">${ic('phone')}제안·연락</button>
+          <button class="btn line" data-act="nav" data-v="received">${ic('phone')}받은 제안</button>
+          <button class="btn line" data-act="nav" data-v="sent">${ic('file')}보낸 제안</button>
           <button class="btn ghost" data-act="logout">${ic('logout')}로그아웃</button>
         </div>`
-      : `<p class="small" style="margin-bottom:.8rem">경력 등록과 제안·연락은 가입 후 쓸 수 있어요.</p>
+      : `<p class="small" style="margin-bottom:.8rem">경력 등록과 제안 보내기·받기는 가입 후 쓸 수 있어요.</p>
          <div style="display:flex;flex-direction:column;gap:.5rem"><button class="btn primary" data-act="joinStart">가입하기</button>${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">로그인</button>` : ''}</div>`}
     </section>
 
@@ -829,13 +844,14 @@ function loadContact() {
     try {
       const [o, sent] = await Promise.all([api('GET', '/api/offers'), api('GET', '/api/offers/sent')]); S.offers = o.offers; S.sent = sent.offers;
       // 제안·연락 화면을 연 경우에만 읽음 처리 ("새 제안"·"새 답" 표시는 이번 화면에서는 그대로 보여 준다)
-      if (cur().v === 'contact') {
-        const received = S.offers.filter(x => !x.readAt).map(x => x.id), sentIds = S.sent.filter(x => x.newAnswer).map(x => x.id);
+      const v = cur().v;
+      if (['contact', 'received', 'sent'].includes(v)) {
+        const received = v === 'sent' ? [] : S.offers.filter(x => !x.readAt).map(x => x.id), sentIds = v === 'sent' ? S.sent.filter(x => x.newAnswer).map(x => x.id) : [];
         if (received.length || sentIds.length) api('POST', '/api/offers/seen', { received, sent: sentIds }).catch(() => {});
       }
     }
     catch (e) { S.offers = S.offers || []; S.sent = S.sent || []; throw e; }
-    finally { if (['contact', 'talentHub'].includes(cur().v)) rerenderKeepScroll(); }
+    finally { if (['contact', 'received', 'sent', 'talentHub'].includes(cur().v)) rerenderKeepScroll(); }
   });
 }
 function signedOut() { S.token = null; S.me = null; S.talents = null; S.offers = null; S.hire.list = null; S.sent = null; store.del('token'); }
@@ -923,7 +939,7 @@ appEl.addEventListener('click', async e => {
     case 'job': go('job', { id: b.dataset.id }); break;
     case 'call': {
       const j = jobById(b.dataset.id); if (!j) break;
-      if (j.source === 'sample') openCallDemo(j.org.replace(' (예시)', ''), '예시 · ' + j.title);
+      if (j.source === 'sample' && !j.phone) openCallDemo(j.org.replace(' (예시)', ''), '예시 · ' + j.title);
       else openCallSheet(j);
       ensureGuard();
       break; }
@@ -1028,7 +1044,7 @@ appEl.addEventListener('click', async e => {
       try {
         await api('POST', '/api/offers', body);
         S.me.org = body.org; S.hire.list = null; S.sent = null; S.offerErr = '';
-        back(); toast('제안을 보냈어요', "상대가 '관심 있어요'를 누르면 '제안·연락'에서 번호를 볼 수 있어요.");
+        back(); toast('제안을 보냈어요', "상대가 '관심 있어요'를 누르면 '보낸 제안'에서 번호를 볼 수 있어요.");
       } catch (err) { b.disabled = false; S.offerErr = err.message; rerenderKeepScroll(); }
       break; }
     case 'share':
@@ -1111,8 +1127,14 @@ async function loadJobs() {
     const r = await fetch('/api/jobs', { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error();
     const d = await r.json();
-    if (d.source === 'live') { S.jobs = sortJobs(d.jobs); S.source = 'live'; S.updatedAt = d.updatedAt; }
-    else { S.reason = d.reason; if (d.reason === 'LOADING') setTimeout(loadJobs, 20000); }
+    // 개발자 관리 화면에서 만든 시연용 공고 + 예시 공고 연락처
+    const demo = (d.demoJobs || []).map(j => Object.assign({}, j, { source: 'demo' }));
+    if (d.source === 'live') { S.jobs = sortJobs(demo.concat(d.jobs)); S.source = 'live'; S.updatedAt = d.updatedAt; }
+    else {
+      S.reason = d.reason; if (d.reason === 'LOADING') setTimeout(loadJobs, 20000);
+      const base = sampleJobs().map(j => d.samplePhone ? Object.assign(j, { phone: d.samplePhone, clerk: '시연용 연락처' }) : j);
+      S.jobs = sortJobs(demo.concat(base));
+    }
   } catch (e) { /* 서버가 없거나 오프라인: 예시 데이터 유지 */ }
   if (!['splash', 'join', 'resume', 'talentAdd'].includes(cur().v)) rerenderKeepScroll();
 }

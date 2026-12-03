@@ -58,7 +58,7 @@ test('(문자 방식) 가입 → 경력 등록 → 기관 제안 → 회원이 �
 
   const t = await s.call('POST', '/api/talents', { text: '시내버스 운전을 30년 했어요. 무사고 표창을 받았어요.' }, token);
   assert.equal(t.status, 201);
-  assert.equal(t.body.talent.field, '운전·운송');
+  assert.equal(t.body.talent.field, '운전·배달');
   assert.equal(t.body.talent.note, '경력 30년');
 
   // 기관: 토큰 없으면 거절, 있으면 이름 가린 목록 (전화번호 없음)
@@ -147,11 +147,13 @@ test('테스터 2명: 경력 등록 → (가입 없이) 인재 둘러보기 → 
   // 제안은 가입 후
   assert.equal((await s.call('POST', '/api/offers', { talentId: anon[0].talentId, title: 'x', org: 'y' })).status, 401);
   const hirer = (await s.call('POST', '/api/auth/signup', { name: '박담당', phone: '010-3333-4444', pin: '7391', consent: true })).body.token;
-  // 한 계정으로 경력 등록도 가능 (역할 구분 없음), 내 경력은 검색에서 빠짐
+  // 한 계정으로 경력 등록도 가능 (역할 구분 없음), 내 경력도 검색에 보이되 mine 표시
   assert.equal((await s.call('POST', '/api/talents', { text: '복지관 사무 20년' }, hirer)).status, 201);
-  assert.equal((await s.call('GET', '/api/talent-search', null, hirer)).body.talents.length, 2);
-  assert.equal((await s.call('GET', '/api/talent-search', null, seeker)).body.talents.length, 1);
-  const found = (await s.call('GET', '/api/talent-search?field=' + encodeURIComponent('운전·운송'), null, hirer)).body.talents;
+  const all = (await s.call('GET', '/api/talent-search', null, hirer)).body.talents;
+  assert.equal(all.length, 3);
+  assert.equal(all.filter(x => x.mine).length, 1);
+  assert.equal((await s.call('GET', '/api/talent-search', null, seeker)).body.talents.filter(x => x.mine).length, 2);
+  const found = (await s.call('GET', '/api/talent-search?field=' + encodeURIComponent('운전·배달'), null, hirer)).body.talents;
   assert.equal(found.length, 1);
   assert.equal(found[0].who, '김*수 · 60대');
   assert.equal((await s.call('GET', '/api/talent-search?q=' + encodeURIComponent('독서'), null, hirer)).body.talents.length, 1);
@@ -205,4 +207,31 @@ test('읽음 표시와 자동 다듬기 API', async () => {
   await s.call('POST', '/api/offers/seen', { sent: [o.id] }, B);
   assert.equal((await s.call('GET', '/api/offers/sent', null, B)).body.offers[0].newAnswer, false);
   await s.close();
+});
+
+test('개발자 관리: 예시 공고 연락처, 시연용 공고 추가·수정·삭제, 예전 분야 이름 변환', async () => {
+  const s = await start();
+  assert.equal((await s.call('GET', '/api/admin/demo')).status, 401);
+  assert.equal((await s.call('PUT', '/api/admin/settings', { samplePhone: '12345' }, 'admin-secret')).status, 400);
+  await s.call('PUT', '/api/admin/settings', { samplePhone: '01099998888' }, 'admin-secret');
+  let jobs = (await s.call('GET', '/api/jobs')).body;
+  assert.equal(jobs.samplePhone, '010-9999-8888');
+  const add = await s.call('POST', '/api/admin/demo-jobs', { title: '복지관 차량 운행 보조', cat: 'drive', region: '물금읍', days: ['월', '수', '금'], slot: '오전', phone: '010-9999-8888', status: '모집중' }, 'admin-secret');
+  assert.equal(add.status, 201);
+  jobs = (await s.call('GET', '/api/jobs')).body;
+  assert.equal(jobs.demoJobs.length, 1);
+  assert.deepEqual(jobs.demoJobs[0].days, ['월', '수', '금']);
+  await s.call('PUT', '/api/admin/demo-jobs/' + add.body.job.id, { title: '고친 제목', phone: '055-123-4567' }, 'admin-secret');
+  jobs = (await s.call('GET', '/api/jobs')).body;
+  assert.equal(jobs.demoJobs[0].title, '고친 제목'); assert.equal(jobs.demoJobs[0].phone, '055-123-4567');
+  await s.call('DELETE', '/api/admin/demo-jobs/' + add.body.job.id, null, 'admin-secret');
+  assert.equal((await s.call('GET', '/api/jobs')).body.demoJobs.length, 0);
+  await s.close();
+  await new Promise(r => setTimeout(r, 600)); // 앞 서버의 저장이 끝난 뒤
+  // 예전 이름으로 저장된 경력 → 새 이름
+  const fs2 = require('node:fs');
+  fs2.writeFileSync(path.join(s.dir, 'db.json'), JSON.stringify({ members: { m1: { id: 'm1', name: '김', phone: '01011112222', share: true } }, talents: { t1: { id: 't1', memberId: 'm1', field: '운전·운송', title: '버스', text: '버스', createdAt: '2026-01-01' } } }));
+  const s2 = await start({ dataDir: s.dir });
+  assert.equal((await s2.call('GET', '/api/talent-search')).body.talents[0].field, '운전·배달');
+  await s2.close();
 });

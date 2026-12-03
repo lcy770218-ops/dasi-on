@@ -338,3 +338,5 @@ a.btn{text-decoration:none}
 .fix{font-size:.85rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.15rem .5rem}
 .fix s{color:var(--ink-2)}
 .fix b{color:var(--ok)}
+
+[hidden]{display:none!important}

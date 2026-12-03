@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-timeout=20000 test/*.test.js",
     "check-ai": "node scripts/check-ai.js"
   },
   "dependencies": {

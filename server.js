@@ -11,7 +11,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createCollector } = require('./lib/senuri');
+const { buildCollector } = require('./lib/sources');
 const { createStore } = require('./lib/store');
 const { fileStorage, supabaseStorage, memoryStorage } = require('./lib/storage');
 const { createSms } = require('./lib/sms');
@@ -30,7 +30,8 @@ function createApp(cfg) {
   const store = createStore(storage, c.log);
   const db = store.db;
   const sms = c.sms || createSms({ webhookUrl: c.smsWebhookUrl, webhookToken: c.smsWebhookToken, production: c.production && c.authMode === 'sms', log: c.log });
-  const collector = c.collector || createCollector({ key: c.apiKey, keyword: c.regionKeyword || '양산', storage, log: c.log });
+  const collector = c.collector || buildCollector({ storage, log: c.log, apiKey: c.apiKey, regionKeyword: c.regionKeyword,
+    yangsan: c.yangsan !== false, work24Key: c.work24Key, work24Region: c.work24Region, work24AnyAge: c.work24AnyAge });
   const polisher = c.polisher || createPolisher({ apiKey: c.anthropicKey, model: c.polishModel, effort: c.polishEffort, geminiKey: c.geminiKey, geminiModels: c.geminiModels, ollamaUrl: c.ollamaUrl, ollamaModel: c.ollamaModel, log: c.log });
   const polishUse = new Map(); // memberId → { day, n } 하루 사용 횟수 (API 비용 보호)
   const parseQuery = createQueryParser(polisher, c.log);
@@ -126,7 +127,9 @@ function createApp(cfg) {
       const snap = collector.snapshot();
       if (snap && snap.jobs) return [200, Object.assign({ source: 'live', updatedAt: snap.updatedAt, jobs: snap.jobs, region: c.regionKeyword || '양산' }, extra)];
       const err = collector.error();
-      return [200, Object.assign({ source: 'none', reason: !collector.hasKey() ? 'NO_KEY' : err ? (err.code || 'ERROR') : 'LOADING', jobs: [] }, extra)];
+      const st = collector.status ? collector.status() : {};
+      const reason = !collector.hasKey() ? 'NO_KEY' : err ? (err.code || 'ERROR') : (collector.isRunning && collector.isRunning()) || !st.updatedAt ? 'LOADING' : 'NO_LIVE_JOBS';
+      return [200, Object.assign({ source: 'none', reason, jobs: [] }, extra)];
     },
 
     'GET /api/config': () => [200, { version: APP_VERSION, authMode: c.authMode, smsMode: c.authMode === 'sms' ? sms.mode : null, consentVersion: CONSENT_VERSION }],
@@ -380,7 +383,7 @@ function createApp(cfg) {
       const body = await readBody(req, 8 * 1024 * 1024);
       if (!body || !Array.isArray(body.jobs) || body.jobs.length > 5000) return [400, { error: 'BAD_JOBS', message: 'jobs 배열이 필요합니다.' }];
       const jobs = body.jobs.filter(j => j && typeof j.id === 'string' && typeof j.title === 'string');
-      const snap = await collector.load({ updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : new Date(c.now()).toISOString(), jobs, via: 'upload' });
+      const snap = await collector.load({ updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : new Date(c.now()).toISOString(), jobs, via: 'upload', sources: body.sources && typeof body.sources === 'object' ? body.sources : {} });
       c.log(`공고 업로드 받음: ${jobs.length}건`);
       return [200, { ok: true, count: snap.jobs.length, updatedAt: snap.updatedAt }];
     },
@@ -390,7 +393,13 @@ function createApp(cfg) {
       if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
       const snap = collector.snapshot();
       return [200, { demoJobs: Object.values(db.demoJobs).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), settings: db.settings,
-        source: snap && snap.jobs ? 'live' : 'sample', liveCount: snap && snap.jobs ? snap.jobs.length : 0, members: Object.keys(db.members).length, talents: Object.keys(db.talents).length, offers: Object.keys(db.offers).length }];
+        source: snap && snap.jobs ? 'live' : 'sample', liveCount: snap && snap.jobs ? snap.jobs.length : 0, collect: collector.status ? collector.status() : null, members: Object.keys(db.members).length, talents: Object.keys(db.talents).length, offers: Object.keys(db.offers).length }];
+    },
+    'POST /api/admin/refresh': async (req) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      try { await collector.refresh(); } catch (e) { /* 출처별 결과는 status 에 */ }
+      const snap = collector.snapshot();
+      return [200, { collect: collector.status ? collector.status() : null, liveCount: snap && snap.jobs ? snap.jobs.length : 0 }];
     },
     'PUT /api/admin/settings': (req, body) => {
       if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
@@ -535,6 +544,10 @@ if (require.main === module) {
   const app = createApp({
     storage, production, authMode,
     apiKey: env.DATA_GO_KR_KEY,
+    yangsan: env.YANGSAN_DISABLE !== '1',
+    work24Key: env.WORK24_API_KEY,
+    work24Region: env.WORK24_REGION,
+    work24AnyAge: env.WORK24_INCLUDE_ANY_AGE === '1',
     regionKeyword: env.REGION_KEYWORD || '양산',
     adminToken: env.ADMIN_TOKEN,
     secret: env.SESSION_SECRET,
@@ -553,7 +566,8 @@ if (require.main === module) {
     const port = Number(env.PORT || 8080);
     http.createServer(app.handler).listen(port, () => {
       console.log(`다시 ON 서버: http://localhost:${port}`);
-      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'Claude(' + app.polisher.model + ', effort ' + app.polisher.effort + ')' : app.polisher.mode === 'gemini' ? 'Gemini 무료(' + app.polisher.model + ')' : app.polisher.mode === 'local-ai' ? '내 컴퓨터 AI(Ollama ' + app.polisher.model + ')' : '무료 사전 교정'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
+      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'Claude(' + app.polisher.model + ', effort ' + app.polisher.effort + ')' : app.polisher.mode === 'gemini' ? 'Gemini 무료(' + app.polisher.model + ')' : app.polisher.mode === 'local-ai' ? '내 컴퓨터 AI(Ollama ' + app.polisher.model + ')' : '무료 사전 교정'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
+      console.log('  일자리 수집: ' + app.collector.status().all.map(x => `${x.name} ${x.hasKey ? '켜짐' : '(키 없음)'}`).join(' · '));
       const snap = app.collector.snapshot();
       if (snap) console.log(`  저장된 공고 ${snap.jobs.length}건 (${snap.updatedAt} 기준)`);
     });

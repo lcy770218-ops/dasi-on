@@ -1,6 +1,6 @@
 {
   "name": "dasi-on",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "양산시 공공근로·노인일자리 통합 검색 PWA + 재능연결은행",
   "main": "server.js",
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test --test-timeout=20000 test/*.test.js",
-    "check-ai": "node scripts/check-ai.js"
+    "check-ai": "node scripts/check-ai.js",
+    "probe": "node scripts/probe.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"

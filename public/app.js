@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.3.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.4.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -181,7 +181,10 @@ function fmtTime(iso) {
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 function notice() {
-  if (S.source === 'live') return `<div class="notice live" role="note"><b>실제 공고</b> · 한국노인인력개발원 노인일자리 정보 (공공데이터포털)<small>${fmtTime(S.updatedAt)} 기준 · 지원 전 담당 기관에 꼭 확인해 주세요.</small></div>`;
+  if (S.source === 'live') {
+    const names = [...new Set(S.jobs.filter(j => j.source !== 'demo').map(j => SOURCE_SHORT[j.source] || j.sourceName).filter(Boolean))];
+    return `<div class="notice live" role="note"><b>실제 공고</b> · ${esc(names.join(' · ') || '공공 일자리 정보')}에서 모았어요<small>${fmtTime(S.updatedAt)} 기준 · 지원 전 담당 기관에 꼭 확인해 주세요.</small></div>`;
+  }
   const why = S.reason === 'LOADING' ? '실제 공고를 불러오는 중이에요. 잠시 뒤 다시 확인해 주세요.' : '실제 모집 공고가 아닙니다.';
   return `<div class="notice" role="note">현재 표시되는 일자리는 기능 확인을 위한 예시입니다. ${why}</div>`;
 }
@@ -201,9 +204,12 @@ function toggleSave(id) {
   S.saved.unshift({ id: j.id, title: j.title, org: j.org || '', region: j.region || null, addr: j.addr || '', cat: j.cat, phone: j.phone || '', source: j.source, savedAt: new Date().toISOString() });
   S.saved = S.saved.slice(0, 100); store.set('saved', S.saved); return true;
 }
+const SOURCE_SHORT = { yangsan: '양산시청', senuri: '노인일자리', work24: '고용24' };
+const sourceTag = j => SOURCE_SHORT[j.source] ? `<span class="tag plain">${SOURCE_SHORT[j.source]}</span>` : '';
 function jobCard(j) {
   const closed = j.status === '모집마감';
   return `<article class="job">
+    ${sourceTag(j) ? `<div>${sourceTag(j)}</div>` : ''}
     <h3>${exPrefix(j)}${esc(j.title)}</h3>
     <dl class="kv">
       <dt>지역</dt><dd>${esc(placeText(j))}</dd>
@@ -373,7 +379,15 @@ V.job = p => {
         ${row('기관', j.org)}
         ${row('담당', j.clerk)}
       </dl></section>
+    ${j.statusGuessed ? '<p class="hint">공고에서 마감일을 찾지 못해, 올라온 날로부터 3주까지를 모집중으로 보여 드려요. 원문에서 꼭 확인해 주세요.</p>' : ''}
+    ${j.ageUncertain ? '<p class="hint">이 공고는 \'나이 무관\'으로만 적혀 있어요. 실제로 어르신을 뽑는지 전화로 먼저 확인해 보세요.</p>' : ''}
     ${j.note ? `<section class="box"><h2>공고 내용</h2><p class="note-text">${esc(j.note)}</p></section>` : ''}
+    ${j.url || (j.attachments && j.attachments.length) ? `<section class="box"><h2>원문과 첨부</h2>
+      <p class="small">출처: ${esc(j.sourceName || SOURCE_SHORT[j.source] || '')}${j.postedAt ? ' · 올라온 날 ' + esc(j.postedAt.slice(0, 4) + '.' + j.postedAt.slice(4, 6) + '.' + j.postedAt.slice(6)) : ''}</p>
+      <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem">
+        ${j.url ? `<a class="btn line" href="${esc(j.url)}" target="_blank" rel="noopener">${ic('file')}공고 원문 보기</a>` : ''}
+        ${(j.attachments || []).map(a => `<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('download')}${esc(a.name)}</a>`).join('')}
+      </div></section>` : ''}
   </main>
   <div class="sticky-cta"><div class="cta-row">${saveBtn(j.id)}<button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div></div>
   ${tabs('home')}`;

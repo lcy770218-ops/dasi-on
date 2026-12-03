@@ -24,6 +24,8 @@ services:
         generateValue: true
       - key: DATA_GO_KR_KEY
         sync: false
+      - key: WORK24_API_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: ANTHROPIC_API_KEY

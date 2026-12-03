@@ -10,7 +10,7 @@ const { createApp } = require('../server');
 async function start(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dasion-'));
   const sent = [];
-  const app = createApp(Object.assign({ dataDir: dir, adminToken: 'admin-secret', log: () => {},
+  const app = createApp(Object.assign({ dataDir: dir, adminToken: 'admin-secret', log: () => {}, yangsan: false,
     sms: { mode: 'dev', send: async (to, text) => { sent.push({ to, text }); return { dev: true }; } } }, extra));
   await app.ready;
   const server = http.createServer(app.handler);

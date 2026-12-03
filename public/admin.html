@@ -52,6 +52,10 @@
     <section data-panel="status" style="display:flex;flex-direction:column;gap:.8rem;margin-top:1rem">
       <div class="stat" id="stat"></div>
       <p class="hint" id="srcNote"></p>
+      <h2 class="sec-h">출처별 수집 상태</h2>
+      <div id="srcTable" style="display:flex;flex-direction:column;gap:.5rem"></div>
+      <button class="btn primary" style="width:auto;align-self:flex-start" id="refreshBtn">지금 다시 모으기</button>
+      <p class="ok-msg" id="refreshMsg" aria-live="polite"></p>
     </section>
 
     <section data-panel="phone" hidden style="display:flex;flex-direction:column;gap:.8rem;margin-top:1rem">
@@ -135,6 +139,7 @@
       .map(([k, v]) => `<div><span class="small">${k}</span><b>${esc(v)}</b></div>`).join('');
     $('#srcNote').textContent = d.source === 'live' ? '공공데이터 실제 공고를 보여 주는 중입니다. 시연용 공고는 그 앞에 함께 보여요.' : '공공데이터 키가 없어 예시 공고 96개를 보여 주는 중입니다. 시연용 공고는 그 앞에 함께 보여요.';
     $('#samplePhone').value = (d.settings && d.settings.samplePhone) || '';
+    renderSources(d.collect);
     renderDemo();
     const ms = await call('GET', '/api/admin/members');
     $('#memberList').innerHTML = ms.members.length ? ms.members.map(m => `<div class="box item"><div class="tx"><b>${esc(m.name)}</b>${m.org ? ` <span class="tag">${esc(m.org)}</span>` : ''}
@@ -145,6 +150,23 @@
     $('#talentList').innerHTML = t.talents.length ? t.talents.map(x => `<section class="box"><div class="row" style="justify-content:space-between;align-items:center"><span class="tag">${esc(x.field)}</span><span class="small">${esc(x.who)} · 받은 제안 ${x.offers}건</span></div>
       <h2 style="margin:.5rem 0 .3rem">${esc(x.title)}</h2>${x.note ? `<p class="small">${esc(x.note)}</p>` : ''}<p class="t-text">${esc(x.text)}</p></section>`).join('') : '<div class="empty">아직 공개된 경력이 없어요.</div>';
   }
+  function renderSources(cs) {
+    if (!cs) { $('#srcTable').innerHTML = ''; return; }
+    const when = t => t ? new Date(t).toLocaleString('ko-KR') : '-';
+    $('#srcTable').innerHTML = cs.all.map(src => {
+      const x = (cs.sources || {})[src.id];
+      const state = !src.hasKey ? '<span class="pill closed">키 없음 · 꺼짐</span>' : !x ? '<span class="pill soon">아직 안 모음</span>' : x.ok ? `<span class="pill open">정상 · ${x.count}건</span>` : `<span class="pill closed" style="color:var(--danger)">실패</span>`;
+      const rep = x && x.report ? x.report.map(r => r.error ? `${esc(r.list)}: 실패 (${esc(r.error)})` : `${esc(r.list)}: 글 ${r.rows ?? '-'}개 → 일자리 ${r.jobRows ?? '-'}개`).join('<br>') : '';
+      return `<div class="box item"><div class="tx"><b>${esc(src.name)}</b> ${state}
+        <p class="small">${x ? (x.ok ? '마지막 성공 ' + when(x.at) : '실패 ' + when(x.failedAt) + ' · ' + esc(x.error || '')) : ''}</p>${rep ? `<p class="small">${rep}</p>` : ''}</div></div>`;
+    }).join('') + `<p class="small">공고 묶음 출처: ${cs.via === 'upload' ? '노트북에서 올린 공고 (scripts/collect.js --push)' : '이 서버가 직접 모음'} · ${when(cs.updatedAt)}</p>`;
+  }
+  $('#refreshBtn').addEventListener('click', async () => {
+    const b = $('#refreshBtn'); b.disabled = true; b.textContent = '모으는 중… (1~2분)'; $('#refreshMsg').textContent = '';
+    try { const r = await call('POST', '/api/admin/refresh'); renderSources(r.collect); $('#refreshMsg').textContent = `다 모았어요. 앱에 보이는 실제 공고 ${r.liveCount}건 (0건이면 예시 공고가 보여요).`; }
+    catch (e) { $('#err').textContent = e.message; }
+    b.disabled = false; b.textContent = '지금 다시 모으기';
+  });
   function renderDemo() {
     $('#demoCount').textContent = demoJobs.length + '개';
     $('#demoList').innerHTML = demoJobs.length ? demoJobs.map(j => `<div class="box item"><div class="tx"><b>${esc(j.title)}</b>

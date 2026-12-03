@@ -1,0 +1,95 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { hwpxText } = require('../lib/hwpx');
+const Y = require('../lib/sources/yangsan');
+const W = require('../lib/sources/work24');
+const { createMultiCollector } = require('../lib/sources');
+const { memoryStorage } = require('../lib/storage');
+
+const fx = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
+const NOW = new Date('2026-11-27T03:00:00Z');
+
+test('hwpx 첨부에서 본문 글자 꺼내기 (ZIP + section XML)', () => {
+  const t = hwpxText(fx('sample.hwpx'));
+  assert.match(t, /^2026년 하반기 공공근로 사업 참여자 모집 공고/);
+  assert.match(t, /만 18세 이상 69세 이하 근로능력자/);  // 한 문단의 여러 <hp:t> 를 잇기
+  assert.match(t, /시급 10,320원 & 부대경비/);          // &amp; 풀기
+  assert.throws(() => hwpxText(Buffer.from('HWP Document File V5')), /ZIP 형식이 아닙니다/); // 예전 .hwp
+});
+
+test('양산시청 목록: data-action 상세 주소, 일자리 공고만 남기기', () => {
+  const rows = Y.parseList(fx('yangsan-list.html').toString(), 'https://www.yangsan.go.kr/portal/saeol/gosi/list.do?mid=0102010000');
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0].id, '80412');
+  assert.equal(rows[0].url, 'https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80412&mid=0102010000');
+  assert.equal(rows[0].date, '20261120');
+  const kept = rows.filter(r => Y.JOB_WORDS.test(r.title) && !Y.NOISE_WORDS.test(r.title)).map(r => r.title);
+  assert.deepEqual(kept, ['2027년 상반기 공공근로 사업 참여자 모집 공고', '어린이 등하교 안전지킴이 참여자 모집']); // 도시계획 고시·합격자 발표 제외
+});
+
+test('양산시청 상세: 본문(중첩 div 포함)·첨부 → 마감·인원·급여·연령·시간·전화 추출', () => {
+  const d = Y.parseDetail(fx('yangsan-detail-text.html').toString(), 'https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80412');
+  assert.match(d.body, /8\. 문의 : 일자리경제과 055-392-2581/); // 안쪽 div 까지
+  assert.equal(d.attachments[0].name, '공고문.hwpx');
+  assert.equal(d.attachments[0].url, 'https://www.yangsan.go.kr/common/file/download.do?atchFileId=FILE_1&fileSn=0');
+  const job = Y.toJob({ id: '80412', title: '2027년 상반기 공공근로 사업 참여자 모집 공고', url: 'u', date: '20261120' }, { text: d.body, attachments: d.attachments }, '양산시청 고시·공고', NOW);
+  assert.equal(job.status, '모집중');
+  assert.equal(job.deadline, '20261207');
+  assert.equal(job.people, 300);
+  assert.equal(job.pay, '시급 10,320원');
+  assert.equal(job.who, '만 18~70세');
+  assert.equal(job.phone, '055-392-2581');
+  assert.deepEqual(job.days, ['월', '화', '수', '목', '금']);
+  assert.equal(job.slot, '종일'); // 09:00~15:00 (6시간, 낮 시간 걸침)
+});
+
+test('양산시청 수집: 본문이 짧으면 hwpx 첨부를 읽어 항목을 채움, 목록 실패는 오류로', async () => {
+  const pages = {
+    'list.do': fx('yangsan-list.html'), '80412': fx('yangsan-detail-text.html'), '80390': fx('yangsan-detail-short.html'), 'FILE_2': fx('sample.hwpx')
+  };
+  const fetchImpl = async (url) => {
+    const k = Object.keys(pages).find(k => String(url).includes(k));
+    if (!k) return { ok: false, status: 404, headers: new Map(), arrayBuffer: async () => new ArrayBuffer(0) };
+    const buf = pages[k];
+    return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) };
+  };
+  const src = Y.createYangsanSource({ fetchImpl, lists: [{ name: '고시·공고', url: 'https://www.yangsan.go.kr/portal/saeol/gosi/list.do?mid=0102010000' }] });
+  const r = await src.collect();
+  assert.equal(r.jobs.length, 2);
+  const guard = r.jobs.find(j => j.sourceId === '80390');
+  assert.equal(guard.textFrom, 'hwpx');
+  assert.equal(guard.people, 344); assert.equal(guard.phone, '055-392-2581');
+  const bad = Y.createYangsanSource({ fetchImpl: async () => { throw new Error('ECONNREFUSED'); } });
+  await assert.rejects(bad.collect(), e => e.code === 'YANGSAN_UNREACHABLE');
+});
+
+test('고용24: 시니어를 분명히 언급한 공고만 (나이 무관은 설정 시에만, 확인 안내 붙임)', () => {
+  const { total, items } = W.parseItems(fx('work24-list.xml').toString());
+  assert.equal(total, 3); assert.equal(items.length, 3);
+  const jobs = items.map(w => W.toJob(w, false, NOW)).filter(Boolean);
+  assert.deepEqual(jobs.map(j => j.title), ['아파트 경비원 모집 (60세 이상 우대)']);
+  assert.equal(jobs[0].region, '물금읍'); assert.equal(jobs[0].deadline, '20261220'); assert.equal(jobs[0].status, '모집중');
+  const withAny = items.map(w => W.toJob(w, true, NOW)).filter(Boolean);
+  assert.equal(withAny.length, 2);
+  assert.match(withAny[1].who, /전화로 확인/);
+  assert.throws(() => W.parseItems('<error>인증키가 유효하지 않습니다</error>'), /고용24 오류/);
+});
+
+test('여러 출처 수집: 실패한 출처는 지난 공고 유지, 중복 제거, 출처별 상태', async () => {
+  let fail = false;
+  const a = { id: 'yangsan', name: '양산시청', needsKey: false, collect: async () => { if (fail) throw new Error('막힘'); return { jobs: [{ id: 'ys-1', title: '공공근로 모집', org: '양산시', source: 'yangsan' }] }; } };
+  const b = { id: 'senuri', name: '노인일자리', needsKey: true, hasKey: () => true, collect: async () => ({ jobs: [{ id: 's-1', title: '공공근로  모집', org: '양산시', source: 'senuri' }, { id: 's-2', title: '경로당 급식', org: '복지관', source: 'senuri' }] }) };
+  const c = { id: 'work24', name: '고용24', needsKey: true, hasKey: () => false, collect: async () => { throw new Error('쓰이면 안 됨'); } };
+  const col = createMultiCollector({ sources: [a, b, c], storage: memoryStorage() });
+  const s1 = await col.refresh();
+  assert.deepEqual(s1.jobs.map(j => j.id), ['ys-1', 's-2']);   // 같은 제목·기관은 하나만
+  assert.equal(s1.sources.work24, undefined);                  // 키 없는 출처는 안 돌림
+  fail = true;
+  const s2 = await col.refresh();
+  assert.equal(s2.sources.yangsan.ok, false);
+  assert.ok(s2.jobs.some(j => j.id === 'ys-1'));              // 실패해도 지난 공고 유지
+  assert.equal(col.error(), null);                             // 한 곳이라도 성공하면 전체 오류 아님
+});

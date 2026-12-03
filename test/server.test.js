@@ -186,7 +186,7 @@ test('읽음 표시와 자동 다듬기 API', async () => {
   // 다듬기: 로그인 필요, 키 없으면 규칙 기반
   assert.equal((await s.call('POST', '/api/polish', { text: '운전을 삼십 년 했어요' })).status, 401);
   const pol = await s.call('POST', '/api/polish', { text: '어 시내버스 운전을 삼십 년 했어요' }, A);
-  assert.deepEqual(pol.body, { text: '시내버스 운전 30년', method: 'rule' });
+  assert.equal(pol.body.text, '시내버스 운전 30년'); assert.equal(pol.body.method, 'rule');
   // 제안 → 읽기 전/후
   const t = (await s.call('POST', '/api/talents', { text: '시내버스 운전 30년' }, A)).body.talent;
   const o = (await s.call('POST', '/api/offers', { talentId: t.id, org: '양산 OO복지관', title: '차량 운행' }, B)).body.offer;

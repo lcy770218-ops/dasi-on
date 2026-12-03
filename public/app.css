@@ -334,3 +334,7 @@ a.btn{text-decoration:none}
 .seen.no{color:var(--ink-2)}
 .seen svg{width:1rem;height:1rem;stroke-width:3}
 .pill.new{background:var(--accent);color:#fff}
+.fixes{display:flex;flex-wrap:wrap;gap:.35rem}
+.fix{font-size:.85rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.15rem .5rem}
+.fix s{color:var(--ink-2)}
+.fix b{color:var(--ok)}

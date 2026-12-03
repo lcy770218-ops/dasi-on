@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.5.3'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.5.4'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -381,7 +381,6 @@ V.job = p => {
       </dl></section>
     ${j.statusGuessed ? '<p class="hint">공고에서 마감일을 찾지 못해, 올라온 날로부터 3주까지를 모집중으로 보여 드려요. 원문에서 꼭 확인해 주세요.</p>' : ''}
     ${j.ageUncertain ? '<p class="hint">이 공고는 \'나이 무관\'으로만 적혀 있어요. 실제로 어르신을 뽑는지 전화로 먼저 확인해 보세요.</p>' : ''}
-    ${j.note ? `<section class="box"><h2>공고 내용</h2><p class="note-text">${esc(j.note)}</p></section>` : ''}
     ${j.url || (j.attachments && j.attachments.length) ? `<section class="box"><h2>원문과 첨부</h2>
       <p class="small">출처: ${esc(j.sourceName || SOURCE_SHORT[j.source] || '')}${j.postedAt ? ' · 올라온 날 ' + esc(j.postedAt.slice(0, 4) + '.' + j.postedAt.slice(4, 6) + '.' + j.postedAt.slice(6)) : ''}</p>
       <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem">

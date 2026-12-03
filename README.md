@@ -33,19 +33,12 @@
 
 - 한 출처가 실패해도 지난번 공고를 유지한다 (`lib/sources/index.js`). 관리 화면 [현황]에 출처별 결과와 "지금 다시 모으기".
 - **사이트 점검**: `npm run probe` — 각 출처에 접속해 원본을 `data/probe/`에 저장하고 찾은 내용을 보여 준다. 한국에 있는 컴퓨터에서 실행.
-- **노트북에서 모아 서버로 올리기**: `node scripts/collect.js --push https://서버주소` (해외 서버에서 막히는 출처가 있을 때).
 - **GitHub 자동 수집 (무료, 노트북·유료 서버 불필요)**: `.github/workflows/collect-jobs.yml` 이 하루 3번(06:17·12:17·18:17) 모아 `jobs-data` 브랜치의 `jobs.json` 에 저장. 앱 서버는 `JOBS_URL=https://raw.githubusercontent.com/<아이디>/<저장소>/jobs-data/jobs.json` 만 넣으면 30분마다 읽는다(이때 서버는 직접 긁지 않음, `COLLECT_ON_SERVER=1` 로 둘 다 가능). 키는 GitHub 저장소 Settings → Secrets and variables → Actions 에 `DATA_GO_KR_KEY`, `WORK24_API_KEY` 로 넣는다 (.env 는 올리지 않음). 비공개 저장소면 `JOBS_URL_TOKEN` 필요.
 - 양산시청 페이지 구조는 공개 프로젝트(thskal17-sudo/Gyeongnam-Instructor-Announcement)의 2026-09-27 검증 기록을 참고했다. 코드는 새로 작성.
 
-## 개발자 관리 화면 (`/admin.html`)
+## 관리자 기능 없음
 
-`.env` 의 `ADMIN_TOKEN` 을 비밀번호로 들어간다 (비워 두면 꺼짐).
-
-- **현황**: 일자리 출처(실제/예시), 회원·경력·제안 수
-- **예시 공고 연락처**: 예시 공고 96개의 전화문의를 지정한 번호로 실제로 걸리게 함 (비우면 시연 화면)
-- **시연용 공고**: 제목·업종·지역·요일·시간·급여·연락처 등을 직접 넣은 공고를 추가/수정/삭제. 목록 맨 앞에 보임
-- **경력 목록**: 재능연결은행에 공개된 경력 (전화번호 없음)
-- **회원**: 가입한 테스터 목록, 비밀번호를 잊은 분의 4자리 다시 정하기 (잠금도 풀림)
+데이터를 직접 고치는 관리자 화면·관리자 API는 두지 않는다. 공고는 수집기(GitHub Actions)만 넣고, 회원·경력·제안은 각 회원이 앱에서만 바꾼다. 비밀번호(4자리)를 잊은 테스터는 탈퇴할 수 없으므로 다른 번호로 새로 가입한다.
 
 업종 분류는 `lib/categories.js` 하나로 일자리와 경력이 같은 12개 이름을 쓴다.
 
@@ -98,7 +91,6 @@ Render 무료 서버는 재시작·배포 때마다 파일이 지워지므로, �
 2. **New → Blueprint** → 저장소 선택 (이 폴더의 `render.yaml` 설정이 그대로 적용: 무료, 싱가포르, 자동 배포)
 3. 물어보는 값 3개 입력: `DATA_GO_KR_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`
 4. 몇 분 뒤 `https://dasi-on-xxxx.onrender.com` 주소가 생깁니다.
-5. 서비스 → **Environment** 에서 자동으로 만들어진 `ADMIN_TOKEN` 값을 확인해 둡니다 (공고 업로드에 씀).
 
 ### 5. 잠들지 않게 하기 (선택, 권장)
 
@@ -114,15 +106,9 @@ Render 무료 서버는 15분 동안 접속이 없으면 잠들고, 다음 접�
   - `노인일자리 수집 완료: … '양산' N건` ← 실제 공고 연결됨
   - `노인일자리 수집 실패: …` 가 계속 나오면 아래 **예비 방법**
 
-### 예비 방법: 서버에서 공공데이터가 막힐 때
+### 해외에서 막히는 출처
 
-Render 서버는 해외(싱가포르)에 있습니다. 공공데이터포털이 해외 호출을 막는다면, 국내에 있는 내 노트북에서 모아 서버로 올립니다. 노트북 `.env` 에 `DATA_GO_KR_KEY` 와 Render의 `ADMIN_TOKEN` 을 넣고:
-
-```bash
-node scripts/collect.js --push https://내주소.onrender.com
-```
-
-올린 공고는 Supabase에 저장되어 서버가 재시작돼도 남습니다. 발표 전이나 하루 한 번 실행하면 됩니다.
+Render 서버와 GitHub Actions 는 모두 해외에 있다. 2026-12-03 GitHub 실행 기록: 노인일자리창출지원센터 12건, 양산시청 고시·공고 0건(노트북 7건), 양산시청 구인정보 상세 실패. 해외에서 막히는 출처는 지금 구조로는 앱에 들어오지 않는다.
 
 ---
 
@@ -167,7 +153,6 @@ npm test
 | `REGION_KEYWORD` | 모을 지역 (기본 `양산`) |
 | `AUTH_MODE` | `pin`(기본, 번호+4자리) 또는 `sms`(문자 인증, `SMS_WEBHOOK_URL` 필요) |
 | `SESSION_SECRET` | 긴 임의 문자열. 바꾸면 모두 다시 로그인 |
-| `ADMIN_TOKEN` | 공고 업로드, `/admin.html` 비밀번호 |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | 둘 다 있으면 Supabase에 저장 |
 
 ## 공공데이터 수집 방식 (`lib/senuri.js`)
@@ -193,7 +178,7 @@ lib/storage.js         저장 장소 (파일 / Supabase)
 lib/store.js           회원·경력·제안 데이터
 lib/sms.js             문자 발송 (AUTH_MODE=sms 일 때)
 scripts/collect.js     노트북에서 공고 모아 서버로 올리기
-public/                앱 (index.html, app.js, app.css, sw.js, manifest, icons, admin.html)
+public/                앱 (index.html, app.js, app.css, sw.js, manifest, icons)
 render.yaml            Render 설정
 test/                  자동 테스트 (node --test)
 ```

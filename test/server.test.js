@@ -10,7 +10,7 @@ const { createApp } = require('../server');
 async function start(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dasion-'));
   const sent = [];
-  const app = createApp(Object.assign({ dataDir: dir, adminToken: 'admin-secret', log: () => {}, yangsan: false,
+  const app = createApp(Object.assign({ dataDir: dir, log: () => {}, yangsan: false,
     sms: { mode: 'dev', send: async (to, text) => { sent.push({ to, text }); return { dev: true }; } } }, extra));
   await app.ready;
   const server = http.createServer(app.handler);
@@ -61,24 +61,6 @@ test('(문자 방식) 가입 → 경력 등록 → 기관 제안 → 회원이 �
   assert.equal(t.body.talent.field, '운전·배달');
   assert.equal(t.body.talent.note, '경력 30년');
 
-  // 기관: 토큰 없으면 거절, 있으면 이름 가린 목록 (전화번호 없음)
-  assert.equal((await s.call('GET', '/api/admin/talents')).status, 401);
-  assert.equal((await s.call('GET', '/api/admin/talents', null, 'wrong')).status, 401);
-  const list = await s.call('GET', '/api/admin/talents', null, 'admin-secret');
-  assert.equal(list.body.talents.length, 1);
-  assert.match(list.body.talents[0].who, /^김\*수 · \d0대$/);
-  assert.ok(!JSON.stringify(list.body).includes('5678'));
-
-  const of = await s.call('POST', '/api/admin/offers', { talentId: list.body.talents[0].talentId, org: '양산 OO복지관', title: '복지관 차량 운행', schedule: '주 3회 · 오전', pay: '시급 12,000원', contact: '055-000-0000' }, 'admin-secret');
-  assert.equal(of.status, 201);
-  const mine = await s.call('GET', '/api/offers', null, token);
-  assert.equal(mine.body.offers.length, 1);
-  assert.equal(mine.body.offers[0].title, '복지관 차량 운행');
-
-  // 비공개로 바꾸면 기관 목록에서 빠진다
-  await s.call('PATCH', '/api/me', { share: false }, token);
-  assert.equal((await s.call('GET', '/api/admin/talents', null, 'admin-secret')).body.talents.length, 0);
-
   // 탈퇴하면 모든 정보 삭제, 토큰 무효
   assert.equal((await s.call('DELETE', '/api/me', null, token)).status, 200);
   assert.equal((await s.call('GET', '/api/me', null, token)).status, 401);
@@ -120,18 +102,6 @@ test('(기본) 번호+4자리 비밀번호 가입·로그인, 잠금, 문자 API
   await new Promise(r => setTimeout(r, 500));
   const saved = fs.readFileSync(path.join(s.dir, 'db.json'), 'utf8');
   assert.ok(!saved.includes('"5827"'));
-  await s.close();
-});
-
-test('기관 토큰으로 공고 업로드 → 누구나 실제 공고로 조회', async () => {
-  const s = await start();
-  const jobs = [{ id: 'senuri-X1', title: '안전지킴이', cat: 'safe', region: '물금읍', status: '모집중', source: 'senuri' }];
-  assert.equal((await s.call('POST', '/api/admin/jobs', { jobs })).status, 401);
-  const up = await s.call('POST', '/api/admin/jobs', { updatedAt: '2026-11-27T00:00:00Z', jobs }, 'admin-secret');
-  assert.equal(up.body.count, 1);
-  const r = await s.call('GET', '/api/jobs');
-  assert.equal(r.body.source, 'live');
-  assert.equal(r.body.jobs[0].title, '안전지킴이');
   await s.close();
 });
 
@@ -212,23 +182,8 @@ test('읽음 표시와 자동 다듬기 API', async () => {
   await s.close();
 });
 
-test('개발자 관리: 예시 공고 연락처, 시연용 공고 추가·수정·삭제, 예전 분야 이름 변환', async () => {
+test('예전 분야 이름 변환', async () => {
   const s = await start();
-  assert.equal((await s.call('GET', '/api/admin/demo')).status, 401);
-  assert.equal((await s.call('PUT', '/api/admin/settings', { samplePhone: '12345' }, 'admin-secret')).status, 400);
-  await s.call('PUT', '/api/admin/settings', { samplePhone: '01099998888' }, 'admin-secret');
-  let jobs = (await s.call('GET', '/api/jobs')).body;
-  assert.equal(jobs.samplePhone, '010-9999-8888');
-  const add = await s.call('POST', '/api/admin/demo-jobs', { title: '복지관 차량 운행 보조', cat: 'drive', region: '물금읍', days: ['월', '수', '금'], slot: '오전', phone: '010-9999-8888', status: '모집중' }, 'admin-secret');
-  assert.equal(add.status, 201);
-  jobs = (await s.call('GET', '/api/jobs')).body;
-  assert.equal(jobs.demoJobs.length, 1);
-  assert.deepEqual(jobs.demoJobs[0].days, ['월', '수', '금']);
-  await s.call('PUT', '/api/admin/demo-jobs/' + add.body.job.id, { title: '고친 제목', phone: '055-123-4567' }, 'admin-secret');
-  jobs = (await s.call('GET', '/api/jobs')).body;
-  assert.equal(jobs.demoJobs[0].title, '고친 제목'); assert.equal(jobs.demoJobs[0].phone, '055-123-4567');
-  await s.call('DELETE', '/api/admin/demo-jobs/' + add.body.job.id, null, 'admin-secret');
-  assert.equal((await s.call('GET', '/api/jobs')).body.demoJobs.length, 0);
   await s.close();
   await new Promise(r => setTimeout(r, 600)); // 앞 서버의 저장이 끝난 뒤
   // 예전 이름으로 저장된 경력 → 새 이름
@@ -247,7 +202,7 @@ test('ALLOW_SELF_OFFER=1 로 켜면 본인 경력에도 제안 가능 (기본은
   await s.close();
 });
 
-test('사양한 받은 제안 지우기, 관리자 비밀번호 다시 정하기, 버전 일치', async () => {
+test('사양한 받은 제안 지우기, 버전 일치', async () => {
   const s = await start();
   const A = (await s.call('POST', '/api/auth/signup', { name: '김영수', phone: '010-1111-2222', pin: '5827', consent: true })).body.token;
   const B = (await s.call('POST', '/api/auth/signup', { name: '박담당', phone: '010-3333-4444', pin: '7391', consent: true })).body.token;
@@ -260,13 +215,6 @@ test('사양한 받은 제안 지우기, 관리자 비밀번호 다시 정하기
   assert.equal((await s.call('POST', `/api/offers/${o.id}/hide`, null, A)).status, 200);
   assert.equal((await s.call('GET', '/api/offers', null, A)).body.offers.length, 0);
   assert.equal((await s.call('GET', '/api/offers/sent', null, B)).body.offers[0].status, 'declined'); // 보낸 쪽 기록은 남음
-  // 관리자: 비밀번호 다시 정하기 (잠금도 풀림)
-  for (let i = 0; i < 5; i++) await s.call('POST', '/api/auth/login', { phone: '01011112222', pin: '0000' });
-  const mem = (await s.call('GET', '/api/admin/members', null, 'admin-secret')).body.members.find(m => m.name === '김영수');
-  assert.equal(mem.phone, '010-1111-2222');
-  assert.equal((await s.call('POST', `/api/admin/members/${mem.id}/pin`, { pin: '12a4' }, 'admin-secret')).status, 400);
-  await s.call('POST', `/api/admin/members/${mem.id}/pin`, { pin: '4682' }, 'admin-secret');
-  assert.equal((await s.call('POST', '/api/auth/login', { phone: '01011112222', pin: '4682' })).status, 200);
   // 화면 코드 버전 = package.json 버전
   const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
   assert.equal(appJs.match(/const APP_VERSION = '([^']+)'/)[1], require('../package.json').version);

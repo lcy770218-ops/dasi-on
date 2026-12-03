@@ -30,7 +30,6 @@ function openTunnel() {
       console.log('\n' + '='.repeat(64));
       console.log('  휴대폰에서 이 주소를 여세요 (카카오톡 "나와의 채팅"으로 보내면 편해요)');
       console.log('\n    ' + m[0] + '\n');
-      console.log('  관리 화면: ' + m[0] + '/admin.html');
       console.log('  안드로이드 = 크롬, 아이폰 = 사파리. 처음 마이크를 누르면 "허용"을 눌러 주세요.');
       console.log('  주소가 바로 안 열리면 30초쯤 뒤 다시 열어 보세요. 끝낼 때는 Ctrl+C');
       console.log('='.repeat(64) + '\n');

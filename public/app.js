@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.5.4'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.6.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -61,7 +61,7 @@ async function api(method, path, body) {
   try { res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
   catch (e) { throw Object.assign(new Error('인터넷 연결을 확인해 주세요.'), { code: 'OFFLINE' }); }
   let data = {}; try { data = await res.json(); } catch (e) {}
-  if (res.status === 401 && S.token && !path.startsWith('/api/admin')) { S.token = null; S.me = null; store.del('token'); }
+  if (res.status === 401 && S.token) { S.token = null; S.me = null; store.del('token'); }
   if (!res.ok) throw Object.assign(new Error(data.message || '잠시 뒤 다시 해 주세요.'), { code: data.error, status: res.status });
   return data;
 }
@@ -599,7 +599,7 @@ V.login = () => {
     <div class="field"><label for="l-pin">비밀번호 (숫자 4자리)</label><input id="l-pin" class="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4"></div>
     ${L.err ? `<p class="err" role="alert">${esc(L.err)}</p>` : ''}
     <button class="btn primary big" data-act="login" ${L.busy ? 'disabled' : ''}>${L.busy ? '잠시만요…' : '로그인'}</button>
-    <p class="small">비밀번호를 잊으셨다면 시연 담당자에게 말씀해 주세요.</p>
+    <p class="small">비밀번호를 잊으셨다면 다른 휴대폰 번호로 새로 가입해 주세요. (비밀번호를 대신 바꿔 주는 관리자 기능은 없어요)</p>
   </main>${tabs('home')}`;
 };
 
@@ -1257,13 +1257,10 @@ async function loadJobs() {
     const r = await fetch('/api/jobs', { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error();
     const d = await r.json();
-    // 개발자 관리 화면에서 만든 시연용 공고 + 예시 공고 연락처
-    const demo = (d.demoJobs || []).map(j => Object.assign({}, j, { source: 'demo' }));
-    if (d.source === 'live') { S.jobs = sortJobs(demo.concat(d.jobs)); S.source = 'live'; S.updatedAt = d.updatedAt; }
+    if (d.source === 'live') { S.jobs = sortJobs(d.jobs); S.source = 'live'; S.updatedAt = d.updatedAt; }
     else {
       S.reason = d.reason; if (d.reason === 'LOADING') setTimeout(loadJobs, 20000);
-      const base = sampleJobs().map(j => d.samplePhone ? Object.assign(j, { phone: d.samplePhone, clerk: '시연용 연락처' }) : j);
-      S.jobs = sortJobs(demo.concat(base));
+      S.jobs = sortJobs(sampleJobs());
     }
   } catch (e) { /* 서버가 없거나 오프라인: 예시 데이터 유지 */ }
   if (!['splash', 'join', 'resume', 'talentAdd'].includes(cur().v)) rerenderKeepScroll();

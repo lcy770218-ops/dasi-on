@@ -6,7 +6,6 @@
  *   node scripts/collect.js --out jobs.json               → 모은 결과를 파일로 (GitHub Actions 가 쓰는 방식)
  *   node scripts/collect.js --prev jobs.json --out jobs.json
  *                                                         → 지난 결과에서 이어서 (실패한 출처는 지난 공고 유지)
- *   node scripts/collect.js --push https://내앱주소        → 모은 뒤 서버로 올리기 (.env 의 ADMIN_TOKEN)
  *
  * 키(.env 또는 환경변수): DATA_GO_KR_KEY(노인일자리), WORK24_API_KEY(고용24). 양산시청 쪽은 키가 필요 없다.
  */
@@ -19,11 +18,9 @@ const root = path.join(__dirname, '..');
 require('../lib/env').loadEnv(root);
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
-const pushUrl = opt('--push'), outFile = opt('--out'), prevFile = opt('--prev');
-const token = opt('--token') || process.env.ADMIN_TOKEN;
+const outFile = opt('--out'), prevFile = opt('--prev');
 
 (async () => {
-  if (pushUrl && !token) { console.error('서버로 올리려면 .env 에 서버와 같은 ADMIN_TOKEN 을 넣거나 --token 을 붙여 주세요.'); process.exit(1); }
   const dataDir = path.resolve(root, process.env.DATA_DIR || 'data');
   const storage = fileStorage(dataDir);
   // 지난 결과에서 이어서: 수집기가 실패한 출처의 공고를 유지하도록 지난 묶음을 넣어 둔다
@@ -46,13 +43,5 @@ const token = opt('--token') || process.env.ADMIN_TOKEN;
   }
   // 모든 출처가 실패하면 실패로 끝낸다 (GitHub Actions 에 빨간 표시로 보이게)
   if (!Object.values(snap.sources).some(x => x.ok)) { console.error('모든 출처에서 모으지 못했습니다.'); process.exit(2); }
-  if (!pushUrl) return console.log(`완료: ${snap.jobs.length}건.`);
-  if (!snap.jobs.length) { console.error('올릴 공고가 없습니다.'); process.exit(1); }
-  const res = await fetch(pushUrl.replace(/\/+$/, '') + '/api/admin/jobs', {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
-    body: JSON.stringify({ updatedAt: snap.updatedAt, jobs: snap.jobs, sources: snap.sources })
-  }).catch(e => ({ ok: false, status: 0, json: async () => ({ message: e.message }) }));
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok) { console.error(`서버로 올리지 못했습니다 (HTTP ${res.status}): ${out.message || out.error || ''}`); process.exit(1); }
-  console.log(`서버에 올렸습니다: ${out.count}건 (${out.updatedAt} 기준)`);
+  console.log(`완료: ${snap.jobs.length}건.`);
 })();

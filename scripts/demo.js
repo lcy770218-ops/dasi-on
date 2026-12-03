@@ -17,14 +17,15 @@ const bin = process.env.CLOUDFLARED || 'cloudflared';
 let tunnel, tries = 0;
 // 첫 시도는 기본(QUIC), 실패하면 학교·회사 와이파이에서 막히기 쉬운 QUIC 대신 http2 로 한 번 더
 function openTunnel() {
-  const extra = tries++ === 0 ? [] : ['--protocol', 'http2'];
+  const extra = tries++ % 2 === 0 ? [] : ['--protocol', 'http2'];
   const tail = [];
   let shown = false;
   tunnel = spawn(bin, ['tunnel', '--no-autoupdate', ...extra, '--url', `http://localhost:${port}`], { cwd: root });
   const watch = buf => {
     const s = String(buf);
     for (const line of s.split(/\r?\n/)) if (line.trim()) { tail.push(line); if (tail.length > 15) tail.shift(); }
-    const m = s.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+    // 기록 안의 api.trycloudflare.com(신청 주소)은 휴대폰 주소가 아니다. 진짜 주소는 단어-단어-단어 모양
+    const m = s.match(/https:\/\/(?!api\.)[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com/);
     if (m && !shown) {
       shown = true;
       console.log('\n' + '='.repeat(64));
@@ -47,8 +48,16 @@ function openTunnel() {
     if (!code || stopping) return;
     console.log(`\n터널이 닫혔습니다 (코드 ${code}). cloudflared 가 남긴 마지막 기록:`);
     tail.forEach(l => console.log('  | ' + l));
-    if (tries < 2) { console.log('→ 다른 방식(http2)으로 한 번 더 열어 봅니다…\n'); setTimeout(openTunnel, 1000); }
-    else console.log('\n위 기록(| 로 시작하는 줄)을 캡처해서 보내 주세요. 서버는 계속 켜져 있습니다: http://localhost:' + port);
+    const busy = tail.some(l => /429|deadline exceeded|Timeout/i.test(l));
+    if (tries < 4) {
+      const wait = busy ? 30 : 2;
+      console.log(busy ? `→ Cloudflare 쪽이 붐비거나 응답이 늦어요. ${wait}초 뒤 다시 시도합니다 (${tries}/4)…\n` : '→ 다른 방식으로 다시 열어 봅니다…\n');
+      setTimeout(openTunnel, wait * 1000);
+    } else {
+      console.log('\n임시 주소를 만들지 못했습니다. 몇 분 뒤 Ctrl+C 로 끄고 다시 npm run demo 를 해 보세요.');
+      console.log('계속 안 되면 노트북을 휴대폰 핫스팟에 연결해서 해 보세요 (학교·회사 와이파이가 막는 경우).');
+      console.log('서버는 켜져 있습니다: http://localhost:' + port + ' (노트북 화면에서는 그대로 쓸 수 있어요)');
+    }
   });
 }
 let stopping = false;

@@ -12,6 +12,7 @@ const root = path.join(__dirname, '..');
 require('../lib/env').loadEnv(root);
 const Y = require('../lib/sources/yangsan');
 const W = require('../lib/sources/work24');
+const B = require('../lib/sources/board');
 const { parseResponse } = require('../lib/senuri');
 const { extractFields } = require('../lib/extract');
 const { hwpxText } = require('../lib/hwpx');
@@ -59,6 +60,27 @@ async function probeYangsan() {
   }
 }
 
+async function probeBoards() {
+  for (const [tag, lists] of [['yangsansj', B.YANGSANSJ_LISTS], ['ysjob', B.YANGSAN_JOBBOARD_LISTS]]) {
+    for (const list of lists) {
+      say(`\n■ ${list.name}`);
+      try {
+        const r = await get(list.url);
+        save(`${tag}-list.html`, r.buf);
+        const rows = B.parseBoardList(r.text, list.url);
+        const newest = rows.map(x => x.date).filter(Boolean).sort().pop() || '(날짜 못 찾음)';
+        say(`  HTTP ${r.status} (${r.ms}ms, ${r.buf.length}바이트) · 글 ${rows.length}개 · 가장 최근 ${newest}`);
+        rows.slice(0, 8).forEach(x => say(`    ${x.date || '날짜?'} ${x.stateText || ''} ${x.title.slice(0, 50)}  → ${x.url.slice(0, 90)}`));
+        if (!rows.length) say('    ✗ 목록에서 글을 찾지 못했습니다 → 저장된 파일을 보내 주세요');
+        for (const [k, x] of rows.slice(0, 2).entries()) {
+          try { const d = await get(x.url); save(`${tag}-detail-${k + 1}.html`, d.buf); const body = B.bodyOf(d.text); say(`    · 상세 HTTP ${d.status} · 본문 ${body.length}자 · 찾은 항목: ${Object.keys(extractFields(body)).join(',') || '없음'}`); }
+          catch (e) { say(`    · 상세 ✗ ${e.message}`); }
+        }
+      } catch (e) { say(`  ✗ 접속 실패: ${e.cause ? e.cause.code || e.cause.message : e.message}`); }
+    }
+  }
+}
+
 async function probeSenuri() {
   say('\n■ 노인일자리 API (공공데이터포털 한국노인인력개발원)');
   const key = process.env.DATA_GO_KR_KEY;
@@ -98,6 +120,7 @@ async function probeWork24() {
 (async () => {
   say(`다시 ON 사이트 점검 · ${new Date().toLocaleString('ko-KR')}`);
   await probeYangsan();
+  await probeBoards();
   await probeSenuri();
   await probeWork24();
   fs.writeFileSync(path.join(out, 'report.txt'), lines.join('\n'));

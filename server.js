@@ -571,7 +571,24 @@ if (require.main === module) {
       const snap = app.collector.snapshot();
       if (snap) console.log(`  저장된 공고 ${snap.jobs.length}건 (${snap.updatedAt} 기준)`);
     });
-    if (app.collector.hasKey()) {
+    if (env.JOBS_URL) {
+      // GitHub Actions 가 모은 jobs.json 을 30분마다 읽는다 (이 서버는 직접 긁지 않음 → 해외 서버 차단·부하 걱정 없음)
+      const pull = async () => {
+        try {
+          const headers = env.JOBS_URL_TOKEN ? { authorization: 'Bearer ' + env.JOBS_URL_TOKEN } : {};
+          const res = await fetch(env.JOBS_URL + (env.JOBS_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), { headers, signal: AbortSignal.timeout(20000) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const snap = await res.json();
+          if (!snap || !Array.isArray(snap.jobs)) throw new Error('jobs 배열이 없습니다');
+          const cur = app.collector.status ? app.collector.status() : {};
+          if (cur.updatedAt === snap.updatedAt) return;
+          await app.collector.load(Object.assign({}, snap, { via: 'github' }));
+          console.log(`GitHub 수집 결과를 읽었습니다: ${snap.jobs.length}건 (${snap.updatedAt})`);
+        } catch (e) { console.log('GitHub 수집 결과를 읽지 못했습니다: ' + e.message); }
+      };
+      pull(); setInterval(pull, 30 * 60e3).unref();
+    }
+    if (app.collector.hasKey() && (!env.JOBS_URL || env.COLLECT_ON_SERVER === '1')) {
       const hours = Number(env.REFRESH_HOURS || 6);
       app.collector.refresh().catch(() => {});
       setInterval(() => app.collector.refresh().catch(() => {}), hours * 3600e3).unref();

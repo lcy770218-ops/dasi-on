@@ -159,7 +159,7 @@
       const rep = x && x.report ? x.report.map(r => r.error ? `${esc(r.list)}: 실패 (${esc(r.error)})` : `${esc(r.list)}: 글 ${r.rows ?? '-'}개 → 일자리 ${r.jobRows ?? '-'}개`).join('<br>') : '';
       return `<div class="box item"><div class="tx"><b>${esc(src.name)}</b> ${state}
         <p class="small">${x ? (x.ok ? '마지막 성공 ' + when(x.at) : '실패 ' + when(x.failedAt) + ' · ' + esc(x.error || '')) : ''}</p>${rep ? `<p class="small">${rep}</p>` : ''}</div></div>`;
-    }).join('') + `<p class="small">공고 묶음 출처: ${cs.via === 'upload' ? '노트북에서 올린 공고 (scripts/collect.js --push)' : '이 서버가 직접 모음'} · ${when(cs.updatedAt)}</p>`;
+    }).join('') + `<p class="small">공고 묶음 출처: ${cs.via === 'upload' ? '노트북에서 올린 공고 (scripts/collect.js --push)' : cs.via === 'github' ? 'GitHub 자동 수집 (jobs-data 브랜치)' : '이 서버가 직접 모음'} · ${when(cs.updatedAt)}</p>`;
   }
   $('#refreshBtn').addEventListener('click', async () => {
     const b = $('#refreshBtn'); b.disabled = true; b.textContent = '모으는 중… (1~2분)'; $('#refreshMsg').textContent = '';

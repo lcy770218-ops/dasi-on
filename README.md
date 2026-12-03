@@ -27,12 +27,14 @@
 | PPT 출처 | 앱에서 | 키 | 파일 |
 |---|---|---|---|
 | 01 양산시청 공공근로 · 03 지자체 공공근로 게시물 | 양산시청 고시·공고, 채용안내 게시판 → 제목으로 일자리 글만 → 상세 본문(짧으면 hwpx 첨부)에서 마감·인원·급여·연령·시간·전화 추출 | 없음 | `lib/sources/yangsan.js`, `lib/hwpx.js`, `lib/extract.js` |
+| 02 양산노인일자리창출지원센터 | 취업정보 게시판(`/yss/work/w03.do`, 2026-11-27 기준 1,533건·매일 갱신) → 진행상황(모집중/마감) 열, 본문에서 항목 추출, 연락처 없으면 센터 번호 | 없음 | `lib/sources/board.js` |
 | 02 노인 일자리 지원센터 | 한국노인인력개발원 노인 구인정보 API (시니어클럽·복지관 등 수행기관 공고가 모이는 곳) | `DATA_GO_KR_KEY` | `lib/senuri.js` |
 | 04 고용넷 등 포털 | 고용24 채용정보 API, 시니어를 분명히 언급한 공고만 | `WORK24_API_KEY` | `lib/sources/work24.js` |
 
 - 한 출처가 실패해도 지난번 공고를 유지한다 (`lib/sources/index.js`). 관리 화면 [현황]에 출처별 결과와 "지금 다시 모으기".
 - **사이트 점검**: `npm run probe` — 각 출처에 접속해 원본을 `data/probe/`에 저장하고 찾은 내용을 보여 준다. 한국에 있는 컴퓨터에서 실행.
 - **노트북에서 모아 서버로 올리기**: `node scripts/collect.js --push https://서버주소` (해외 서버에서 막히는 출처가 있을 때).
+- **GitHub 자동 수집 (무료, 노트북·유료 서버 불필요)**: `.github/workflows/collect-jobs.yml` 이 하루 3번(06:17·12:17·18:17) 모아 `jobs-data` 브랜치의 `jobs.json` 에 저장. 앱 서버는 `JOBS_URL=https://raw.githubusercontent.com/<아이디>/<저장소>/jobs-data/jobs.json` 만 넣으면 30분마다 읽는다(이때 서버는 직접 긁지 않음, `COLLECT_ON_SERVER=1` 로 둘 다 가능). 키는 GitHub 저장소 Settings → Secrets and variables → Actions 에 `DATA_GO_KR_KEY`, `WORK24_API_KEY` 로 넣는다 (.env 는 올리지 않음). 비공개 저장소면 `JOBS_URL_TOKEN` 필요.
 - 양산시청 페이지 구조는 공개 프로젝트(thskal17-sudo/Gyeongnam-Instructor-Announcement)의 2026-09-27 검증 기록을 참고했다. 코드는 새로 작성.
 
 ## 개발자 관리 화면 (`/admin.html`)

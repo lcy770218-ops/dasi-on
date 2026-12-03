@@ -93,3 +93,20 @@ test('여러 출처 수집: 실패한 출처는 지난 공고 유지, 중복 제
   assert.ok(s2.jobs.some(j => j.id === 'ys-1'));              // 실패해도 지난 공고 유지
   assert.equal(col.error(), null);                             // 한 곳이라도 성공하면 전체 오류 아님
 });
+
+test('양산노인일자리창출지원센터 취업정보: 진행상황 열, 짧은 제목, 센터 연락처 기본값', async () => {
+  const B = require('../lib/sources/board');
+  const rows = B.parseBoardList(fx('yangsansj-list.html').toString(), 'https://yangsansj.or.kr/yss/work/w03.do');
+  assert.deepEqual(rows.map(r => [r.title, r.date, r.stateText]), [['미화직 모집', '20261127', '모집중'], ['조리사 모집', '20261127', '모집중'], ['경비직 모집', '20261002', '마감']]);
+  assert.equal(rows[0].url, 'https://yangsansj.or.kr/yss/work/w03.do?mode=view&idx=40211');
+  const fetchImpl = async url => { const b = String(url).includes('mode=view') ? fx('yangsansj-detail.html') : fx('yangsansj-list.html'); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+  const src = B.createBoardSource({ id: 'yangsansj', name: '센터', lists: B.YANGSANSJ_LISTS, fetchImpl, defaults: { phone: '055-392-5651', who: '어르신 대상' } });
+  const { jobs, report } = await src.collect(NOW);
+  assert.equal(jobs.length, 3); assert.equal(report[0].stale, false);
+  const j = jobs[0];
+  assert.equal(j.status, '모집중'); assert.equal(j.statusGuessed, false);
+  assert.equal(j.pay, '월 900,000원'); assert.equal(j.who, '만 60세 이상'); assert.equal(j.region, '물금읍');
+  assert.deepEqual(j.days, ['월', '화', '수', '목', '금']); assert.equal(j.slot, '오전');
+  assert.equal(j.phone, '055-392-5651');                 // 공고에 번호가 없으면 센터 번호
+  assert.equal(jobs[2].status, '모집마감');                // '마감' 열
+});

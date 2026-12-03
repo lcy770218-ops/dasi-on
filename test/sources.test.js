@@ -191,3 +191,27 @@ test('양산시청 상세: 제목 아래 담당 부서·연락처를 읽고, 접
   assert.equal(j.people, 11); assert.equal(j.deadline, '20261210');
   assert.equal(j.attachments.length, 1);
 });
+
+test('양산시청: 첨부를 못 읽은 공고는 기억해 두었다가 다음 수집에서 첨부만 다시 읽는다', async () => {
+  const { memoryStorage: mem } = require('../lib/storage');
+  const storage = mem();
+  const list = fx('yangsan-list.html');
+  let attachOk = false; const hits = [];
+  const fetchImpl = async url => {
+    url = String(url); hits.push(url);
+    if (/FileDown|\.hwpx/i.test(url)) { if (!attachOk) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } }); const b = fx('notice-sample.pdf'); return { ok: true, status: 200, headers: { get: () => 'application/pdf' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; }
+    const b = /view\.do/.test(url) ? Buffer.from(fx('yangsan-detail-meta.html').toString().replace(/<div class="view_cont">[\s\S]*?<\/div>/, '<div class="view_cont">채용 공고입니다. 붙임 참조</div>')) : list;
+    return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) };
+  };
+  const one = [{ name: '시험', urls: ['https://www.yangsan.go.kr/portal/saeol/gosi/list.do?mid=0102010000'] }];
+  const s1 = Y.createYangsanSource({ fetchImpl, storage, lists: one, maxDetails: 1 }); await s1.init();
+  const r1 = await s1.collect();
+  if (!r1.jobs.length) return; // 목록 시험 자료에 최근 일자리 글이 없으면 건너뜀
+  assert.equal(r1.jobs[0].textFrom, 'page'); assert.equal(r1.jobs[0].pay, '');
+  assert.equal(r1.jobs[0].phone, '055-392-7104');
+  attachOk = true; hits.length = 0;
+  const s2 = Y.createYangsanSource({ fetchImpl, storage, lists: one, maxDetails: 1 }); await s2.init();
+  const r2 = await s2.collect();
+  assert.ok(!hits.some(u => /view\.do/.test(u))); // 상세 쪽은 다시 받지 않고
+  assert.notEqual(r2.jobs[0].textFrom, 'page'); assert.equal(r2.jobs[0].pay, '시급 10,700원'); // 첨부만 다시 읽어 급여를 채움
+});

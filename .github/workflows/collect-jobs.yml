@@ -32,6 +32,9 @@ jobs:
       - name: 지난 결과 가져오기 (있으면)
         run: |
           git fetch --depth=1 origin jobs-data && git show origin/jobs-data:jobs.json > /tmp/prev.json || echo '첫 실행'
+          # 지난번에 읽어 둔 양산시청 공고·첨부 글 (첨부 서버가 GitHub 에서 가끔만 열려서 한 번 읽은 것을 이어 쓴다)
+          mkdir -p /tmp/dasion-data
+          git show origin/jobs-data:yangsan-details.json > /tmp/dasion-data/yangsan-details.json 2>/dev/null || rm -f /tmp/dasion-data/yangsan-details.json
       - name: 공고 모으기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -42,6 +45,7 @@ jobs:
         run: |
           mkdir -p /tmp/out
           node scripts/collect.js --prev /tmp/prev.json --out /tmp/out/jobs.json 2>&1 | tee /tmp/out/collect-log.txt
+          cp /tmp/dasion-data/yangsan-details.json /tmp/out/ 2>/dev/null || true
       - name: jobs-data 브랜치에 올리기 (바뀐 경우만)
         run: |
           cd /tmp/out
@@ -51,7 +55,8 @@ jobs:
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth=1 origin jobs-data && git reset -q --soft origin/jobs-data || true
           git add jobs.json collect-log.txt
-          if git diff --cached --quiet -- jobs.json; then echo "공고 변화 없음"; exit 0; fi
+          [ -f yangsan-details.json ] && git add yangsan-details.json
+          if git diff --cached --quiet -- jobs.json yangsan-details.json; then echo "공고 변화 없음"; exit 0; fi
           git commit -q -m "공고 수집 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
           git push -q origin HEAD:jobs-data
           echo "jobs-data 브랜치에 올림"

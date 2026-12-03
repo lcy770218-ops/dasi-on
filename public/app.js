@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.11.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.12.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -608,7 +608,6 @@ V.login = () => {
 /* ---- 간편 이력서 (이 기기에만 저장) ----
  * 한 번에 질문 하나씩 큰 팝업으로 묻는다: (질문 읽어 주기) → 바로 듣기 → [맞아요]/[다시 말하기] → 다음 질문.
  * 고르는 항목은 큰 버튼만 눌러도 되고, 모든 질문에 [건너뛰기]·[글자로 쓰기]가 있다. 답할 때마다 이 휴대폰에 저장한다. */
-const CERTS = ['운전면허', '요양보호사', '조리사', '사회복지사', '간호조무사', '컴퓨터(ITQ 등)', '바리스타', '지게차'];
 const SLOTS = ['오전', '오후', '종일', '시간 협의'];
 const RQ = [
   { k: 'name', keys: ['name'], label: '이름', ask: '성함이 어떻게 되세요?', ph: '예: 김순자', type: 'text', parse: t => { const v = parseName(t); return v ? { name: v } : null; } },
@@ -618,7 +617,7 @@ const RQ = [
   { k: 'phone', keys: ['phone'], label: '연락처', ask: '휴대폰 번호를 말씀해 주세요', sub: '이 휴대폰에만 저장돼요', ph: '예: 010-1234-5678', mode: 'tel', type: 'text', parse: t => { const v = parsePhone(t); return /^\d{2,3}-\d{3,4}-\d{4}$/.test(v) ? { phone: v } : null; } },
   { k: 'wants', tph: '예: 청소, 경비', keys: ['wants'], label: '하고 싶은 일', ask: '어떤 일을 하고 싶으세요?', sub: '여러 개 골라도 돼요', type: 'many', opts: CATS.map(c => c.name), parse: t => { const v = parseWants(t); return v.length ? { wants: v } : null; } },
   { k: 'when', tph: '예: 평일 오전', keys: ['days', 'slot'], label: '일할 수 있는 때', ask: '언제 일할 수 있으세요?', sub: '요일과 시간을 골라 주세요', type: 'when', parse: parseWhen },
-  { k: 'certs', tph: '예: 미용사', keys: ['certs'], label: '자격증·면허', ask: '가지고 계신 자격증이나 면허가 있으세요?', sub: '없으면 "없음"을 눌러 주세요', type: 'many', opts: [...CERTS, '없음'], parse: t => { const v = parseCerts(t); return v.length ? { certs: v } : null; } },
+  { k: 'certs', tph: '예: 한식 조리, 사회복지사 2급', keys: ['certs'], label: '자격증·면허', ask: '가지고 계신 자격증이나 면허가 있으세요?', sub: '이름과 급수를 말씀하시면 찾아 드려요. 없으면 "없음"을 눌러 주세요', type: 'cert' },
   { k: 'career', keys: ['career'], label: '경력', ask: '지금까지 해 오신 일을 말씀해 주세요', sub: '예: "아파트 경비를 5년 했어요"', ph: '해 오신 일을 적어 주세요', type: 'long', parse: t => t.trim() ? { career: t.trim() } : null }
 ];
 function resumeValue(q, r = S.resume) {
@@ -683,7 +682,7 @@ function wShow() {
   W.draft = {}; q.keys.forEach(k => { W.draft[k] = Array.isArray(r[k]) ? r[k].slice() : (r[k] || ''); });
   W.orig = wVals(q, W.draft); // '원래 답으로 되돌리기'와 '바뀌었는지' 판단에 쓴다
   W.fresh = true;             // 이 질문에서 아직 아무것도 바꾸지 않았다 → 처음 말한 답이 예전 답을 '대신'한다
-  W.phase = 'q'; W.typing = false; W.msg = ''; W.msgWarn = false; W.pol = null;
+  W.phase = 'q'; W.typing = false; W.msg = ''; W.msgWarn = false; W.pol = null; W.cand = null;
   wDraw();
   const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
   const myIdx = W.idx;
@@ -721,7 +720,7 @@ function wDockHtml() {
   const q = RQ[W.idx], d = W.draft, n = RQ.length, has = wHasVal(q, d), changed = wChanged();
   const okLabel = !changed ? (W.single ? '그대로 두기' : '그대로 두고 다음') : W.single ? '맞아요, 저장' : W.idx === n - 1 ? '맞아요, 끝내기' : '맞아요, 다음';
   const msg = W.msg || (W.listening ? (has ? '듣고 있어요… 새로 말씀하시면 바뀌어요' : isTextQ(q) ? '듣고 있어요… 말씀하시면 위 칸에 적혀요' : '듣고 있어요… 말씀하시면 알아듣고 골라 드려요') : W.typing ? '다 쓰셨으면 아래 버튼을 눌러 주세요' : has ? (changed ? '맞으면 아래 버튼을 눌러 주세요' : '고치려면 마이크를 누르고 새로 말씀해 주세요') : isTextQ(q) ? '마이크를 누르고 말씀해 주세요' : '버튼을 누르거나, 마이크를 누르고 말씀해 주세요');
-  const micLbl = W.listening ? '멈추기' : (q.type === 'long' || q.type === 'many') && !W.fresh ? '이어 말하기' : '새로 말하기';
+  const micLbl = W.listening ? '멈추기' : q.type === 'cert' ? '말로 찾기' : (q.type === 'long' || q.type === 'many') && !W.fresh ? '이어 말하기' : '새로 말하기';
   const act = has
     ? `<button class="mic sm${W.listening ? ' on' : ''}" data-w="mic">${ic('mic')}<span>${micLbl}</span></button><button class="btn primary" data-w="next">${ic('check')}${okLabel}</button>`
     : `<button class="btn mic-wide${W.listening ? ' on' : ''}" data-w="mic">${ic('mic')}${W.listening ? '듣고 있어요 · 누르면 멈춤' : '말로 답하기'}</button>`;
@@ -740,6 +739,7 @@ function wDraw() {
   else if (q.type === 'one') body = `<div class="w-grid${q.opts.length > 4 ? ' three' : ''}">${q.opts.map(o => chip(o, d[q.k] === o, 'pick')).join('')}</div>`;
   else if (q.type === 'many') body = `<div class="w-grid${q.opts.length > 4 ? ' two' : ''}">${q.opts.map(o => chip(o, d[q.k].includes(o), 'toggle')).join('')}</div>
       ${d[q.k].some(x => !q.opts.includes(x)) ? `<div class="w-tags">${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : ''}`;
+  else if (q.type === 'cert') body = wCertBody(d);
   else if (q.type === 'when') body = `<p class="w-lbl">요일</p><div class="w-days">${DAYS.map(x => chip(x, d.days.includes(x), 'day', x === '일' ? 'class="chip big-chip sun"' : '')).join('')}</div>
       <div class="w-quick"><button class="btn ghost" data-w="days" data-v="평일">평일 (월~금)</button><button class="btn ghost" data-w="days" data-v="주말">주말</button><button class="btn ghost" data-w="days" data-v="매일">매일</button></div>
       <p class="w-lbl">시간</p><div class="w-grid two">${SLOTS.map(x => chip(x, d.slot === x, 'slot')).join('')}</div>`;
@@ -796,6 +796,7 @@ function wListen() {
   try { r.start(); } catch (e) { wrec = null; }
 }
 function wApply(q, text, typed) {
+  if (q.type === 'cert') { certFind(text); return; }
   const patch = q.parse(text);
   if (!patch) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 다시 말씀하시거나 ${isTextQ(q) ? '글자로 써' : '버튼을 눌러'} 주세요.`; W.msgWarn = true; wDraw(); return; }
   // 고르는 질문: 이 질문에서 처음 말한 답은 예전 선택을 '대신'하고, 이어서 말하거나 누른 것은 더한다
@@ -807,6 +808,33 @@ function wApply(q, text, typed) {
     : `${said} → ${resumeValue(q, W.draft)}${typed ? '' : ' (들은 대로 골랐어요)'}`;
   W.msgWarn = false;
   wDraw();
+}
+/* 자격증: 말·글·버튼 → 자격증 찾기(certs.js) → 하나로 정해지면 바로 넣고, 여러 개면 후보를 눌러 고른다 */
+function certFind(text, fromChip) {
+  const d = W.draft, r = window.DasiCerts.searchCerts(text);
+  W.fresh = false; W.msgWarn = false;
+  if (r.none) { d.certs = ['없음']; W.cand = null; W.msg = '"없음"으로 했어요'; wDraw(); return; }
+  if (!r.add.length && !r.cands.length) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 자격증 이름을 다시 말씀해 주세요.`; W.msgWarn = true; wDraw(); return; }
+  if (r.add.length) d.certs = [...new Set([...d.certs.filter(x => x !== '없음'), ...r.add])];
+  W.cand = r.cands.length ? { list: r.cands, notes: r.notes, title: r.add.length ? '이것도 찾았어요. 가지고 계신 것을 눌러 주세요' : fromChip ? '어느 것인가요? 눌러서 골라 주세요' : '찾은 자격증이에요. 가지고 계신 것을 눌러 주세요' } : null;
+  const said = fromChip ? '' : `"${text.length > 18 ? text.slice(0, 17) + '…' : text}" → `;
+  W.msg = r.add.length ? `${said}${r.add.join(', ')} 넣었어요${r.cands.length ? ' · 위에서 더 골라 주세요' : ''}` : `${said}위에서 맞는 것을 눌러 주세요`;
+  wDraw();
+  const c = W.el.querySelector('.w-cand'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function wCertBody(d) {
+  const C = window.DasiCerts, mine = d.certs.filter(x => x !== '없음'), has = v => d.certs.includes(v);
+  const chip = (val, on, act) => `<button class="chip big-chip" data-w="${act}" data-v="${esc(val)}" aria-pressed="${on}">${esc(val)}</button>`;
+  const cand = W.cand ? `<section class="w-cand" aria-live="polite">
+      <div class="w-cand-h"><b>${esc(W.cand.title)}</b><button class="w-clear" data-w="cclose">닫기</button></div>
+      ${W.cand.notes.map(n => `<p class="w-note">${ic('info')}${esc(n)}</p>`).join('')}
+      <div class="w-cand-list">${W.cand.list.map(c => `<button class="w-cand-b" data-w="cpick" data-v="${esc(c.v)}" aria-pressed="${has(c.v)}"><span class="nm">${esc(c.v)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span><span class="ck">${has(c.v) ? `${ic('check')}넣음` : '+ 넣기'}</span></button>`).join('')}</div>
+    </section>` : '';
+  const tags = mine.length ? `<p class="w-lbl">고른 자격증 ${mine.length}개</p><div class="w-tags">${mine.map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="cdel" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : '';
+  return `${cand}${tags}
+    <p class="w-lbl">자주 있는 자격증</p>
+    <div class="w-grid two">${C.COMMON.map(n => chip(n, d.certs.some(x => x === n || x.startsWith(n + ' ')), 'cchip')).join('')}${chip('없음', has('없음'), 'toggle')}</div>
+    <p class="w-hint">목록에 없으면 마이크를 누르고 이름을 말씀하시거나 글자로 적어 주세요. 예: "한식 조리", "사회복지사 2급", "1종 보통 면허"</p>`;
 }
 const mergeMany = (old, add) => add.includes('없음') ? ['없음'] : [...new Set([...old.filter(x => x !== '없음'), ...add])];
 function wSave() { Object.assign(S.resume, W.draft); store.set('resume', S.resume); }
@@ -869,6 +897,10 @@ function wClick(e) {
     case 'toggle': { wStopAll(); const a = d[q.k]; d[q.k] = v === '없음' ? (a.includes('없음') ? [] : ['없음']) : a.includes(v) ? a.filter(x => x !== v) : [...a.filter(x => x !== '없음'), v]; touch(); wDraw(); break; }
     case 'day': wStopAll(); d.days = d.days.includes(v) ? d.days.filter(x => x !== v) : DAYS.filter(x => x === v || d.days.includes(x)); touch(); wDraw(); break;
     case 'days': wStopAll(); d.days = v === '평일' ? DAYS.slice(0, 5) : v === '주말' ? ['토', '일'] : DAYS.slice(); touch(); wDraw(); break;
+    case 'cchip': wStopAll(); if (d.certs.some(x => x === v || x.startsWith(v + ' '))) { d.certs = d.certs.filter(x => !(x === v || x.startsWith(v + ' '))); touch(); wDraw(); } else certFind(v, true); break;
+    case 'cpick': wStopAll(); d.certs = d.certs.includes(v) ? d.certs.filter(x => x !== v) : [...d.certs.filter(x => x !== '없음'), v]; touch(); W.msg = d.certs.includes(v) ? `'${v}'을(를) 넣었어요` : `'${v}'을(를) 뺐어요`; wDraw(); break;
+    case 'cdel': wStopAll(); d.certs = d.certs.filter(x => x !== v); touch(); wDraw(); break;
+    case 'cclose': W.cand = null; wDraw(); break;
     case 'slot': wStopAll(); d.slot = d.slot === v ? '' : v; touch(); wDraw(); break;
   }
 }
@@ -942,15 +974,6 @@ function parseWhen(t) {
   }
   const slot = /종일|하루|온종일|풀타임/.test(s) ? '종일' : /오전|아침/.test(s) ? '오전' : /오후|낮|점심/.test(s) ? '오후' : /협의|아무때|언제든|상관없/.test(s) ? '시간 협의' : '';
   return days.length || slot ? { days, slot } : null;
-}
-function parseCerts(t) {
-  const s = t.replace(/\s/g, '');
-  if (/없(어|습|음|다|는)|없어요/.test(s) && !/있/.test(s)) return ['없음'];
-  const map = [[/운전|면허/, '운전면허'], [/요양/, '요양보호사'], [/조리|한식|양식|중식/, '조리사'], [/사회복지/, '사회복지사'], [/간호/, '간호조무사'], [/컴퓨터|ITQ|워드|엑셀/i, '컴퓨터(ITQ 등)'], [/바리스타|커피/, '바리스타'], [/지게차/, '지게차']];
-  const hit = map.filter(([re]) => re.test(s)).map(([, n]) => n);
-  if (hit.length) return hit;
-  const raw = stripEnding(t).replace(/자격증|면허증|(이|가|을|를)?\s*(있어요|있어|있습니다|있고|있음)/g, ' ').replace(/\s+/g, ' ').trim();
-  return raw.length >= 2 ? [raw.slice(0, 20)] : [];
 }
 
 function savedMini(sv) {
@@ -1544,5 +1567,5 @@ loadConfig();
 loadJobs();
 loadMe();
 // 말 → 값 해석 함수 (브라우저 시험용으로만 꺼내 둔다)
-window.DasiParse = { parseAgeAnswer, parseRegion, parseWants, parseWhen, parseCerts, parsePhone, parseName };
+window.DasiParse = { parseAgeAnswer, parseRegion, parseWants, parseWhen, parsePhone, parseName };
 })();

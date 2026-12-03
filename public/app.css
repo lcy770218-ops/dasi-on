@@ -411,7 +411,7 @@ textarea.w-in{min-height:9rem;font-size:1.15rem;font-weight:500;line-height:1.5;
 .w-ans.none{border-style:dashed;border-color:var(--line);background:var(--surface)}
 .w-ans.typing{border:0;background:none;padding:0}
 .w-ans-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-weight:800;color:var(--accent-ink);font-size:1rem}
-.w-clear{display:inline-flex;align-items:center;gap:.25rem;min-height:2.6rem;padding:0 .8rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:1rem}
+.w-clear{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:.25rem;min-height:2.6rem;padding:0 .8rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:1rem}
 .w-clear svg{width:1rem;height:1rem;stroke-width:3}
 .w-ans-v{font-size:1.45rem;font-weight:800;line-height:1.45;overflow-wrap:anywhere;min-height:2rem;color:var(--ink)}
 .w-ans.none .w-ans-v{display:flex;align-items:center;min-height:3rem}
@@ -442,3 +442,17 @@ textarea.w-in{min-height:9rem;font-size:1.15rem;font-weight:500;line-height:1.5;
 .w-sec .btn{min-height:3.4rem;font-size:1.08rem;padding:0 .4rem;white-space:nowrap;gap:.3rem}
 .w-quote{margin:0;padding:.8rem 1rem;border-left:4px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;font-size:1.1rem;font-weight:700;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .ask .w-tts{margin-top:.2rem}
+/* 자격증 찾기 */
+.w-cand{border:2.5px solid var(--accent);background:var(--tint);border-radius:18px;padding:.8rem;display:flex;flex-direction:column;gap:.55rem;scroll-margin-top:1rem}
+.w-cand-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:1.08rem;line-height:1.35}
+.w-note{display:flex;gap:.4rem;align-items:flex-start;font-weight:700;color:var(--ink);background:var(--surface);border-radius:12px;padding:.6rem .7rem;line-height:1.45}
+.w-note svg{flex:none;width:1.2rem;height:1.2rem;margin-top:.15rem;color:var(--accent-ink)}
+.w-cand-list{display:flex;flex-direction:column;gap:.45rem}
+.w-cand-b{display:flex;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem .8rem;min-height:3.6rem}
+.w-cand-b .nm{font-size:1.15rem;font-weight:800;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.w-cand-b .nm small{font-size:.88rem;font-weight:700;color:var(--ink-2)}
+.w-cand-b .ck{flex:none;display:inline-flex;align-items:center;gap:.2rem;font-weight:800;color:var(--accent-ink);background:var(--tint);border-radius:10px;padding:.4rem .7rem;font-size:1rem}
+.w-cand-b .ck svg{width:1rem;height:1rem;stroke-width:3}
+.w-cand-b[aria-pressed="true"]{border-color:var(--accent);background:var(--tint)}
+.w-cand-b[aria-pressed="true"] .ck{background:var(--accent);color:#fff}
+.w-hint{color:var(--ink-2);font-size:1rem;line-height:1.5}

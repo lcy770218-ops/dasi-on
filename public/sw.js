@@ -3,8 +3,8 @@
  * - 일자리 목록(/api/jobs): 인터넷 먼저, 끊기면 마지막으로 받은 목록
  * - 가입·경력 등 나머지 /api: 캐시하지 않음 (개인정보)
  */
-const VERSION = 'dasion-2.11.0';
-const SHELL = ['/', '/index.html', '/app.css', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const VERSION = 'dasion-2.12.0';
+const SHELL = ['/', '/index.html', '/app.css', '/certs.js', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -68,7 +68,7 @@ test('Gemini: 요청 형식, 생각 부분 제외, 429면 다음 모델, 키 오
   const r = await createPolisher({ geminiKey: 'g-key', fetchImpl: okFetch }).polish('시내뻐스 운전을 삼십년 했어요');
   assert.equal(r.text, '시내버스 운전 30년 · 무사고 표창 수상');
   assert.equal(r.method, 'gemini');
-  assert.match(calls[0].url, /models\/gemini-flash-latest:generateContent$/);
+  assert.match(calls[0].url, /models\/gemini-flash-lite-latest:generateContent$/);
   assert.equal(calls[0].headers['x-goog-api-key'], 'g-key');
   assert.match(calls[0].body.systemInstruction.parts[0].text, /오타/);
   assert.equal(calls[0].body.contents[0].parts[0].text, '시내뻐스 운전을 삼십년 했어요'); // 경력 문장만 보냄
@@ -77,11 +77,11 @@ test('Gemini: 요청 형식, 생각 부분 제외, 429면 다음 모델, 키 오
   const used = [];
   const limited = async (url) => {
     used.push(url);
-    if (url.includes('gemini-flash-latest')) return { ok: false, status: 429, json: async () => ({ error: { message: 'quota' } }) };
+    if (url.includes('gemini-flash-lite-latest')) return { ok: false, status: 429, json: async () => ({ error: { message: 'quota' } }) };
     return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '택시 운전 20년' }] } }] }) };
   };
   const r2 = await createPolisher({ geminiKey: 'k', fetchImpl: limited }).polish('택시 운정을 이십년 햇어요');
-  assert.equal(r2.engine, 'gemini-flash-lite-latest');
+  assert.equal(r2.engine, 'gemini-flash-latest');
   assert.equal(used.length, 2);
 
   // 키 오류 → 다른 모델 시도 없이 무료 교정
@@ -94,4 +94,12 @@ test('Gemini: 요청 형식, 생각 부분 제외, 429면 다음 모델, 키 오
 test('무료 교정: "했고요" 같은 말끝이 남지 않음', () => {
   const { freePolish } = require('../lib/polish');
   assert.ok(!/함요|음요/.test(freePolish('회계 일도 조금 했고요. 표창도 받았고요').text));
+});
+
+test('Gemini: 응답 없음(시간 초과)이면 다음 모델로 넘어감', async () => {
+  const used = [];
+  const f = async (url) => { used.push(url); if (used.length === 1) { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; throw e; }
+    return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: '택시 운전 20년' }] } }] }) }; };
+  const r = await createPolisher({ geminiKey: 'k', fetchImpl: f }).polish('택시 운정을 이십년 햇어요');
+  assert.equal(r.method, 'gemini'); assert.equal(used.length, 2);
 });

@@ -15,6 +15,7 @@ const { createCollector } = require('./lib/senuri');
 const { createStore } = require('./lib/store');
 const { fileStorage, supabaseStorage, memoryStorage } = require('./lib/storage');
 const { createSms } = require('./lib/sms');
+const { createPolisher } = require('./lib/polish');
 
 function loadEnv(file) {
   if (!fs.existsSync(file)) return;
@@ -43,6 +44,8 @@ function createApp(cfg) {
   const db = store.db;
   const sms = c.sms || createSms({ webhookUrl: c.smsWebhookUrl, webhookToken: c.smsWebhookToken, production: c.production && c.authMode === 'sms', log: c.log });
   const collector = c.collector || createCollector({ key: c.apiKey, keyword: c.regionKeyword || '양산', storage, log: c.log });
+  const polisher = c.polisher || createPolisher({ apiKey: c.anthropicKey, model: c.polishModel, log: c.log });
+  const polishUse = new Map(); // memberId → { day, n } 하루 사용 횟수 (API 비용 보호)
   const ready = Promise.all([store.init(), collector.init ? collector.init() : null]);
   const secret = c.secret || crypto.randomBytes(32).toString('hex');
   const sha = s => crypto.createHash('sha256').update(secret + ':' + s).digest('hex');
@@ -226,12 +229,36 @@ function createApp(cfg) {
       const t = db.talents[p.id]; if (!t || t.memberId !== a.member.id) return [404, { error: 'NOT_FOUND' }];
       delete db.talents[p.id]; store.save(); return [200, { ok: true }];
     },
+    /* 말로 입력한 경력 자동 다듬기 (가입 회원, 하루 30번) */
+    'POST /api/polish': async (req, body) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const text = str(body.text, 1000);
+      if (text.length < 2) return [400, { error: 'EMPTY', message: '다듬을 내용을 먼저 말씀하거나 적어 주세요.' }];
+      const day = new Date(c.now() + 9 * 3600e3).toISOString().slice(0, 10);
+      const u = polishUse.get(a.member.id) || { day, n: 0 };
+      if (u.day !== day) { u.day = day; u.n = 0; }
+      if (u.n >= 30) return [429, { error: 'POLISH_LIMIT', message: '오늘은 자동 다듬기를 더 쓸 수 없어요. 직접 고쳐 주세요.' }];
+      u.n++; polishUse.set(a.member.id, u);
+      const r = await polisher.polish(text);
+      return [200, r];
+    },
+
+    /* 읽음 표시: 받은 제안을 열어 본 때(readAt), 보낸 제안의 답을 확인한 때(senderSeenAt) */
+    'POST /api/offers/seen': (req, body) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const now = new Date(c.now()).toISOString(); let n = 0;
+      for (const oid of [].concat(body.received || []).slice(0, 200)) { const o = db.offers[oid]; if (o && o.memberId === a.member.id && !o.readAt) { o.readAt = now; n++; } }
+      for (const oid of [].concat(body.sent || []).slice(0, 200)) { const o = db.offers[oid]; if (o && o.recruiterId === a.member.id) { o.senderSeenAt = now; n++; } }
+      if (n) store.save();
+      return [200, { ok: true, updated: n }];
+    },
+
     /* 구직 회원: 받은 제안 */
     'GET /api/offers': (req) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
       const list = Object.values(db.offers).filter(o => o.memberId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
         .map(o => ({ id: o.id, org: o.org, title: o.title, schedule: o.schedule, pay: o.pay, message: o.message || '', contact: o.contact, paid: o.paid, status: o.status || 'sent',
-          talentTitle: (db.talents[o.talentId] || {}).title || '', createdAt: o.createdAt, respondedAt: o.respondedAt || null }));
+          talentTitle: (db.talents[o.talentId] || {}).title || '', createdAt: o.createdAt, readAt: o.readAt || null, respondedAt: o.respondedAt || null }));
       return [200, { offers: list }];
     },
     'POST /api/offers/:id/respond': (req, body, p) => {
@@ -239,7 +266,7 @@ function createApp(cfg) {
       const o = db.offers[p.id];
       if (!o || o.memberId !== a.member.id) return [404, { error: 'NOT_FOUND', message: '제안을 찾을 수 없어요.' }];
       if (!['accepted', 'declined'].includes(body.answer)) return [400, { error: 'BAD_ANSWER' }];
-      o.status = body.answer; o.respondedAt = new Date(c.now()).toISOString(); store.save();
+      o.status = body.answer; o.respondedAt = new Date(c.now()).toISOString(); if (!o.readAt) o.readAt = o.respondedAt; store.save();
       return [200, { ok: true, status: o.status }];
     },
 
@@ -277,7 +304,8 @@ function createApp(cfg) {
       const list = Object.values(db.offers).filter(o => o.recruiterId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).map(o => {
         const m = db.members[o.memberId], t = db.talents[o.talentId] || {};
         const accepted = o.status === 'accepted' && m;
-        return { id: o.id, title: o.title, schedule: o.schedule, pay: o.pay, status: o.status || 'sent', createdAt: o.createdAt, respondedAt: o.respondedAt || null,
+        return { id: o.id, title: o.title, schedule: o.schedule, pay: o.pay, status: o.status || 'sent', createdAt: o.createdAt, readAt: o.readAt || null, respondedAt: o.respondedAt || null,
+          newAnswer: !!(o.respondedAt && (!o.senderSeenAt || o.senderSeenAt < o.respondedAt)),
           talentTitle: t.title || '(삭제된 경력)', field: t.field || '', who: m ? whoOf(m) : '(탈퇴한 회원)',
           seekerName: accepted ? m.name : null, seekerPhone: accepted ? fmtPhone(m.phone) : null };
       });
@@ -378,7 +406,7 @@ function createApp(cfg) {
     return fail(res, 404, 'NOT_FOUND');
   }
 
-  return { handler, collector, store, sms, storage, ready };
+  return { handler, collector, store, sms, storage, ready, polisher };
 }
 
 /* ---------- 실행 ---------- */
@@ -398,13 +426,15 @@ if (require.main === module) {
     adminToken: env.ADMIN_TOKEN,
     secret: env.SESSION_SECRET,
     smsWebhookUrl: env.SMS_WEBHOOK_URL,
-    smsWebhookToken: env.SMS_WEBHOOK_TOKEN
+    smsWebhookToken: env.SMS_WEBHOOK_TOKEN,
+    anthropicKey: env.ANTHROPIC_API_KEY,
+    polishModel: env.POLISH_MODEL
   });
   app.ready.then(() => {
     const port = Number(env.PORT || 8080);
     http.createServer(app.handler).listen(port, () => {
       console.log(`다시 ON 서버: http://localhost:${port}`);
-      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
+      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'AI(' + app.polisher.model + ')' : '규칙 기반 (ANTHROPIC_API_KEY 없음)'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
       const snap = app.collector.snapshot();
       if (snap) console.log(`  저장된 공고 ${snap.jobs.length}건 (${snap.updatedAt} 기준)`);
     });

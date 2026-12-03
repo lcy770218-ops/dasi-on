@@ -32,6 +32,8 @@ const P = {
   sprout:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
   truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
   coffee:'<path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
+  sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+  arrowDown:'<path d="M12 4v15M6 13l6 6 6-6"/>',
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
@@ -121,6 +123,7 @@ const S = {
   days: new Set(), slot: '전체', allRegions: false,
   confirm: null, join: null,
   saved: store.get('saved', []),
+  talentDraft: '', polish: { text: '', method: '', busy: false },
   installEvt: null, installHidden: store.get('installHidden', false)
 };
 document.documentElement.style.setProperty('--scale', S.scale);
@@ -139,6 +142,7 @@ function ensureGuard() {
 function freshen(v) {
   // 다른 사람이 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
   if (v === 'talent') S.talents = null;
+  if (v === 'talentAdd') { S.talentDraft = ''; S.polish = { text: '', method: '', busy: false }; }
   if (v === 'hire') S.hire.list = null;
   if (v === 'contact' || v === 'talentHub') { S.offers = null; S.sent = null; }
 }
@@ -187,7 +191,8 @@ const exPrefix = j => j.source === 'sample' ? '<span class="ex">예시 ·</span>
 
 /* 찜: 가입 없이 이 휴대폰에 저장. 공고가 목록에서 사라져도 보여 줄 수 있게 요약을 같이 저장 */
 const isSaved = id => S.saved.some(x => String(x.id) === String(id));
-const heartBtn = (id, big) => `<button class="heart" data-act="save" data-id="${esc(id)}" aria-pressed="${isSaved(id)}" aria-label="${isSaved(id) ? '찜 빼기' : '찜하기'}">${ic('heart')}</button>`;
+/* 찜 버튼: 그림만으로는 뜻을 모르기 쉬워 글자를 함께 보여 준다 */
+const saveBtn = id => `<button class="save-btn" data-act="save" data-id="${esc(id)}" aria-pressed="${isSaved(id)}">${ic('heart')}<span>${isSaved(id) ? '찜했어요' : '찜하기'}</span></button>`;
 function toggleSave(id) {
   if (isSaved(id)) { S.saved = S.saved.filter(x => String(x.id) !== String(id)); store.set('saved', S.saved); return false; }
   const j = jobById(id); if (!j) return false;
@@ -197,7 +202,7 @@ function toggleSave(id) {
 function jobCard(j) {
   const closed = j.status === '모집마감';
   return `<article class="job">
-    <div class="job-top"><h3>${exPrefix(j)}${esc(j.title)}</h3>${heartBtn(j.id)}</div>
+    <h3>${exPrefix(j)}${esc(j.title)}</h3>
     <dl class="kv">
       <dt>지역</dt><dd>${esc(placeText(j))}</dd>
       <dt>업종</dt><dd>${catOf(j.cat).name}</dd>
@@ -206,9 +211,9 @@ function jobCard(j) {
       <dt>모집상태</dt><dd>${pill(j.status)}</dd>
       ${j.people ? `<dt>모집인원</dt><dd>${j.people}명</dd>` : j.org ? `<dt>기관</dt><dd>${esc(j.org)}</dd>` : ''}
     </dl>
-    <div class="row-btns">
-      <button class="btn ghost" data-act="job" data-id="${esc(j.id)}">자세히 보기</button>
+    <div class="job-actions">
       <button class="btn primary" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled aria-disabled="true"' : ''}>${ic('phone')}${closed ? '모집 마감' : '전화문의하기'}</button>
+      <div class="two">${saveBtn(j.id)}<button class="btn ghost" data-act="job" data-id="${esc(j.id)}">자세히 보기</button></div>
     </div>
   </article>`;
 }
@@ -244,15 +249,6 @@ V.splash = () => `
     <p class="foot">회원가입 없이 바로 시작해요 · 신중년을 위한 일자리 연결 서비스</p>
   </section>`;
 
-function installCard(where) {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (standalone) return '';
-  if (S.installEvt) return `<div class="install">${ic('download')}<div class="tx"><b>휴대폰에 앱 설치</b><span>홈 화면에서 바로 열 수 있어요.</span></div>
-    <button class="btn primary" data-act="install">설치</button></div>`;
-  if (ios && where === 'my') return `<div class="install">${ic('download')}<div class="tx"><b>아이폰에 앱 설치</b><span>사파리 아래쪽 공유 버튼 → '홈 화면에 추가'를 눌러 주세요.</span></div></div>`;
-  return '';
-}
 
 /* 큰 카드: 메인과 각 묶음 화면에서 같은 모양으로 쓴다 (한 화면, 한 가지 선택) */
 const bigCard = (attrs, icon, title, sub, cls, badge) => `<button class="big-card ${cls || ''}" ${attrs}>
@@ -279,13 +275,13 @@ V.find = () => `${header()}
 /* 재능연결은행: 1 경력 등록 · 2 인재 찾기 · 3 제안·연락 (가입은 필요할 때만 묻는다) */
 V.talentHub = () => {
   if (S.me && (S.offers === null || S.sent === null)) loadContact().then(() => { if (cur().v === 'talentHub') rerenderKeepScroll(); });
-  const news = S.me && S.offers && S.sent ? S.offers.filter(o => o.status === 'sent').length + S.sent.filter(o => o.status === 'accepted').length : 0;
+  const news = S.me && S.offers && S.sent ? S.offers.filter(o => !o.readAt).length + S.sent.filter(o => o.newAnswer).length : 0;
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>재능연결</em>은행</h1><p>봉사를 넘어, 경력이 소득이 되는 재취업 연결</p></div>
     ${bigCard('data-act="nav" data-v="talent"', 'award', '1. <em>경력</em> 등록', '내 경력을 남기면 일자리 제안이 와요')}
     ${bigCard('data-act="nav" data-v="hire"', 'search', '2. <em>인재</em> 찾기', '경력을 보고 일자리를 제안해요')}
-    ${bigCard('data-act="nav" data-v="contact"', 'phone', '3. <em>제안</em>·연락', '받은 제안 · 보낸 제안 확인', '', news || '')}
+    ${bigCard('data-act="nav" data-v="contact"', 'phone', '3. <em>제안</em>·연락', news ? `새 소식 ${news}건 · 받은 제안 · 보낸 제안` : '받은 제안 · 보낸 제안 확인', '', news || '')}
     <p class="small" style="text-align:center">${S.me ? esc(S.me.name) + '님으로 이용 중이에요.' : '경력 등록, 제안·연락은 가입 후 쓸 수 있어요.'}</p>
   </main>${tabs('home')}`;
 };
@@ -375,7 +371,7 @@ V.job = p => {
       </dl></section>
     ${j.note ? `<section class="box"><h2>공고 내용</h2><p class="note-text">${esc(j.note)}</p></section>` : ''}
   </main>
-  <div class="sticky-cta"><div class="cta-row">${heartBtn(j.id)}<button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div></div>
+  <div class="sticky-cta"><div class="cta-row">${saveBtn(j.id)}<button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div></div>
   ${tabs('home')}`;
 };
 
@@ -457,10 +453,11 @@ V.contact = () => {
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>제안</em>·연락</h1><p>받은 제안에 답하고, 보낸 제안의 답을 확인해요.</p></div>
+    <p class="hint">내가 받은 제안을 열어 보면 보낸 사람에게 '읽음'으로 보여요. 보낸 제안도 상대가 읽었는지 알 수 있어요.</p>
     <h2 class="sec-h">받은 제안 <span style="color:var(--accent)">${S.offers.length}건</span></h2>
     ${waiting ? `<p class="hint">답을 기다리는 제안이 ${waiting}건 있어요. '관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
     ${S.offers.length ? S.offers.map(o => `<div class="offer">
-      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${statusPill(o.status)}</div>
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${o.readAt ? statusPill(o.status) : '<span class="pill new">새 제안</span>'}</div>
       <strong>${esc(o.title)}</strong>
       <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
       ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
@@ -470,12 +467,14 @@ V.contact = () => {
       : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 구인자가 제안할 수 있어요.</div>'}
     <h2 class="sec-h">보낸 제안 <span style="color:var(--accent)">${S.sent.length}건</span></h2>
     ${S.sent.length ? S.sent.map(o => `<div class="offer">
-      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.who)} · ${esc(o.field)}</span>${statusPill(o.status)}</div>
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.who)} · ${esc(o.field)}</span>${o.newAnswer ? '<span class="pill new">새 답</span>' : statusPill(o.status)}</div>
       <strong>${esc(o.title)}</strong>
       <p class="small">상대 경력: ${esc(o.talentTitle)}</p>
+      ${o.readAt ? `<p class="seen yes">${ic('check')}상대가 읽었어요 · ${fmtTime(o.readAt)}</p>` : '<p class="seen no">아직 읽지 않았어요</p>'}
       ${o.status === 'accepted' && o.seekerPhone ? `<p><b>${esc(o.seekerName)}</b>님 <span class="phone-big" style="font-size:1.3rem;display:block">${esc(o.seekerPhone)}</span></p>
         <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}전화하기</a>` : ''}
-      ${o.status === 'sent' ? '<p class="small">아직 답이 없어요. 상대가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
+      ${o.status === 'sent' && o.readAt ? '<p class="small">읽었지만 아직 답이 없어요. 상대가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
+      ${o.status === 'declined' ? '<p class="small">상대가 정중히 거절했어요.</p>' : ''}
     </div>`).join('') : '<div class="empty">보낸 제안이 없어요.<br>인재 찾기에서 제안해 보세요.</div>'}
     <button class="btn ghost" data-act="refreshContact">새로 확인하기</button>
   </main>${tabs('home')}`;
@@ -553,19 +552,31 @@ V.login = () => {
   </main>${tabs('home')}`;
 };
 
-V.talentAdd = () => `${header()}
+/* 말로 경력 등록: 말하기 → 자동 다듬기 → 경력 등록하기 */
+V.talentAdd = () => {
+  const P = S.polish;
+  return `${header()}
   <main class="screen">
     <div class="page-h"><h1>말로 <em>경력 등록</em></h1><p>마이크를 누르고 해 오신 일을 편하게 말씀해 주세요.</p></div>
     <div class="field active"><label for="t-text">어떤 일을 몇 년 하셨나요?</label>
-      <textarea id="t-text" maxlength="1000" placeholder="예: 시내버스 운전을 30년 했어요. 무사고 운전으로 표창을 받았어요."></textarea></div>
+      <textarea id="t-text" maxlength="1000" placeholder="예: 시내버스 운전을 30년 했어요. 무사고 운전으로 표창을 받았어요.">${esc(S.talentDraft)}</textarea></div>
     <div class="mic-wrap">
       <button class="mic" id="mic" data-act="micTalent" aria-label="말로 입력하기">${ic('mic')}</button>
       <p class="mic-msg" id="mic-msg" aria-live="polite">마이크를 누르고 말씀해 주세요</p>
       <p class="interim" id="interim"></p>
     </div>
-    <button class="btn primary big" data-act="saveTalent">경력 등록하기</button>
-    <p class="small">분야는 말씀하신 내용을 보고 자동으로 정리돼요.</p>
+    <button class="btn line big" data-act="polish" ${P.busy ? 'disabled' : ''}>${ic('sparkle')}${P.busy ? '다듬는 중이에요…' : P.text ? '다시 다듬기' : '자동 다듬기'}</button>
+    <div class="flow-arrow" aria-hidden="true">${ic('arrowDown')}</div>
+    ${P.text ? `<section class="polished" aria-live="polite">
+      <span class="lbl">${ic('check')}${P.method === 'ai' ? 'AI가 다듬었어요' : '자동으로 정리했어요'}</span>
+      <textarea id="t-polished" maxlength="1000" aria-label="다듬은 경력">${esc(P.text)}</textarea>
+      <p class="small">내용이 맞는지 확인하고, 틀린 곳은 바로 고쳐 주세요.</p>
+      <button class="btn ghost" data-act="unpolish">다듬기 전으로 되돌리기</button>
+    </section>` : '<p class="small" style="text-align:center;margin-top:-.4rem">다듬지 않고 그대로 등록해도 돼요.</p>'}
+    <button class="btn primary big" data-act="saveTalent">${ic('check')}경력 등록하기</button>
+    <p class="small">분야는 내용을 보고 자동으로 정리돼요.</p>
   </main>${tabs('home')}`;
+};
 
 /* ---- 간편 이력서 (이 기기에만 저장) ---- */
 const RFIELDS = [{ k: 'name', ask: '이름을 말씀해 주세요' }, { k: 'age', ask: '나이를 말씀해 주세요' }, { k: 'gender', ask: '성별을 말씀해 주세요' }, { k: 'career', ask: '해 오신 일을 말씀해 주세요' }];
@@ -607,7 +618,7 @@ V.my = () => {
 
     <section class="box" aria-labelledby="m-saved"><h2 id="m-saved">찜한 일자리 <span style="color:var(--accent)">${S.saved.length}</span></h2>
       ${S.saved.length ? S.saved.slice(0, 3).map(savedMini).join('') + (S.saved.length > 3 || S.saved.some(s => !jobById(s.id)) ? `<button class="btn line" style="margin-top:.6rem" data-act="nav" data-v="saved">찜한 일자리 모두 보기 (${S.saved.length})</button>` : `<button class="btn ghost" style="margin-top:.6rem" data-act="nav" data-v="saved">크게 보기</button>`)
-        : `<p class="small" style="margin-bottom:.8rem">마음에 드는 일자리에서 ♡ 찜하기를 누르면 여기에 모여요.</p><button class="btn primary" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
+        : `<p class="small" style="margin-bottom:.8rem">마음에 드는 일자리에서 '찜하기'를 누르면 여기에 모여요.</p><button class="btn primary" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
     </section>
 
     <section class="box" aria-labelledby="m-resume"><h2 id="m-resume">내 간편 이력서</h2>
@@ -635,14 +646,7 @@ V.my = () => {
       <div class="seg3" role="group" aria-label="글자 크기">
         ${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, l]) => `<button class="chip" data-act="scale" data-s="${v}" aria-pressed="${S.scale == v}">${l}</button>`).join('')}
       </div></section>
-    ${installCard('my')}
-    <button class="list-btn" data-act="start-over">${ic('home')}<span>처음 화면 다시 보기</span>${ic('next')}</button>
-    <section class="box"><h2>안내</h2>
-      <p class="small">· ${S.source === 'live' ? '일자리 정보는 한국노인인력개발원 공공데이터를 자동으로 모은 것이에요. 지원 전 기관에 꼭 확인해 주세요.' : '지금 보이는 일자리는 예시 데이터입니다.'}<br>
-      · 전화문의를 누르면 기관 번호로 전화가 걸려요. 안심번호 서비스가 연결되기 전이라 <b>내 번호가 기관에 보여요.</b><br>
-      · 간편 이력서와 찜한 일자리는 이 휴대폰에만, 재능연결은행 정보는 가입 후 서버에 저장돼요.<br>
-      · 학교 연구 시연용 앱입니다. 실명·실제 번호 대신 가명과 가짜 번호(예: 010-1111-2222)를 쓰셔도 돼요.</p></section>
-    ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 이력서·찜·설정을 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·찜·설정 지우기</span></button>`}
+    ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 간편 이력서와 찜한 일자리를 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·찜 지우기</span></button>`}
     ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 재능연결은행 정보가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
   </main>${tabs('my')}`;
 };
@@ -651,13 +655,14 @@ V.saved = () => {
   const items = S.saved.map(sv => ({ sv, live: jobById(sv.id) }));
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>찜한</em> 일자리</h1><p class="count-line" aria-live="polite"><b>${items.length}</b>개를 찜했어요. ♥를 다시 누르면 빠져요.</p></div>
+    <div class="page-h"><h1><em>찜한</em> 일자리</h1><p class="count-line" aria-live="polite"><b>${items.length}</b>개를 찜했어요. '찜했어요'를 다시 누르면 빠져요.</p></div>
     ${items.length ? items.map(({ sv, live }) => live ? jobCard(live) : `<article class="job">
-      <div class="job-top"><h3>${sv.source === 'sample' ? '<span class="ex">예시 ·</span> ' : ''}${esc(sv.title)}</h3>${heartBtn(sv.id)}</div>
+      <h3>${sv.source === 'sample' ? '<span class="ex">예시 ·</span> ' : ''}${esc(sv.title)}</h3>
       <p class="gone">지금 목록에 없는 공고예요. 접수가 끝났거나 내려갔을 수 있어요.</p>
       <dl class="kv"><dt>지역</dt><dd>${esc(placeText(sv))}</dd><dt>기관</dt><dd>${esc(sv.org || '-')}</dd>${sv.phone ? `<dt>연락처</dt><dd>${esc(sv.phone)}</dd>` : ''}</dl>
+      ${saveBtn(sv.id)}
     </article>`).join('')
-    : `<div class="empty">아직 찜한 일자리가 없어요.<br>일자리 목록이나 상세 화면에서 ♡를 눌러 보세요.</div><button class="btn primary big" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
+    : `<div class="empty">아직 찜한 일자리가 없어요.<br>일자리 목록이나 상세 화면에서 '찜하기'를 눌러 보세요.</div><button class="btn primary big" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
   </main>${tabs('my')}`;
 };
 
@@ -820,7 +825,14 @@ function loadHire() {
 }
 function loadContact() {
   return once('contact', async () => {
-    try { const [o, sent] = await Promise.all([api('GET', '/api/offers'), api('GET', '/api/offers/sent')]); S.offers = o.offers; S.sent = sent.offers; }
+    try {
+      const [o, sent] = await Promise.all([api('GET', '/api/offers'), api('GET', '/api/offers/sent')]); S.offers = o.offers; S.sent = sent.offers;
+      // 제안·연락 화면을 연 경우에만 읽음 처리 ("새 제안"·"새 답" 표시는 이번 화면에서는 그대로 보여 준다)
+      if (cur().v === 'contact') {
+        const received = S.offers.filter(x => !x.readAt).map(x => x.id), sentIds = S.sent.filter(x => x.newAnswer).map(x => x.id);
+        if (received.length || sentIds.length) api('POST', '/api/offers/seen', { received, sent: sentIds }).catch(() => {});
+      }
+    }
     catch (e) { S.offers = S.offers || []; S.sent = S.sent || []; throw e; }
     finally { if (['contact', 'talentHub'].includes(cur().v)) rerenderKeepScroll(); }
   });
@@ -892,6 +904,8 @@ appEl.addEventListener('input', e => {
   const d = e.target.dataset || {};
   if (d.k) S.resume[d.k] = e.target.value;
   if (d.jk && S.join) S.join[d.jk] = e.target.value;
+  if (e.target.id === 't-text') S.talentDraft = e.target.value;
+  if (e.target.id === 't-polished') S.polish.text = e.target.value;
 });
 appEl.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -928,10 +942,6 @@ appEl.addEventListener('click', async e => {
       rerenderKeepScroll(); break; }
     case 'slot': S.slot = b.dataset.s; rerenderKeepScroll(); break;
     case 'scale': S.scale = +b.dataset.s; store.set('scale', S.scale); document.documentElement.style.setProperty('--scale', S.scale); render(); break;
-    case 'install':
-      if (S.installEvt) { S.installEvt.prompt(); try { const ch = await S.installEvt.userChoice; if (ch.outcome === 'accepted') toast('홈 화면에 설치했어요'); } catch (err) {} S.installEvt = null; render(); }
-      break;
-    case 'hideInstall': S.installHidden = true; store.set('installHidden', true); render(); break;
 
     /* 이력서 */
     case 'gender': syncResumeInputs(); S.resume.gender = b.dataset.g; c.active = 3; rerenderKeepScroll(); break;
@@ -1029,10 +1039,21 @@ appEl.addEventListener('click', async e => {
       break;
     case 'micTalent': {
       const ta = document.getElementById('t-text');
-      listen(text => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + text; document.getElementById('mic-msg').textContent = '잘 들었어요. 더 말씀하시거나 등록하기를 눌러 주세요'; });
+      listen(text => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + text; S.talentDraft = ta.value; document.getElementById('mic-msg').textContent = "잘 들었어요. '자동 다듬기'나 '경력 등록하기'를 눌러 주세요"; });
       break; }
+    case 'polish': {
+      S.talentDraft = (document.getElementById('t-text').value || '').trim();
+      if (S.talentDraft.length < 2) { toast('먼저 해 오신 일을 말씀하거나 적어 주세요'); break; }
+      stopListening(); S.polish.busy = true; rerenderKeepScroll();
+      try { const r = await api('POST', '/api/polish', { text: S.talentDraft }); S.polish = { text: r.text, method: r.method, busy: false }; }
+      catch (err) { S.polish.busy = false; toast(err.message); }
+      rerenderKeepScroll();
+      const pe = document.getElementById('t-polished'); if (pe) pe.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      break; }
+    case 'unpolish': S.polish = { text: '', method: '', busy: false }; rerenderKeepScroll(); break;
     case 'saveTalent': {
-      const t = (document.getElementById('t-text').value || '').trim();
+      const pe = document.getElementById('t-polished');
+      const t = ((pe && pe.value) || document.getElementById('t-text').value || '').trim();
       if (t.length < 2) { toast('해 오신 일을 먼저 말씀하거나 적어 주세요'); break; }
       if (!S.me) { toast('먼저 가입해 주세요'); break; }
       b.disabled = true;
@@ -1053,7 +1074,7 @@ appEl.addEventListener('click', async e => {
       catch (err) { toast(err.message); }
       break;
     case 'clearLocalYes':
-      store.clearLocal(); S.saved = []; S.resume = { name: '', age: '', gender: '', career: '' }; S.scale = 1; document.documentElement.style.setProperty('--scale', 1); S.confirm = null; render(); toast('이 휴대폰의 이력서와 설정을 지웠어요'); break;
+      store.clearLocal(); S.saved = []; S.resume = { name: '', age: '', gender: '', career: '' }; S.scale = 1; document.documentElement.style.setProperty('--scale', 1); S.confirm = null; render(); toast('이 휴대폰의 이력서와 찜을 지웠어요'); break;
   }
 });
 appEl.addEventListener('focusin', e => {
@@ -1079,8 +1100,6 @@ appEl.addEventListener('keydown', e => {
 });
 
 /* ---------- PWA ---------- */
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (['home', 'my'].includes(cur().v)) rerenderKeepScroll(); });
-window.addEventListener('appinstalled', () => { S.installEvt = null; if (['home', 'my'].includes(cur().v)) rerenderKeepScroll(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

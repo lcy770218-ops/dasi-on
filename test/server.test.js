@@ -178,3 +178,31 @@ test('테스터 2명: 경력 등록 → (가입 없이) 인재 둘러보기 → 
   assert.equal((await s.call('GET', '/api/offers/sent', null, hirer)).body.offers.length, 0);
   await s.close();
 });
+
+test('읽음 표시와 자동 다듬기 API', async () => {
+  const s = await start();
+  const A = (await s.call('POST', '/api/auth/signup', { name: '김영수', phone: '010-1111-2222', pin: '5827', consent: true })).body.token;
+  const B = (await s.call('POST', '/api/auth/signup', { name: '박담당', phone: '010-3333-4444', pin: '7391', consent: true })).body.token;
+  // 다듬기: 로그인 필요, 키 없으면 규칙 기반
+  assert.equal((await s.call('POST', '/api/polish', { text: '운전을 삼십 년 했어요' })).status, 401);
+  const pol = await s.call('POST', '/api/polish', { text: '어 시내버스 운전을 삼십 년 했어요' }, A);
+  assert.deepEqual(pol.body, { text: '시내버스 운전 30년', method: 'rule' });
+  // 제안 → 읽기 전/후
+  const t = (await s.call('POST', '/api/talents', { text: '시내버스 운전 30년' }, A)).body.talent;
+  const o = (await s.call('POST', '/api/offers', { talentId: t.id, org: '양산 OO복지관', title: '차량 운행' }, B)).body.offer;
+  let sent = (await s.call('GET', '/api/offers/sent', null, B)).body.offers[0];
+  assert.equal(sent.readAt, null);
+  assert.equal((await s.call('GET', '/api/offers', null, A)).body.offers[0].readAt, null);
+  // 남의 제안은 읽음 처리 안 됨
+  assert.equal((await s.call('POST', '/api/offers/seen', { received: [o.id] }, B)).body.updated, 0);
+  assert.equal((await s.call('POST', '/api/offers/seen', { received: [o.id] }, A)).body.updated, 1);
+  sent = (await s.call('GET', '/api/offers/sent', null, B)).body.offers[0];
+  assert.ok(sent.readAt);
+  assert.equal(sent.newAnswer, false);
+  // 답하면 보낸 사람에게 "새 답" → 확인하면 꺼짐
+  await s.call('POST', `/api/offers/${o.id}/respond`, { answer: 'accepted' }, A);
+  assert.equal((await s.call('GET', '/api/offers/sent', null, B)).body.offers[0].newAnswer, true);
+  await s.call('POST', '/api/offers/seen', { sent: [o.id] }, B);
+  assert.equal((await s.call('GET', '/api/offers/sent', null, B)).body.offers[0].newAnswer, false);
+  await s.close();
+});

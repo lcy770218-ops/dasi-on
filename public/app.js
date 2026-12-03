@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.9.3'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.9.4'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -643,12 +643,12 @@ const SLOTS = ['오전', '오후', '종일', '시간 협의'];
 const RQ = [
   { k: 'name', keys: ['name'], label: '이름', ask: '성함이 어떻게 되세요?', ph: '예: 김순자', type: 'text', parse: t => { const v = parseName(t); return v ? { name: v } : null; } },
   { k: 'age', keys: ['age', 'birthYear'], label: '나이', ask: '나이가 어떻게 되세요?', sub: '"일흔둘" 또는 "오십팔년생"처럼 말씀하셔도 돼요', ph: '예: 72', mode: 'numeric', type: 'text', parse: parseAgeAnswer },
-  { k: 'gender', keys: ['gender'], label: '성별', ask: '남자분이세요, 여자분이세요?', type: 'one', opts: ['남성', '여성'], parse: t => { const v = parseGender(t); return v ? { gender: v } : null; } },
-  { k: 'region', keys: ['region'], label: '사는 동네', ask: '사시는 동네가 어디세요?', sub: '가까운 일자리를 찾을 때 써요', type: 'one', opts: [...REGIONS, '양산 밖'], parse: t => { const v = parseRegion(t); return v ? { region: v } : null; } },
+  { k: 'gender', tph: '예: 여자', keys: ['gender'], label: '성별', ask: '남자분이세요, 여자분이세요?', type: 'one', opts: ['남성', '여성'], parse: t => { const v = parseGender(t); return v ? { gender: v } : null; } },
+  { k: 'region', tph: '예: 물금', keys: ['region'], label: '사는 동네', ask: '사시는 동네가 어디세요?', sub: '가까운 일자리를 찾을 때 써요', type: 'one', opts: [...REGIONS, '양산 밖'], parse: t => { const v = parseRegion(t); return v ? { region: v } : null; } },
   { k: 'phone', keys: ['phone'], label: '연락처', ask: '휴대폰 번호를 말씀해 주세요', sub: '이 휴대폰에만 저장돼요', ph: '예: 010-1234-5678', mode: 'tel', type: 'text', parse: t => { const v = parsePhone(t); return /^\d{2,3}-\d{3,4}-\d{4}$/.test(v) ? { phone: v } : null; } },
-  { k: 'wants', keys: ['wants'], label: '하고 싶은 일', ask: '어떤 일을 하고 싶으세요?', sub: '여러 개 골라도 돼요', type: 'many', opts: CATS.map(c => c.name), parse: t => { const v = parseWants(t); return v.length ? { wants: v } : null; } },
-  { k: 'when', keys: ['days', 'slot'], label: '일할 수 있는 때', ask: '언제 일할 수 있으세요?', sub: '요일과 시간을 골라 주세요', type: 'when', parse: parseWhen },
-  { k: 'certs', keys: ['certs'], label: '자격증·면허', ask: '가지고 계신 자격증이나 면허가 있으세요?', sub: '없으면 "없음"을 눌러 주세요', type: 'many', opts: [...CERTS, '없음'], parse: t => { const v = parseCerts(t); return v.length ? { certs: v } : null; } },
+  { k: 'wants', tph: '예: 청소, 경비', keys: ['wants'], label: '하고 싶은 일', ask: '어떤 일을 하고 싶으세요?', sub: '여러 개 골라도 돼요', type: 'many', opts: CATS.map(c => c.name), parse: t => { const v = parseWants(t); return v.length ? { wants: v } : null; } },
+  { k: 'when', tph: '예: 평일 오전', keys: ['days', 'slot'], label: '일할 수 있는 때', ask: '언제 일할 수 있으세요?', sub: '요일과 시간을 골라 주세요', type: 'when', parse: parseWhen },
+  { k: 'certs', tph: '예: 미용사', keys: ['certs'], label: '자격증·면허', ask: '가지고 계신 자격증이나 면허가 있으세요?', sub: '없으면 "없음"을 눌러 주세요', type: 'many', opts: [...CERTS, '없음'], parse: t => { const v = parseCerts(t); return v.length ? { certs: v } : null; } },
   { k: 'career', keys: ['career'], label: '경력', ask: '지금까지 해 오신 일을 말씀해 주세요', sub: '예: "아파트 경비를 5년 했어요"', ph: '해 오신 일을 적어 주세요', type: 'long', parse: t => t.trim() ? { career: t.trim() } : null }
 ];
 function resumeValue(q, r = S.resume) {
@@ -691,11 +691,12 @@ function wSpeak(text, then) {
 function wStopAll() { if (wrec) { try { wrec.abort(); } catch (e) {} wrec = null; } if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} if (W) W.listening = false; }
 function openResumeWizard(start, single) {
   stopListening(); closeLayer();
-  let tts = true; try { tts = localStorage.getItem('tts') !== '0'; } catch (e) {}
+  // 팝업이 열리면 바로 듣는다. 질문 읽어 주기는 기본 꺼짐 (켜면 다 읽은 뒤 듣기 — 읽는 소리를 마이크가 받아 적지 않게)
+  let tts = false; try { tts = localStorage.getItem('tts') === '1'; } catch (e) {}
   const el = document.createElement('div'); el.className = 'ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '간편 이력서 질문');
-  W = { el, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
+  W = { el, phase: 'q', fromSum: false, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
   el.addEventListener('click', wClick);
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-add') { e.preventDefault(); const b = el.querySelector('[data-w="addCert"]'); if (b) b.click(); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-txt') { e.preventDefault(); const b = el.querySelector('[data-w="typed"]'); if (b) b.click(); } });
   el.addEventListener('input', e => { if (!W) return; const q = RQ[W.idx]; if (e.target.id === 'w-in') { const v = e.target.value; if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v; } });
   layer.appendChild(el);
   wShow();
@@ -703,13 +704,14 @@ function openResumeWizard(start, single) {
 function wShow() {
   const q = RQ[W.idx], r = S.resume;
   W.draft = {}; q.keys.forEach(k => { W.draft[k] = Array.isArray(r[k]) ? r[k].slice() : (r[k] || ''); });
-  W.heard = false; W.typing = false; W.msg = ''; W.interim = '';
+  W.phase = 'q'; W.heard = false; W.typing = false; W.msg = ''; W.interim = '';
   wDraw();
   const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
   const myIdx = W.idx;
-  wSpeak(q.ask, () => { if (W && W.idx === myIdx && !W.typing) wListen(); });
+  wSpeak(q.ask, () => { if (W && W.phase === 'q' && W.idx === myIdx && !W.typing) wListen(); });
 }
 function wDraw() {
+  if (!W || W.phase !== 'q') return; // 요약 카드가 떠 있으면 늦게 온 음성 이벤트가 질문 화면으로 덮어쓰지 않게
   const q = RQ[W.idx], d = W.draft, n = RQ.length, isText = q.type === 'text' || q.type === 'long';
   const chip = (val, on, act, extra = '') => `<button class="chip big-chip" data-w="${act}" data-v="${esc(val)}" aria-pressed="${on}" ${extra}>${esc(val)}</button>`;
   let body = '';
@@ -723,13 +725,16 @@ function wDraw() {
   } else if (q.type === 'many') {
     body = `<div class="w-grid${q.opts.length > 4 ? ' two' : ''}">${q.opts.map(o => chip(o, d[q.k].includes(o), 'toggle')).join('')}</div>
       ${d[q.k].some(x => !q.opts.includes(x)) ? `<div class="w-tags">${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : ''}
-      ${q.k === 'certs' ? (W.typing ? `<div class="w-add"><input id="w-add" class="w-in" placeholder="예: 미용사" maxlength="20" aria-label="목록에 없는 자격증"><button class="btn primary" data-w="addCert">추가</button></div>`
-        : `<button class="btn ghost" data-w="type">${ic('file')}목록에 없으면 글자로 쓰기</button>`) : ''}`;
+`;
   } else if (q.type === 'when') {
     body = `<p class="w-lbl">요일</p><div class="w-days">${DAYS.map(x => chip(x, d.days.includes(x), 'day', x === '일' ? 'class="chip big-chip sun"' : '')).join('')}</div>
       <div class="w-quick"><button class="btn ghost" data-w="days" data-v="평일">평일 (월~금)</button><button class="btn ghost" data-w="days" data-v="주말">주말</button><button class="btn ghost" data-w="days" data-v="매일">매일</button></div>
       <p class="w-lbl">시간</p><div class="w-grid two">${SLOTS.map(x => chip(x, d.slot === x, 'slot')).join('')}</div>`;
   }
+  // 고르는 질문의 [글자로 쓰기]: 적은 글을 말로 답한 것과 똑같이 알아듣는다 ("물금" → 물금읍, "평일 오전", "미용사")
+  if (!isText) body += W.typing
+    ? `<div class="w-add"><input id="w-txt" class="w-in" placeholder="${esc(q.tph || '')}" maxlength="40" aria-label="${esc(q.label)} 글자로 쓰기"><button class="btn primary" data-w="typed">확인</button></div>`
+    : `<button class="btn ghost" data-w="type">${ic('file')}글자로 쓰기</button>`;
   const hasVal = q.keys.some(k => filled(d[k]));
   const nextLabel = W.single ? '맞아요, 저장' : W.idx === n - 1 ? '맞아요, 끝내기' : '맞아요, 다음';
   const foot = (isText && !W.typing && !W.heard)
@@ -752,10 +757,10 @@ function wDraw() {
       <p class="mic-msg${W.msgWarn ? ' warn' : ''}" aria-live="polite">${esc(W.msg || (W.listening ? '듣고 있어요… 말씀해 주세요' : isText ? '마이크를 누르고 말씀해 주세요' : '버튼을 누르거나, 마이크를 누르고 말씀해 주세요'))}</p>
       <p class="interim">${esc(W.interim)}</p>
     </div>
-    <div class="w-foot">${foot}${W.single ? '' : `<button class="w-skip" data-w="skip">이 질문 건너뛰기</button>`}</div>
+    <div class="w-foot">${foot}<button class="w-skip" data-w="skip">${W.single ? '고치지 않고 돌아가기' : '이 질문 건너뛰기'}</button></div>
     <button class="w-tts" data-w="tts" aria-pressed="${W.tts}">${ic(W.tts ? 'volume' : 'volumeOff')}질문 읽어 주기 ${W.tts ? '켬' : '끔'}</button>
   </div>`;
-  if (W.typing) { const i = W.el.querySelector('#w-in, #w-add'); if (i) i.focus(); }
+  if (W.typing) { const i = W.el.querySelector('#w-in, #w-txt'); if (i) i.focus(); }
 }
 function wListen() {
   if (!W) return;
@@ -771,7 +776,7 @@ function wListen() {
   let got = false, longText = '';
   r.onstart = () => { if (!W || wrec !== r) return; W.listening = true; W.msg = ''; W.msgWarn = false; wDraw(); };
   r.onresult = e => {
-    if (!W || W.idx !== myIdx) return;
+    if (!W || W.phase !== 'q' || W.idx !== myIdx) return;
     let fin = '', tmp = '';
     for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; }
     const it = W.el.querySelector('.interim'); if (it) it.textContent = tmp;
@@ -785,13 +790,13 @@ function wListen() {
   if (q.type === 'long') W.heardBase = W.draft.career || ''; // 이미 적힌 경력 뒤에 이어 붙인다 ('다시 말하기'는 이번에 말한 것만 지운다)
   try { r.start(); } catch (e) { wrec = null; }
 }
-function wApply(q, text) {
+function wApply(q, text, typed) {
   const patch = q.parse(text);
   if (!patch) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 다시 말씀하시거나 ${q.type === 'text' ? '글자로 써' : '버튼을 눌러'} 주세요.`; W.msgWarn = true; W.interim = ''; wDraw(); return; }
   if (q.type === 'many') patch[q.k] = mergeMany(W.draft[q.k], patch[q.k]);
   if (q.type === 'when') { if (!patch.days.length) delete patch.days; if (!patch.slot) delete patch.slot; }
   Object.assign(W.draft, patch);
-  W.heard = true; W.msg = '이렇게 들었어요. 맞으면 아래 버튼을 눌러 주세요.'; W.msgWarn = false; W.interim = '';
+  W.heard = true; W.msg = typed ? '이렇게 골랐어요. 맞으면 아래 버튼을 눌러 주세요.' : '이렇게 들었어요. 맞으면 아래 버튼을 눌러 주세요.'; W.msgWarn = false; W.interim = '';
   wDraw();
 }
 const mergeMany = (old, add) => add.includes('없음') ? ['없음'] : [...new Set([...old.filter(x => x !== '없음'), ...add])];
@@ -799,8 +804,27 @@ function wSave() { Object.assign(S.resume, W.draft); store.set('resume', S.resum
 function wNext(save) {
   wStopAll();
   if (save) wSave();
-  if (W.single || W.idx >= RQ.length - 1) { wClose(true); return; }
+  if (W.single) { if (W.fromSum) wSummary(); else wClose(true); return; }
+  if (W.idx >= RQ.length - 1) { wSummary(); return; }
   W.idx++; wShow();
+}
+/* 마지막: 팝업 안의 요약 카드. 항목을 누르면 그 질문만 다시 열고, 끝나면 여기로 돌아온다 */
+function wSummary() {
+  wStopAll();
+  W.phase = 'sum'; W.single = false; W.fromSum = false;
+  const done = RQ.filter(q => resumeValue(q)).length, ok = `<span class="ok">${ic('check')}</span>`;
+  W.el.innerHTML = `<div class="ask-in">
+    <div class="ask-top"><span></span><span class="w-step">다 됐어요</span><button class="w-nav" data-w="close" aria-label="닫기">닫기 ✕</button></div>
+    <div class="w-bar" aria-hidden="true"><i style="width:100%"></i></div>
+    <h2 class="q" tabindex="-1">이력서가 만들어졌어요</h2>
+    <p class="w-sub">맞는지 확인해 주세요. 고칠 항목을 누르면 그 질문만 다시 물어요. (${done}/${RQ.length})</p>
+    <div class="box w-sum"><div class="rq-list">${RQ.map((q, i) => { const v = resumeValue(q); return `
+      <button class="rq-row" data-w="edit" data-i="${i}" aria-label="${q.label} 고치기">
+        <span class="lb">${q.label} ${v ? ok : ''}</span><span class="vl${v ? '' : ' none'}">${esc(v || '건너뜀')}</span><span class="fix">${v ? '고치기' : '답하기'}</span></button>`; }).join('')}</div></div>
+    <div class="w-foot"><button class="btn primary big" data-w="done">${ic('check')}이대로 저장하기</button></div>
+    <p class="small" style="text-align:center">이 휴대폰에만 저장돼요.</p>
+  </div>`;
+  const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
 }
 function wClose(finished) {
   wStopAll();
@@ -818,7 +842,9 @@ function wClick(e) {
     case 'next': wNext(true); break;
     case 'again': wStopAll(); if (q.type === 'long') d.career = W.heardBase || ''; W.heard = false; W.msg = ''; wDraw(); wListen(); break;
     case 'type': wStopAll(); W.typing = true; W.heard = q.type === 'text' || q.type === 'long'; W.msg = ''; wDraw(); if (q.k === 'certs') { const i = W.el.querySelector('#w-add'); if (i) i.focus(); } break;
-    case 'addCert': { const i = W.el.querySelector('#w-add'), t = i ? i.value.trim().slice(0, 20) : ''; if (t) d.certs = mergeMany(d.certs, [t]); W.typing = false; wDraw(); break; }
+    case 'typed': { const i = W.el.querySelector('#w-txt'), t = i ? i.value.trim() : ''; if (!t) { i && i.focus(); break; } W.typing = false; wApply(q, t, true); break; }
+    case 'edit': W.idx = +b.dataset.i; W.single = true; W.fromSum = true; wShow(); break;
+    case 'done': wClose(true); break;
     case 'mic': if (wrec || W.listening) { wStopAll(); W.msg = '듣기를 멈췄어요'; wDraw(); } else wListen(); break;
     case 'tts': W.tts = !W.tts; try { localStorage.setItem('tts', W.tts ? '1' : '0'); } catch (err) {} if (!W.tts && canSpeak()) speechSynthesis.cancel(); wDraw(); if (W.tts) wSpeak(q.ask); break;
     case 'pick': wStopAll(); d[q.k] = v; wDraw(); setTimeout(() => { if (W && RQ[W.idx] === q && d[q.k] === v) wNext(true); }, 450); break; // 하나 고르는 질문은 누르면 바로 다음
@@ -1077,7 +1103,7 @@ function listenField(btn) {
   fieldRec.onend = () => { btn.classList.remove('on'); fieldRec = null; };
   try { fieldRec.start(); } catch (e) { fieldRec = null; toast('음성 입력을 시작하지 못했어요'); }
 }
-function parseName(t) { return t.replace(/^(제\s*)?(이름은|성함은|이름|성함)\s*/, '').replace(/\s*(입니다|이에요|예요|이요|라고 합니다|이라고 합니다)[.\s!]*$/, '').replace(/[.\s]/g, ''); }
+function parseName(t) { return t.replace(/^(제\s*)?(이름은|성함은|이름|성함)\s*/, '').replace(/\s*(입니다|이에요|예요|이요|요|라고 합니다|이라고 합니다|이라고 해요|라고 해요)[.\s!]*$/, '').replace(/[.\s]/g, ''); } // "김순자요" → 김순자
 function parseAge(t) {
   const d = t.match(/\d{2,3}/); if (d) return d[0] + '세';
   const tens = [['아흔', 90], ['여든', 80], ['일흔', 70], ['예순', 60], ['쉰', 50], ['마흔', 40]];

@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 패키지 설치 (공고문 PDF 읽기용 unpdf)
+        run: npm ci --omit=dev --no-audit --no-fund
       - name: 지난 결과 가져오기 (있으면)
         run: |
           git fetch --depth=1 origin jobs-data && git show origin/jobs-data:jobs.json > /tmp/prev.json || echo '첫 실행'

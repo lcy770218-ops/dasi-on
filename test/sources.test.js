@@ -155,3 +155,29 @@ test('노인일자리 수행기관 게시판: 표+메뉴 섞인 목록, fView PO
   assert.equal(jobs[1].deadline, '20261210');
   assert.equal(jobs[0].phone, '055-367-9789');
 });
+
+test('공고문 PDF: 글자 꺼내기 → 접수기간·인원·급여·자격·시간·전화 (본문이 그림뿐인 게시판도 PDF 로 채움)', async () => {
+  const { pdfText } = require('../lib/pdf');
+  const { extractFields } = require('../lib/extract');
+  const t = await pdfText(fx('notice-sample.pdf'));
+  assert.match(t, /시험사업단 참여자 모집 공고/);
+  const f = extractFields(t, { year: 2026 });
+  assert.equal(f.deadline, '20261211'); assert.equal(f.period, '2026.11.30 ~ 2026.12.11'); // '접수기간 및 방법' 제목이 아니라 아래 '기 간' 줄
+  assert.equal(f.people, 1250); assert.equal(f.pay, '시급 10,700원'); assert.equal(f.who, '만 65세 이상');
+  assert.equal(f.timeText, '월 21~30시간 정도(1일 3시간)'); assert.equal(f.workPeriod, '11개월'); assert.equal(f.phone, '055-372-1321');
+
+  const B = require('../lib/sources/board');
+  const list = '<table><tr><td>1</td><td><a href="/board.php?type=notice&amp;id=9">2027년 노인 일자리 및 사회활동 지원사업 시험사업단 참여자 모집 공고</a></td><td>2026.11.24</td></tr></table>';
+  const detail = '<h1 class="page-title">2027년 노인 일자리 및 사회활동 지원사업 시험사업단 참여자 모집 공고</h1><p>첨부파일: <a href="/uploads/boards/x.pdf">시험_참여자_모집공고.pdf</a> <a href="/uploads/boards/y.pdf">참여신청서.pdf</a></p><div class="board-content"><p><img src="data:image/jpeg;base64,AAAA"></p></div>';
+  const got = [];
+  const fetchImpl = async u => { got.push(String(u)); const b = /x\.pdf/.test(u) ? fx('notice-sample.pdf') : Buffer.from(/id=9/.test(u) ? detail : list); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b }; };
+  const src = B.createBoardSource({ id: 'yscsc', name: '시험클럽', lists: [{ name: '공지', url: 'https://club.example/board.php?type=notice' }], keep: B.PARTICIPANT_KEEP, drop: B.STAFF_DROP, fetchImpl, defaults: { phone: '055-000-0000', note: '첨부 확인' } });
+  const { jobs } = await src.collect(new Date('2026-12-03T03:00:00Z'));
+  assert.equal(jobs.length, 1);
+  const j = jobs[0];
+  assert.ok(!got.some(u => /y\.pdf/.test(u))); // 신청서 양식이 아니라 공고문 PDF 를 읽는다
+  assert.equal(j.pay, '시급 10,700원'); assert.equal(j.who, '만 65세 이상'); assert.equal(j.people, 1250);
+  assert.equal(j.deadline, '20261211'); assert.equal(j.status, '모집중'); assert.equal(j.statusGuessed, false);
+  assert.equal(j.attachments.length, 2);
+  assert.match(j.note, /시험사업단 참여자 모집 공고/);
+});

@@ -293,3 +293,25 @@ a.btn{text-decoration:none}
 .mini b{display:block;font-size:1rem;line-height:1.35}
 .mini span{font-size:.82rem;color:var(--ink-2)}
 .gone{font-size:.85rem;color:var(--ink-2);background:var(--sunk);border-radius:10px;padding:.4rem .6rem}
+
+/* ---- v4: 메인 3개 큰 카드 ---- */
+.big-card{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:1.3rem 1.2rem;min-height:7.2rem}
+.big-card:hover,.big-card:focus-visible{border-color:var(--accent)}
+.big-card:active{transform:scale(.985)}
+.big-card .gi{width:3.6rem;height:3.6rem;border-radius:18px;background:var(--tint);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.big-card .gi svg{width:2rem;height:2rem}
+.big-card .tx{flex:1;min-width:0}
+.big-card h2{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.2}
+.big-card h2 em{font-style:normal;color:var(--accent)}
+.big-card p{color:var(--ink-2);font-size:.95rem;margin-top:.2rem}
+.big-card .go{width:2.8rem;height:2.8rem}
+.big-card.feature{background:var(--tint);border-color:var(--accent)}
+.big-card.feature .gi{background:var(--surface)}
+.big-card .num{background:var(--accent);color:#fff;border-radius:99px;padding:.05rem .55rem;font-size:.85rem;font-weight:800;margin-left:.3rem;vertical-align:3px;font-family:var(--font-body)}
+/* 큰 카드 제목이 낱말 중간에서 끊기지 않게: 화살표는 작게, 제목 크기는 화면 너비에 맞춤 */
+.big-card{gap:.8rem;padding:1.2rem 1rem 1.2rem 1.1rem}
+.big-card .gi{width:3.1rem;height:3.1rem;border-radius:16px}
+.big-card .gi svg{width:1.75rem;height:1.75rem}
+.big-card h2{font-size:min(1.75rem, 8.2vw);white-space:nowrap}
+.big-card .go{width:auto;height:auto;background:none;color:var(--accent-ink)}
+.big-card .go svg{width:1.6rem;height:1.6rem;stroke-width:2.6}

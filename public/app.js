@@ -25,6 +25,7 @@ const P = {
   trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
   close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
@@ -131,7 +132,7 @@ function ensureGuard() {
 function freshen(v) {
   // 다른 테스터가 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
   if (v === 'talent') { S.talents = null; S.offers = null; S.hire.list = null; }
-  if (v === 'sent') S.sent = null;
+  if (v === 'sent' || v === 'talentHub') S.sent = null;
 }
 function go(v, p) { stopListening(); freshen(v); S.stack.push(Object.assign({ v }, p || {})); render(true); ensureGuard(); }
 function popView() { stopListening(); if (S.stack.length > 1) S.stack.pop(); freshen(cur().v); render(true); }
@@ -235,48 +236,52 @@ function installCard(where) {
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return '';
   if (S.installEvt) return `<div class="install">${ic('download')}<div class="tx"><b>휴대폰에 앱 설치</b><span>홈 화면에서 바로 열 수 있어요.</span></div>
-    <button class="btn primary" data-act="install">설치</button>${where === 'home' ? `<button class="x" data-act="hideInstall" aria-label="설치 안내 닫기">${ic('close')}</button>` : ''}</div>`;
+    <button class="btn primary" data-act="install">설치</button></div>`;
   if (ios && where === 'my') return `<div class="install">${ic('download')}<div class="tx"><b>아이폰에 앱 설치</b><span>사파리 아래쪽 공유 버튼 → '홈 화면에 추가'를 눌러 주세요.</span></div></div>`;
   return '';
 }
 
-const rowLink = (act, attrs, title, sub, right) => `<button class="row-link" data-act="${act}" ${attrs}><span class="tx">${title}${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}${ic('next', 'chev')}</button>`;
-const numBadge = n => n ? `<span class="num" aria-label="${n}개">${n}</span>` : '';
+/* 큰 카드: 메인과 각 묶음 화면에서 같은 모양으로 쓴다 (한 화면, 한 가지 선택) */
+const bigCard = (attrs, icon, title, sub, cls, badge) => `<button class="big-card ${cls || ''}" ${attrs}>
+  ${icon ? `<span class="gi">${ic(icon)}</span>` : ''}<span class="tx"><h2>${title}${badge ? `<span class="num">${badge}</span>` : ''}</h2>${sub ? `<p>${sub}</p>` : ''}</span><span class="go">${ic('next')}</span></button>`;
+const hasResume = () => !!(S.resume.name || S.resume.career);
 
-V.home = () => {
-  const r = S.resume, hasResume = !!(r.name || r.career);
-  let talentRows;
-  if (!S.me) talentRows =
-      rowLink('nav', 'data-v="talent"', '재능연결은행 시작하기', '경력을 등록하면 일자리 제안이 찾아와요') +
-      rowLink('nav', 'data-v="resume"', '말로 쓰는 간편 이력서', hasResume ? '작성한 이력서가 있어요 · 고치기' : '마이크로 말하면 이력서가 채워져요') +
-      (S.authMode === 'pin' ? rowLink('nav', 'data-v="login"', '로그인', '이미 가입하셨다면') : '');
-  else if (isRecruiter()) talentRows =
-      rowLink('nav', 'data-v="talent"', '인재 찾기', '경력을 보고 일자리를 제안해요') +
-      rowLink('nav', 'data-v="sent"', '보낸 제안', S.sent && S.sent.some(o => o.status === 'accepted') ? '<b style="color:var(--ok)">연락 가능한 분이 있어요</b>' : '답을 확인해요', numBadge(S.sent ? S.sent.length : 0));
-  else talentRows =
-      rowLink('nav', 'data-v="talent"', '내 경력·받은 제안', `${esc(S.me.name)}님의 재능연결은행`) +
-      rowLink('nav', 'data-v="talentAdd"', '말로 경력 등록', '해 오신 일을 말로 남겨요') +
-      rowLink('nav', 'data-v="resume"', '말로 쓰는 간편 이력서', hasResume ? '작성한 이력서가 있어요 · 고치기' : '마이크로 말하면 이력서가 채워져요');
-  return `${header(true)}
+V.home = () => `${header(true)}
   <main class="screen">
-    <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(isRecruiter() ? S.me.org + ' ' + S.me.name : S.me.name) + '님, ' : ''}${isRecruiter() ? '좋은 분을 함께 찾아봐요!' : '일자리 함께 찾아봐요!'}</p></div>
-    ${S.installHidden ? '' : installCard('home')}
-    <section class="group" aria-labelledby="g-find">
-      <div class="group-h"><span class="gi">${ic('search')}</span><div style="flex:1;min-width:0"><h2 id="g-find"><em>일자리</em> 찾기</h2><p>양산시 일자리 ${S.jobs.length}개 · 찾는 방법을 골라 주세요</p></div></div>
-      ${rowLink('nav', 'data-v="near"', '내 근처 일자리', '가까운 지역에서 찾아요')}
-      ${rowLink('nav', 'data-v="cats"', '업종별 일자리', '원하는 분야에서 찾아요')}
-      ${rowLink('nav', 'data-v="time"', '요일·시간별 일자리', '원하는 요일과 시간으로 찾아요')}
-    </section>
-    <section class="group feature" aria-labelledby="g-talent">
-      <div class="group-h"><span class="gi">${ic('award')}</span><div style="flex:1;min-width:0"><h2 id="g-talent"><em>재능연결</em>은행 ${isRecruiter() ? '<span class="badge-new" style="vertical-align:middle">구인</span>' : ''}</h2><p>경력이 소득이 되는 재취업 연결</p></div></div>
-      ${talentRows}
-    </section>
-    <section class="group" aria-labelledby="g-my">
-      <div class="group-h"><span class="gi">${ic('book')}</span><div style="flex:1;min-width:0"><h2 id="g-my"><em>내</em> 수첩</h2><p>찜한 일자리와 내 정보를 모아 두었어요</p></div></div>
-      ${rowLink('nav', 'data-v="saved"', '찜한 일자리', S.saved.length ? '다시 보고 전화문의해요' : '마음에 드는 일자리에서 ♡를 눌러 보세요', numBadge(S.saved.length))}
-      ${rowLink('nav', 'data-v="resume"', '내 간편 이력서', hasResume ? esc([r.name, r.age].filter(Boolean).join(' · ')) + ' · 보기·고치기' : '아직 없어요 · 만들기')}
-      ${rowLink('tab', 'data-v="my"', '내 수첩 전체 보기', '글자 크기 · 회원 정보 · 앱 설치')}
-    </section>
+    <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(isRecruiter() ? S.me.org + ' ' + S.me.name : S.me.name) + '님, ' : ''}무엇을 하시겠어요?</p></div>
+    ${bigCard('data-act="nav" data-v="find"', 'search', '<em>일자리</em> 찾기', '양산시 일자리를 찾아요')}
+    ${bigCard('data-act="nav" data-v="talentHub"', 'award', '<em>재능연결</em>은행', isRecruiter() ? '경력을 보고 일자리를 제안해요' : '내 경력으로 일자리 제안을 받아요', 'feature')}
+    ${bigCard('data-act="tab" data-v="my"', 'book', '<em>내</em> 수첩', '찜한 일자리 · 내 이력서', '', S.saved.length || '')}
+  </main>${tabs('home')}`;
+
+/* 일자리 찾기: 찾는 방법 3가지 */
+V.find = () => `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>일자리</em> 찾기</h1><p>어떻게 찾을까요? 하나를 골라 주세요.</p></div>
+    ${bigCard('data-act="nav" data-v="near"', 'pin', '<em>내 근처</em> 일자리', '가까운 지역에서 찾아요')}
+    ${bigCard('data-act="nav" data-v="cats"', 'building', '<em>업종별</em> 일자리', '원하는 분야에서 찾아요')}
+    ${bigCard('data-act="nav" data-v="time"', 'cal', '<em>요일·시간별</em><br>일자리', '원하는 요일과 시간으로 찾아요')}
+  </main>${tabs('home')}`;
+
+/* 재능연결은행: 가입 상태·역할에 따라 고를 것이 달라진다 */
+V.talentHub = () => {
+  if (isRecruiter() && S.sent === null) loadSent().then(() => { if (cur().v === 'talentHub') rerenderKeepScroll(); });
+  let cards;
+  if (!S.me) cards =
+    bigCard('data-act="nav" data-v="talent"', 'award', '<em>시작</em>하기', '가입하고 경력 등록 · 인재 찾기') +
+    bigCard('data-act="nav" data-v="resume"', 'mic', '말로 쓰는<br><em>이력서</em>', hasResume() ? '작성한 이력서가 있어요 · 고치기' : '말하면 이력서가 채워져요') +
+    (S.authMode === 'pin' ? bigCard('data-act="nav" data-v="login"', 'user', '<em>로그인</em>', '이미 가입하셨다면') : '');
+  else if (isRecruiter()) cards =
+    bigCard('data-act="nav" data-v="talent"', 'search', '<em>인재</em> 찾기', '경력을 보고 일자리를 제안해요') +
+    bigCard('data-act="nav" data-v="sent"', 'phone', '보낸 <em>제안</em>', S.sent && S.sent.some(o => o.status === 'accepted') ? '<b style="color:var(--ok)">연락 가능한 분이 있어요</b>' : '답을 확인해요', '', S.sent ? S.sent.length || '' : '');
+  else cards =
+    bigCard('data-act="nav" data-v="talent"', 'award', '내 경력과<br><em>받은 제안</em>', '제안을 보고 답해요') +
+    bigCard('data-act="nav" data-v="talentAdd"', 'mic', '말로 <em>경력 등록</em>', '해 오신 일을 말로 남겨요') +
+    bigCard('data-act="nav" data-v="resume"', 'file', '말로 쓰는<br><em>이력서</em>', hasResume() ? '작성한 이력서가 있어요 · 고치기' : '말하면 이력서가 채워져요');
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>${S.me ? esc(S.me.name) + '님, 하나를 골라 주세요.' : '봉사를 넘어, 경력이 소득이 되는 재취업 연결'}</p></div>
+    ${cards}
   </main>${tabs('home')}`;
 };
 
@@ -614,7 +619,7 @@ V.my = () => {
 
     <section class="box" aria-labelledby="m-saved"><h2 id="m-saved">찜한 일자리 <span style="color:var(--accent)">${S.saved.length}</span></h2>
       ${S.saved.length ? S.saved.slice(0, 3).map(savedMini).join('') + (S.saved.length > 3 || S.saved.some(s => !jobById(s.id)) ? `<button class="btn line" style="margin-top:.6rem" data-act="nav" data-v="saved">찜한 일자리 모두 보기 (${S.saved.length})</button>` : `<button class="btn ghost" style="margin-top:.6rem" data-act="nav" data-v="saved">크게 보기</button>`)
-        : `<p class="small" style="margin-bottom:.8rem">마음에 드는 일자리에서 ♡ 찜하기를 누르면 여기에 모여요.</p><button class="btn primary" data-act="nav" data-v="near">${ic('search')}일자리 찾으러 가기</button>`}
+        : `<p class="small" style="margin-bottom:.8rem">마음에 드는 일자리에서 ♡ 찜하기를 누르면 여기에 모여요.</p><button class="btn primary" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
     </section>
 
     <section class="box" aria-labelledby="m-resume"><h2 id="m-resume">내 간편 이력서</h2>
@@ -665,7 +670,7 @@ V.saved = () => {
       <p class="gone">지금 목록에 없는 공고예요. 접수가 끝났거나 내려갔을 수 있어요.</p>
       <dl class="kv"><dt>지역</dt><dd>${esc(placeText(sv))}</dd><dt>기관</dt><dd>${esc(sv.org || '-')}</dd>${sv.phone ? `<dt>연락처</dt><dd>${esc(sv.phone)}</dd>` : ''}</dl>
     </article>`).join('')
-    : `<div class="empty">아직 찜한 일자리가 없어요.<br>일자리 목록이나 상세 화면에서 ♡를 눌러 보세요.</div><button class="btn primary big" data-act="nav" data-v="near">${ic('search')}일자리 찾으러 가기</button>`}
+    : `<div class="empty">아직 찜한 일자리가 없어요.<br>일자리 목록이나 상세 화면에서 ♡를 눌러 보세요.</div><button class="btn primary big" data-act="nav" data-v="find">${ic('search')}일자리 찾으러 가기</button>`}
   </main>${tabs('my')}`;
 };
 

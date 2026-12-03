@@ -379,7 +379,7 @@ V.job = p => {
 
 /* ---- 재능연결은행 ---- */
 const FIELD_NAMES = CATS.map(c => c.name); // 경력 분야 = 일자리 업종 (같은 12개)
-const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['정중히 거절', 'closed'] };
+const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['사양했어요', 'closed'] };
 const statusPill = st => { const [t, c] = STATUS_TEXT[st] || STATUS_TEXT.sent; return `<span class="pill ${c}">${t}</span>`; };
 const loadingView = title => `${header()}<main class="screen"><div class="page-h"><h1>${title}</h1><p>불러오는 중이에요…</p></div></main>${tabs('home')}`;
 const NEEDS_LOGIN = ['talent', 'talentAdd', 'contact', 'received', 'sent', 'offerNew'];
@@ -423,9 +423,10 @@ V.hire = () => {
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="tag">${esc(t.field)}</span><span class="small">${esc(t.who)}</span></div>
       <strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
       ${t.text !== t.title ? `<p class="note-text small">${esc(t.text)}</p>` : ''}
-      ${t.mine ? '<p class="small"><span class="pill open">내 경력</span> 다른 분에게는 이렇게 보여요. 내 경력에는 제안할 수 없어요.</p>' : `
       ${t.myOffer ? `<p>${statusPill(t.myOffer)}</p>` : ''}
-      ${t.myOffer === 'sent' ? '' : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${t.myOffer ? '다시 제안하기' : '이 분께 일자리 제안하기'}</button>`}`}
+      ${t.myOffer === 'sent'
+        ? `<button class="btn line" data-act="nav" data-v="sent">${ic('file')}보낸 제안에서 답 확인하기</button>`
+        : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${ic('phone')}${t.myOffer ? '다시 구인 제안하기' : '구인 제안하기'}</button>`}
     </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>다른 분이 경력을 등록하면 여기에 보여요.</div>'}
   </main>${tabs('home')}`;
 };
@@ -436,7 +437,7 @@ V.offerNew = p => {
   const err = S.offerErr ? `<p class="err" role="alert">${esc(S.offerErr)}</p>` : '';
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1>일자리 <em>제안</em></h1><p>${esc(t.who)}님께 보내요.</p></div>
+    <div class="page-h"><h1>구인 <em>제안</em></h1><p>${esc(t.who)}님께 일자리를 제안해요.</p></div>
     <div class="talent"><span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong></div>
     <div class="field"><label for="o-org">기관·가게 이름 (필수)</label><input id="o-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(S.me.org || '')}"></div>
     <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행"></div>
@@ -445,7 +446,7 @@ V.offerNew = p => {
     <div class="field"><label for="o-msg">하고 싶은 말</label><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea></div>
     <p class="hint">받는 분에게 기관·가게 이름과 내 번호가 보여요. 그분이 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
     ${err}
-    <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">제안 보내기</button>
+    <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">구인 제안 보내기</button>
   </main>${tabs('home')}`;
 };
 
@@ -457,7 +458,7 @@ function receivedCard(o) {
       <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
       ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
       ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
-      ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">괜찮아요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
+      ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">사양할게요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
       <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`;
 }
 function sentCard(o) {
@@ -469,7 +470,7 @@ function sentCard(o) {
       ${o.status === 'accepted' && o.seekerPhone ? `<p><b>${esc(o.seekerName)}</b>님 <span class="phone-big" style="font-size:1.3rem;display:block">${esc(o.seekerPhone)}</span></p>
         <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}전화하기</a>` : ''}
       ${o.status === 'sent' && o.readAt ? '<p class="small">읽었지만 아직 답이 없어요. 상대가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
-      ${o.status === 'declined' ? '<p class="small">상대가 정중히 거절했어요.</p>' : ''}
+      ${o.status === 'declined' ? '<p class="small">상대가 사양했어요.</p>' : ''}
     </div>`;
 }
 V.received = () => {
@@ -1026,9 +1027,9 @@ appEl.addEventListener('click', async e => {
       const ans = b.dataset.a; b.disabled = true;
       try {
         await api('POST', `/api/offers/${encodeURIComponent(b.dataset.id)}/respond`, { answer: ans });
-        const o = S.offers.find(x => x.id === b.dataset.id); if (o) o.status = ans;
+        const o = S.offers.find(x => x.id === b.dataset.id); if (o) { o.status = ans; o.readAt = o.readAt || new Date().toISOString(); }
         rerenderKeepScroll();
-        toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 거절했어요', ans === 'accepted' ? '이제 구인자가 내 번호로 연락할 수 있어요.' : '구인자에게 번호는 보이지 않아요.');
+        toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 사양했어요', ans === 'accepted' ? '이제 구인자가 내 번호로 연락할 수 있어요.' : '구인자에게 번호는 보이지 않아요.');
       } catch (err) { b.disabled = false; toast(err.message); }
       break; }
     case 'refreshContact': S.offers = null; S.sent = null; render(); break;
@@ -1044,7 +1045,9 @@ appEl.addEventListener('click', async e => {
       try {
         await api('POST', '/api/offers', body);
         S.me.org = body.org; S.hire.list = null; S.sent = null; S.offerErr = '';
-        back(); toast('제안을 보냈어요', "상대가 '관심 있어요'를 누르면 '보낸 제안'에서 번호를 볼 수 있어요.");
+        // 제안 화면을 기록에서 빼고 '보낸 제안'으로 이어 간다 (뒤로 가면 인재 찾기)
+        S.stack.pop(); go('sent');
+        toast('구인 제안을 보냈어요', "상대가 '관심 있어요'를 누르면 여기서 번호를 볼 수 있어요.");
       } catch (err) { b.disabled = false; S.offerErr = err.message; rerenderKeepScroll(); }
       break; }
     case 'share':

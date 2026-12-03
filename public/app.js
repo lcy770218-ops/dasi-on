@@ -25,6 +25,8 @@ const P = {
   trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
   close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
 };
 const ic = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -110,6 +112,7 @@ const S = {
   hire: { q: '', field: '', list: null }, sent: null, offerErr: '', login: null,
   days: new Set(), slot: '전체', allRegions: false,
   confirm: null, join: null,
+  saved: store.get('saved', []),
   installEvt: null, installHidden: store.get('installHidden', false)
 };
 document.documentElement.style.setProperty('--scale', S.scale);
@@ -149,7 +152,7 @@ function header(isHome) {
 function tabs(active) {
   return `<nav class="tabs" aria-label="메뉴">
     <button data-act="tab" data-v="home" ${active === 'home' ? 'aria-current="page"' : ''}>${ic('home')}홈</button>
-    <button data-act="tab" data-v="my" ${active === 'my' ? 'aria-current="page"' : ''}>${ic('user')}마이페이지</button>
+    <button data-act="tab" data-v="my" ${active === 'my' ? 'aria-current="page"' : ''}>${ic('book')}내 수첩</button>
   </nav>`;
 }
 function fmtTime(iso) {
@@ -168,10 +171,19 @@ const slotText = j => j.slot ? (j.slot === '종일' ? '종일' : j.slot) : '공�
 const placeText = j => j.region || (j.addr ? j.addr.replace(/^\d{5}\s*/, '').replace(/^(경상남도|경남)\s*/, '').slice(0, 24) : '양산시');
 const exPrefix = j => j.source === 'sample' ? '<span class="ex">예시 ·</span> ' : '';
 
+/* 찜: 가입 없이 이 휴대폰에 저장. 공고가 목록에서 사라져도 보여 줄 수 있게 요약을 같이 저장 */
+const isSaved = id => S.saved.some(x => String(x.id) === String(id));
+const heartBtn = (id, big) => `<button class="heart" data-act="save" data-id="${esc(id)}" aria-pressed="${isSaved(id)}" aria-label="${isSaved(id) ? '찜 빼기' : '찜하기'}">${ic('heart')}</button>`;
+function toggleSave(id) {
+  if (isSaved(id)) { S.saved = S.saved.filter(x => String(x.id) !== String(id)); store.set('saved', S.saved); return false; }
+  const j = jobById(id); if (!j) return false;
+  S.saved.unshift({ id: j.id, title: j.title, org: j.org || '', region: j.region || null, addr: j.addr || '', cat: j.cat, phone: j.phone || '', source: j.source, savedAt: new Date().toISOString() });
+  S.saved = S.saved.slice(0, 100); store.set('saved', S.saved); return true;
+}
 function jobCard(j) {
   const closed = j.status === '모집마감';
   return `<article class="job">
-    <h3>${exPrefix(j)}${esc(j.title)}</h3>
+    <div class="job-top"><h3>${exPrefix(j)}${esc(j.title)}</h3>${heartBtn(j.id)}</div>
     <dl class="kv">
       <dt>지역</dt><dd>${esc(placeText(j))}</dd>
       <dt>업종</dt><dd>${catOf(j.cat).name}</dd>
@@ -228,19 +240,43 @@ function installCard(where) {
   return '';
 }
 
+const rowLink = (act, attrs, title, sub, right) => `<button class="row-link" data-act="${act}" ${attrs}><span class="tx">${title}${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}${ic('next', 'chev')}</button>`;
+const numBadge = n => n ? `<span class="num" aria-label="${n}개">${n}</span>` : '';
+
 V.home = () => {
-  const r = S.resume;
+  const r = S.resume, hasResume = !!(r.name || r.career);
+  let talentRows;
+  if (!S.me) talentRows =
+      rowLink('nav', 'data-v="talent"', '재능연결은행 시작하기', '경력을 등록하면 일자리 제안이 찾아와요') +
+      rowLink('nav', 'data-v="resume"', '말로 쓰는 간편 이력서', hasResume ? '작성한 이력서가 있어요 · 고치기' : '마이크로 말하면 이력서가 채워져요') +
+      (S.authMode === 'pin' ? rowLink('nav', 'data-v="login"', '로그인', '이미 가입하셨다면') : '');
+  else if (isRecruiter()) talentRows =
+      rowLink('nav', 'data-v="talent"', '인재 찾기', '경력을 보고 일자리를 제안해요') +
+      rowLink('nav', 'data-v="sent"', '보낸 제안', S.sent && S.sent.some(o => o.status === 'accepted') ? '<b style="color:var(--ok)">연락 가능한 분이 있어요</b>' : '답을 확인해요', numBadge(S.sent ? S.sent.length : 0));
+  else talentRows =
+      rowLink('nav', 'data-v="talent"', '내 경력·받은 제안', `${esc(S.me.name)}님의 재능연결은행`) +
+      rowLink('nav', 'data-v="talentAdd"', '말로 경력 등록', '해 오신 일을 말로 남겨요') +
+      rowLink('nav', 'data-v="resume"', '말로 쓰는 간편 이력서', hasResume ? '작성한 이력서가 있어요 · 고치기' : '마이크로 말하면 이력서가 채워져요');
   return `${header(true)}
   <main class="screen">
     <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(isRecruiter() ? S.me.org + ' ' + S.me.name : S.me.name) + '님, ' : ''}${isRecruiter() ? '좋은 분을 함께 찾아봐요!' : '일자리 함께 찾아봐요!'}</p></div>
     ${S.installHidden ? '' : installCard('home')}
-    <button class="card" data-act="nav" data-v="near"><div class="tx"><h2><em>내 근처</em> 일자리</h2><p>가까운 지역에서 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
-    <button class="card" data-act="nav" data-v="cats"><div class="tx"><h2><em>업종별</em> 일자리</h2><p>원하는 분야에서 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
-    <button class="card" data-act="nav" data-v="time"><div class="tx"><h2><em>요일 및 시간별</em> 일자리</h2><p>원하는 요일과 시간으로 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
-    ${isRecruiter()
-      ? `<button class="card feature" data-act="nav" data-v="talent"><div class="tx"><span class="badge-new">구인</span><h2><em>인재</em> 찾기</h2><p>경력을 보고 일자리를 제안하세요.${S.sent && S.sent.some(o => o.status === 'accepted') ? ' <b style="color:var(--ok)">연락 가능한 분이 있어요.</b>' : ''}</p></div><span class="go">${ic('next')}</span></button>`
-      : `<button class="card feature" data-act="nav" data-v="talent"><div class="tx"><span class="badge-new">NEW</span><h2><em>재능연결</em>은행</h2><p>${S.me ? '내 경력과 받은 제안을 확인하세요.' : '경력을 등록하면 일자리 제안이 찾아와요. (가입 필요)'}</p></div><span class="go">${ic('next')}</span></button>`}
-    ${r.name || r.career ? '' : `<button class="list-btn" data-act="nav" data-v="resume">${ic('mic')}<span>말로 쓰는 간편 이력서 만들기</span>${ic('next')}</button>`}
+    <section class="group" aria-labelledby="g-find">
+      <div class="group-h"><span class="gi">${ic('search')}</span><div style="flex:1;min-width:0"><h2 id="g-find"><em>일자리</em> 찾기</h2><p>양산시 일자리 ${S.jobs.length}개 · 찾는 방법을 골라 주세요</p></div></div>
+      ${rowLink('nav', 'data-v="near"', '내 근처 일자리', '가까운 지역에서 찾아요')}
+      ${rowLink('nav', 'data-v="cats"', '업종별 일자리', '원하는 분야에서 찾아요')}
+      ${rowLink('nav', 'data-v="time"', '요일·시간별 일자리', '원하는 요일과 시간으로 찾아요')}
+    </section>
+    <section class="group feature" aria-labelledby="g-talent">
+      <div class="group-h"><span class="gi">${ic('award')}</span><div style="flex:1;min-width:0"><h2 id="g-talent"><em>재능연결</em>은행 ${isRecruiter() ? '<span class="badge-new" style="vertical-align:middle">구인</span>' : ''}</h2><p>경력이 소득이 되는 재취업 연결</p></div></div>
+      ${talentRows}
+    </section>
+    <section class="group" aria-labelledby="g-my">
+      <div class="group-h"><span class="gi">${ic('book')}</span><div style="flex:1;min-width:0"><h2 id="g-my"><em>내</em> 수첩</h2><p>찜한 일자리와 내 정보를 모아 두었어요</p></div></div>
+      ${rowLink('nav', 'data-v="saved"', '찜한 일자리', S.saved.length ? '다시 보고 전화문의해요' : '마음에 드는 일자리에서 ♡를 눌러 보세요', numBadge(S.saved.length))}
+      ${rowLink('nav', 'data-v="resume"', '내 간편 이력서', hasResume ? esc([r.name, r.age].filter(Boolean).join(' · ')) + ' · 보기·고치기' : '아직 없어요 · 만들기')}
+      ${rowLink('tab', 'data-v="my"', '내 수첩 전체 보기', '글자 크기 · 회원 정보 · 앱 설치')}
+    </section>
   </main>${tabs('home')}`;
 };
 
@@ -329,7 +365,7 @@ V.job = p => {
       </dl></section>
     ${j.note ? `<section class="box"><h2>공고 내용</h2><p class="note-text">${esc(j.note)}</p></section>` : ''}
   </main>
-  <div class="sticky-cta"><button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div>
+  <div class="sticky-cta"><div class="cta-row">${heartBtn(j.id)}<button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div></div>
   ${tabs('home')}`;
 };
 
@@ -445,7 +481,7 @@ V.talentIntro = () => `${header()}
     <button class="card" data-act="joinStart" data-role="recruiter"><div class="tx"><h2><em>사람</em>을 구해요</h2><p>기관·가게에서 경력을 보고 일자리를 제안해요.</p></div><span class="go">${ic('next')}</span></button>
     ${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">이미 가입했어요 · 로그인</button>` : '<p class="small">이미 가입하셨나요? 같은 휴대폰 번호로 인증하면 바로 들어가져요.</p>'}
     <section class="box"><h2>개인정보는 이렇게 지켜요</h2>
-      <dl class="kv"><dt>구인자에게</dt><dd>이름 일부(김*수), 나이대, 경력만 보여요.</dd><dt>내 번호는</dt><dd>내가 '관심 있어요'를 누른 구인자에게만 보여요.</dd><dt>그만두기</dt><dd>마이페이지에서 탈퇴하면 모두 지워져요.</dd></dl></section>
+      <dl class="kv"><dt>구인자에게</dt><dd>이름 일부(김*수), 나이대, 경력만 보여요.</dd><dt>내 번호는</dt><dd>내가 '관심 있어요'를 누른 구인자에게만 보여요.</dd><dt>그만두기</dt><dd>내 수첩에서 탈퇴하면 모두 지워져요.</dd></dl></section>
     <button class="btn ghost" data-act="nav" data-v="talentDemo">가입 없이 예시 화면 보기</button>
   </main>${tabs('home')}`;
 
@@ -562,18 +598,36 @@ V.resume = p => {
   </main>${tabs('my')}`;
 };
 
+function savedMini(sv) {
+  const live = jobById(sv.id), j = live || sv;
+  return `<button class="mini" data-act="${live ? 'job' : 'nav'}" ${live ? `data-id="${esc(j.id)}"` : 'data-v="saved"'}>
+    <span class="tx"><b>${j.source === 'sample' ? '예시 · ' : ''}${esc(j.title)}</b><span>${esc(placeText(j))} · ${catOf(j.cat).name}${live ? ' · ' + esc(j.status) : ' · 목록에 없음'}</span></span>${ic('next', 'chev')}</button>`;
+}
+
 V.my = () => {
   const r = S.resume, has = r.name || r.career;
   const confirmBox = (key, q, yes) => `<div class="confirm" role="alert"><b>${q}</b><div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="${yes}">${key}</button></div></div>`;
+  const canImport = S.me && !isRecruiter() && r.career;
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1>마이페이지</h1><p>${S.me ? '재능연결은행 회원이에요.' : '일자리 검색은 가입 없이 쓸 수 있어요.'}</p></div>
-    ${installCard('my')}
-    <section class="box"><h2>글자 크기</h2>
-      <div class="seg3" role="group" aria-label="글자 크기">
-        ${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, l]) => `<button class="chip" data-act="scale" data-s="${v}" aria-pressed="${S.scale == v}">${l}</button>`).join('')}
-      </div></section>
-    <section class="box"><h2>재능연결은행 ${S.me ? (isRecruiter() ? '구인 회원' : '구직 회원') : '회원'}</h2>
+    <div class="page-h"><h1><em>내</em> 수첩</h1><p>찜한 일자리와 내 정보를 모아 두었어요.</p></div>
+
+    <section class="box" aria-labelledby="m-saved"><h2 id="m-saved">찜한 일자리 <span style="color:var(--accent)">${S.saved.length}</span></h2>
+      ${S.saved.length ? S.saved.slice(0, 3).map(savedMini).join('') + (S.saved.length > 3 || S.saved.some(s => !jobById(s.id)) ? `<button class="btn line" style="margin-top:.6rem" data-act="nav" data-v="saved">찜한 일자리 모두 보기 (${S.saved.length})</button>` : `<button class="btn ghost" style="margin-top:.6rem" data-act="nav" data-v="saved">크게 보기</button>`)
+        : `<p class="small" style="margin-bottom:.8rem">마음에 드는 일자리에서 ♡ 찜하기를 누르면 여기에 모여요.</p><button class="btn primary" data-act="nav" data-v="near">${ic('search')}일자리 찾으러 가기</button>`}
+    </section>
+
+    <section class="box" aria-labelledby="m-resume"><h2 id="m-resume">내 간편 이력서</h2>
+      ${has ? `<dl class="kv"><dt>이름</dt><dd>${esc(r.name || '-')}</dd><dt>나이</dt><dd>${esc(r.age || '-')}</dd><dt>성별</dt><dd>${esc(r.gender || '-')}</dd><dt>경력</dt><dd>${esc(r.career || '-')}</dd></dl>
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">
+          <button class="btn line" data-act="nav" data-v="resume">${ic('mic')}이력서 고치기</button>
+          ${canImport ? `<button class="btn primary" data-act="nav" data-v="talent">${ic('award')}재능연결은행에서 경력으로 등록하기</button>` : ''}
+        </div>`
+      : `<p class="small" style="margin-bottom:.8rem">아직 이력서가 없어요. 말로 쉽게 만들 수 있어요.</p><button class="btn primary" data-act="nav" data-v="resume">${ic('mic')}말로 이력서 만들기</button>`}
+      <p class="small" style="margin-top:.6rem">간편 이력서와 찜한 일자리는 이 휴대폰에만 저장돼요.</p>
+    </section>
+
+    <section class="box" aria-labelledby="m-member"><h2 id="m-member">재능연결은행 ${S.me ? (isRecruiter() ? '구인 회원' : '구직 회원') : '회원'}</h2>
       ${S.me ? `<div class="member"><span class="av">${esc(S.me.name.slice(0, 1))}</span><div><b>${esc(S.me.name)}</b>${isRecruiter() ? ` <span class="tag">${esc(S.me.org)}</span>` : ''}<p class="small">${esc(S.me.phoneMasked)}${S.me.birthYear ? ' · ' + S.me.birthYear + '년생' : ''}</p></div></div>
         <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">
           ${isRecruiter()
@@ -584,19 +638,34 @@ V.my = () => {
       : `<p class="small" style="margin-bottom:.8rem">경력을 등록하거나(구직), 경력을 보고 일자리를 제안하려면(구인) 가입해 주세요.</p>
          <div style="display:flex;flex-direction:column;gap:.5rem"><button class="btn primary" data-act="nav" data-v="talent">가입하기</button>${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">로그인</button>` : ''}</div>`}
     </section>
-    <section class="box"><h2>간편 이력서</h2>
-      ${has ? `<dl class="kv"><dt>이름</dt><dd>${esc(r.name || '-')}</dd><dt>나이</dt><dd>${esc(r.age || '-')}</dd><dt>성별</dt><dd>${esc(r.gender || '-')}</dd><dt>경력</dt><dd>${esc(r.career || '-')}</dd></dl>
-        <button class="btn line" style="margin-top:.8rem" data-act="nav" data-v="resume">이력서 고치기</button>`
-      : `<p class="small" style="margin-bottom:.8rem">아직 이력서가 없어요. 말로 쉽게 만들 수 있어요.</p><button class="btn primary" data-act="nav" data-v="resume">${ic('mic')}말로 이력서 만들기</button>`}
-    </section>
+
+    <section class="box" aria-labelledby="m-scale"><h2 id="m-scale">글자 크기</h2>
+      <div class="seg3" role="group" aria-label="글자 크기">
+        ${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, l]) => `<button class="chip" data-act="scale" data-s="${v}" aria-pressed="${S.scale == v}">${l}</button>`).join('')}
+      </div></section>
+    ${installCard('my')}
     <button class="list-btn" data-act="start-over">${ic('home')}<span>처음 화면 다시 보기</span>${ic('next')}</button>
     <section class="box"><h2>안내</h2>
       <p class="small">· ${S.source === 'live' ? '일자리 정보는 한국노인인력개발원 공공데이터를 자동으로 모은 것이에요. 지원 전 기관에 꼭 확인해 주세요.' : '지금 보이는 일자리는 예시 데이터입니다.'}<br>
       · 전화문의를 누르면 기관 번호로 전화가 걸려요. 안심번호 서비스가 연결되기 전이라 <b>내 번호가 기관에 보여요.</b><br>
-      · 간편 이력서는 이 휴대폰에만, 재능연결은행 정보는 가입 후 서버에 저장돼요.<br>
+      · 간편 이력서와 찜한 일자리는 이 휴대폰에만, 재능연결은행 정보는 가입 후 서버에 저장돼요.<br>
       · 학교 연구 시연용 앱입니다. 실명·실제 번호 대신 가명과 가짜 번호(예: 010-1111-2222)를 쓰셔도 돼요.</p></section>
-    ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 이력서와 설정을 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·설정 지우기</span></button>`}
-    ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 경력과 받은 제안이 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
+    ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 이력서·찜·설정을 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·찜·설정 지우기</span></button>`}
+    ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 재능연결은행 정보가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
+  </main>${tabs('my')}`;
+};
+
+V.saved = () => {
+  const items = S.saved.map(sv => ({ sv, live: jobById(sv.id) }));
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>찜한</em> 일자리</h1><p class="count-line" aria-live="polite"><b>${items.length}</b>개를 찜했어요. ♥를 다시 누르면 빠져요.</p></div>
+    ${items.length ? items.map(({ sv, live }) => live ? jobCard(live) : `<article class="job">
+      <div class="job-top"><h3>${sv.source === 'sample' ? '<span class="ex">예시 ·</span> ' : ''}${esc(sv.title)}</h3>${heartBtn(sv.id)}</div>
+      <p class="gone">지금 목록에 없는 공고예요. 접수가 끝났거나 내려갔을 수 있어요.</p>
+      <dl class="kv"><dt>지역</dt><dd>${esc(placeText(sv))}</dd><dt>기관</dt><dd>${esc(sv.org || '-')}</dd>${sv.phone ? `<dt>연락처</dt><dd>${esc(sv.phone)}</dd>` : ''}</dl>
+    </article>`).join('')
+    : `<div class="empty">아직 찜한 일자리가 없어요.<br>일자리 목록이나 상세 화면에서 ♡를 눌러 보세요.</div><button class="btn primary big" data-act="nav" data-v="near">${ic('search')}일자리 찾으러 가기</button>`}
   </main>${tabs('my')}`;
 };
 
@@ -827,6 +896,11 @@ appEl.addEventListener('click', async e => {
       openCallSheet({ org: o.org, title: o.title + ' 제안', phone: o.contact });
       ensureGuard();
       break; }
+    case 'save': {
+      const on = toggleSave(b.dataset.id);
+      rerenderKeepScroll();
+      toast(on ? '찜했어요' : '찜에서 뺐어요', on ? "홈의 '내 수첩'에서 다시 볼 수 있어요." : '');
+      break; }
     case 'day': {
       const d = b.dataset.d;
       if (d === '전체') S.days.clear(); else { S.days.has(d) ? S.days.delete(d) : S.days.add(d); if (S.days.size === 7) S.days.clear(); }
@@ -939,7 +1013,7 @@ appEl.addEventListener('click', async e => {
       catch (err) { toast(err.message); }
       break;
     case 'clearLocalYes':
-      store.clearLocal(); S.resume = { name: '', age: '', gender: '', career: '' }; S.scale = 1; document.documentElement.style.setProperty('--scale', 1); S.confirm = null; render(); toast('이 휴대폰의 이력서와 설정을 지웠어요'); break;
+      store.clearLocal(); S.saved = []; S.resume = { name: '', age: '', gender: '', career: '' }; S.scale = 1; document.documentElement.style.setProperty('--scale', 1); S.confirm = null; render(); toast('이 휴대폰의 이력서와 설정을 지웠어요'); break;
   }
 });
 appEl.addEventListener('focusin', e => {

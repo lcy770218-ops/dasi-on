@@ -4,6 +4,7 @@
  */
 (function () {
 'use strict';
+const APP_VERSION = '2.2.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -114,7 +115,7 @@ const sortJobs = list => list.slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 
 
 /* ---------- state ---------- */
 const S = {
-  stack: [{ v: 'splash' }],
+  stack: [{ v: store.get('seenSplash', false) ? 'home' : 'splash' }], // 시작 화면은 처음 한 번만
   jobs: sortJobs(sampleJobs()), source: 'sample', reason: 'NO_SERVER', updatedAt: null,
   scale: store.get('scale', 1),
   resume: store.get('resume', { name: '', age: '', gender: '', career: '' }),
@@ -259,7 +260,7 @@ V.home = () => `${header(true)}
   <main class="screen">
     <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(S.me.name) + '님, ' : ''}무엇을 하시겠어요?</p></div>
     ${bigCard('data-act="nav" data-v="find"', 'search', '<em>일자리</em> 찾기', '양산시 일자리를 찾아요')}
-    ${bigCard('data-act="nav" data-v="talentHub"', 'award', '<em>재능연결</em>은행', '경력 등록 · 인재 찾기 · 제안과 연락', 'feature')}
+    ${bigCard('data-act="nav" data-v="talentHub"', 'award', '<em>재능연결</em>은행', '경력 등록 · 인재 찾기 · 받은/보낸 제안', 'feature')}
     ${bigCard('data-act="tab" data-v="my"', 'book', '<em>내</em> 수첩', '찜한 일자리 · 내 이력서', '', S.saved.length || '')}
   </main>${tabs('home')}`;
 
@@ -390,7 +391,7 @@ V.talent = () => {
   const canImport = S.resume.career && !S.talents.some(t => t.text === S.resume.career);
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>경력</em> 등록</h1><p>해 오신 일을 남기면 구인자가 보고 일자리를 제안해요.</p></div>
+    <div class="page-h"><h1><em>경력</em> 등록</h1><p>해 오신 일을 남기면 다른 분이 보고 일자리를 제안해요.</p></div>
     <button class="btn primary big" data-act="nav" data-v="talentAdd">${ic('mic')}말로 경력 등록</button>
     ${canImport ? `<button class="btn line" data-act="importResume">${ic('award')}간편 이력서의 경력 가져오기</button>` : ''}
     <h2 class="sec-h">내 경력 ${S.talents.length}개</h2>
@@ -401,7 +402,7 @@ V.talent = () => {
         : `<button class="btn ghost" style="min-height:2.8rem;font-size:.9rem;margin-top:.3rem" data-act="confirmAsk" data-k="talent:${esc(t.id)}">${ic('trash')}이 경력 지우기</button>`}
     </div>`).join('') : '<div class="empty">아직 등록한 경력이 없어요.<br>위의 버튼을 눌러 말로 등록해 보세요.</div>'}
     <button class="switch-row" role="switch" aria-checked="${S.me.share}" data-act="share">
-      <div class="tx"><b>구인자에게 내 경력 보여주기</b><span>${S.me.share ? '켜짐 · 이름 일부와 나이대, 경력만 보여요.' : '꺼짐 · 새 제안을 받지 않아요.'}</span></div><span class="tog" aria-hidden="true"></span></button>
+      <div class="tx"><b>다른 분들에게 내 경력 보여주기</b><span>${S.me.share ? '켜짐 · 이름 일부와 나이대, 경력만 보여요.' : '꺼짐 · 새 제안을 받지 않아요.'}</span></div><span class="tog" aria-hidden="true"></span></button>
   </main>${tabs('home')}`;
 };
 
@@ -426,18 +427,22 @@ V.hire = () => {
       ${t.myOffer ? `<p>${statusPill(t.myOffer)}</p>` : ''}
       ${t.myOffer === 'sent'
         ? `<button class="btn line" data-act="nav" data-v="sent">${ic('file')}보낸 제안에서 답 확인하기</button>`
-        : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${ic('phone')}${t.myOffer ? '다시 구인 제안하기' : '구인 제안하기'}</button>`}
+        : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${ic('phone')}${t.myOffer ? '다시 일자리 제안하기' : '일자리 제안하기'}</button>`}
     </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>다른 분이 경력을 등록하면 여기에 보여요.</div>'}
   </main>${tabs('home')}`;
 };
 
 V.offerNew = p => {
+  if (S.hire.list === null) { loadHire(); return loadingView('일자리 <em>제안</em>'); }
   const t = (S.hire.list || []).find(x => x.talentId === p.id);
+  if (t && t.mine) return `${header()}<main class="screen"><div class="page-h"><h1>일자리 <em>제안</em></h1></div>
+    <div class="empty">본인 경력에는 일자리 제안을 할 수 없어요.<br>다른 분의 경력에 제안해 주세요.</div>
+    <button class="btn primary big" data-act="back">인재 찾기로 돌아가기</button></main>${tabs('home')}`;
   if (!t) return `${header()}<main class="screen"><div class="empty">경력을 찾을 수 없어요.</div></main>${tabs('home')}`;
   const err = S.offerErr ? `<p class="err" role="alert">${esc(S.offerErr)}</p>` : '';
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1>구인 <em>제안</em></h1><p>${esc(t.who)}님께 일자리를 제안해요.</p></div>
+    <div class="page-h"><h1>일자리 <em>제안</em></h1><p>${esc(t.who)}님께 일자리를 제안해요.</p></div>
     <div class="talent"><span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong></div>
     <div class="field"><label for="o-org">기관·가게 이름 (필수)</label><input id="o-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(S.me.org || '')}"></div>
     <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행"></div>
@@ -446,7 +451,7 @@ V.offerNew = p => {
     <div class="field"><label for="o-msg">하고 싶은 말</label><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea></div>
     <p class="hint">받는 분에게 기관·가게 이름과 내 번호가 보여요. 그분이 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
     ${err}
-    <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">구인 제안 보내기</button>
+    <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">일자리 제안 보내기</button>
   </main>${tabs('home')}`;
 };
 
@@ -459,7 +464,11 @@ function receivedCard(o) {
       ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
       ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
       ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">사양할게요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
-      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`;
+      ${o.status === 'declined'
+        ? (S.confirm === 'hide:' + o.id
+          ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="hideOffer" data-id="${esc(o.id)}">지우기</button></div>`
+          : `<button class="btn ghost" data-act="confirmAsk" data-k="hide:${esc(o.id)}">${ic('trash')}목록에서 지우기</button>`)
+        : `<button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}제안한 분에게 전화하기</button>`}</div>`;
 }
 function sentCard(o) {
   return `<div class="offer">
@@ -479,8 +488,8 @@ V.received = () => {
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1>받은 <em>제안</em> ${S.offers.length}건</h1><p>제안을 보고 답해 주세요. 열어 보면 보낸 분에게 '읽음'으로 보여요.</p></div>
-    ${waiting ? `<p class="hint">'관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
-    ${S.offers.length ? S.offers.map(receivedCard).join('') : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 구인자가 제안할 수 있어요.</div>'}
+    ${waiting ? `<p class="hint">'관심 있어요'를 누르면 제안한 분에게만 내 번호가 보여요.</p>` : ''}
+    ${S.offers.length ? S.offers.map(receivedCard).join('') : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 일자리 제안을 받을 수 있어요.</div>'}
     <button class="btn ghost" data-act="refreshContact">새로 확인하기</button>
   </main>${tabs('home')}`;
 };
@@ -665,6 +674,7 @@ V.my = () => {
       </div></section>
     ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 간편 이력서와 찜한 일자리를 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·찜 지우기</span></button>`}
     ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 재능연결은행 정보가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
+    <p class="small" style="text-align:center">다시 ON 버전 ${APP_VERSION}${S.newVersion ? ` · <b style="color:var(--accent)">새 버전 ${esc(S.newVersion)} 있음 (새로고침)</b>` : ''}</p>
   </main>${tabs('my')}`;
 };
 
@@ -686,6 +696,7 @@ V.saved = () => {
 /* ---------- render ---------- */
 function render(scrollTop) {
   const c = cur();
+  if (scrollTop) clearToast(); // 화면을 옮기면 이전 알림은 닫는다 (다음 화면 버튼을 가리지 않게)
   appEl.innerHTML = (V[c.v] || V.home)(c);
   if (scrollTop) window.scrollTo(0, 0);
   const h = appEl.querySelector('h1');
@@ -696,6 +707,8 @@ window.addEventListener('scroll', () => { const t = appEl.querySelector('.top');
 
 /* ---------- toast ---------- */
 let toastT;
+function clearToast() { clearTimeout(toastT); layer.querySelectorAll('.toast').forEach(n => n.remove()); }
+layer.addEventListener('click', e => { if (e.target.closest('.toast')) clearToast(); });
 function toast(title, sub) {
   clearTimeout(toastT);
   layer.querySelectorAll('.toast').forEach(n => n.remove());
@@ -837,7 +850,7 @@ function loadHire() {
     const q = new URLSearchParams(); if (S.hire.field) q.set('field', S.hire.field); if (S.hire.q) q.set('q', S.hire.q);
     try { S.hire.list = (await api('GET', '/api/talent-search?' + q)).talents; }
     catch (e) { S.hire.list = S.hire.list || []; throw e; }
-    finally { if (cur().v === 'hire') rerenderKeepScroll(); }
+    finally { if (['hire', 'offerNew'].includes(cur().v)) rerenderKeepScroll(); }
   });
 }
 function loadContact() {
@@ -858,14 +871,14 @@ function loadContact() {
 function signedOut() { S.token = null; S.me = null; S.talents = null; S.offers = null; S.hire.list = null; S.sent = null; store.del('token'); }
 function signedIn(r) {
   S.token = r.token; store.set('token', r.token); S.me = r.member;
-  S.talents = null; S.offers = null; S.sent = null; S.join = null; S.login = null;
-  toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? '이제 하려던 일을 이어서 해 보세요.' : '로그인했어요.');
+  S.talents = null; S.offers = null; S.sent = null; S.join = null; S.login = null; S.hire.list = null; // 로그인 전에 받은 목록은 '내 경력' 표시가 없으므로 다시 받기
   // 가입·로그인 화면은 기록에서 지우고, 하려던 화면으로 이어 간다
   S.stack = S.stack.filter(x => !['join', 'login', 'auth'].includes(x.v));
   const next = S.authNext; S.authNext = null;
   if (next) S.stack.push(next);
   else if (cur().v !== 'talentHub') S.stack.push({ v: 'talentHub' });
   render(true); ensureGuard();
+  toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? '이제 하려던 일을 이어서 해 보세요.' : '로그인했어요.');
 }
 async function addTalent(text) {
   const r = await api('POST', '/api/talents', { text });
@@ -912,9 +925,9 @@ async function sendCode() {
   try {
     const r = await api('POST', '/api/auth/request-code', { phone: J.phone });
     J.devCode = r.devCode || ''; J.step = 3; J.code = '';
-    toast('인증번호를 보냈어요', '문자를 확인해 주세요.');
   } catch (e) { J.err = e.message; }
   J.busy = false; render(true);
+  if (J.step === 3 && !J.err) toast('인증번호를 보냈어요', '문자를 확인해 주세요.');
 }
 
 /* ---------- events ---------- */
@@ -929,7 +942,7 @@ appEl.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, c = cur();
   switch (a) {
-    case 'start': S.stack = [{ v: 'home' }]; render(true); break;
+    case 'start': store.set('seenSplash', true); S.stack = [{ v: 'home' }]; render(true); break;
     case 'start-over': S.stack = [{ v: 'splash' }]; render(true); break;
     case 'back': back(); break;
     case 'tab': tab(b.dataset.v); break;
@@ -984,8 +997,9 @@ appEl.addEventListener('click', async e => {
       syncResumeInputs();
       if (!S.resume.name && !S.resume.career) { toast('이름이나 경력을 먼저 입력해 주세요'); break; }
       store.set('resume', S.resume);
+      back();
       toast('간편 이력서가 완성되었어요', S.me ? '재능연결은행에서 경력을 가져올 수 있어요' : '재능연결은행에 가입하면 경력을 바로 등록할 수 있어요');
-      back(); break;
+      break;
 
     /* 재능연결은행 */
     case 'joinStart':
@@ -1029,15 +1043,19 @@ appEl.addEventListener('click', async e => {
         await api('POST', `/api/offers/${encodeURIComponent(b.dataset.id)}/respond`, { answer: ans });
         const o = S.offers.find(x => x.id === b.dataset.id); if (o) { o.status = ans; o.readAt = o.readAt || new Date().toISOString(); }
         rerenderKeepScroll();
-        toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 사양했어요', ans === 'accepted' ? '이제 구인자가 내 번호로 연락할 수 있어요.' : '구인자에게 번호는 보이지 않아요.');
+        toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 사양했어요', ans === 'accepted' ? '이제 제안한 분이 내 번호로 연락할 수 있어요.' : '제안한 분에게 내 번호는 보이지 않아요.');
       } catch (err) { b.disabled = false; toast(err.message); }
       break; }
+    case 'hideOffer':
+      try { await api('POST', `/api/offers/${encodeURIComponent(b.dataset.id)}/hide`); S.offers = S.offers.filter(x => x.id !== b.dataset.id); S.confirm = null; rerenderKeepScroll(); toast('목록에서 지웠어요'); }
+      catch (err) { toast(err.message); }
+      break;
     case 'refreshContact': S.offers = null; S.sent = null; render(); break;
     case 'hireField': S.hire.field = b.dataset.f; S.hire.list = null; render(); break;
     case 'hireSearch': S.hire.q = (document.getElementById('h-q').value || '').trim(); S.hire.list = null; render(); break;
     case 'offerNew': {
       const t = (S.hire.list || []).find(x => x.talentId === b.dataset.id);
-      if (t && t.mine) { toast('본인 경력에는 구인 제안을 할 수 없어요', '다른 분의 경력에 제안해 주세요.'); break; }
+      if (t && t.mine) { toast('본인 경력에는 일자리 제안을 할 수 없어요', '다른 분의 경력에 제안해 주세요.'); break; }
       S.offerErr = ''; go('offerNew', { id: b.dataset.id }); break; }
     case 'offerSend': {
       const g = id => (document.getElementById(id).value || '').trim();
@@ -1050,11 +1068,11 @@ appEl.addEventListener('click', async e => {
         S.me.org = body.org; S.hire.list = null; S.sent = null; S.offerErr = '';
         // 제안 화면을 기록에서 빼고 '보낸 제안'으로 이어 간다 (뒤로 가면 인재 찾기)
         S.stack.pop(); go('sent');
-        toast('구인 제안을 보냈어요', "상대가 '관심 있어요'를 누르면 여기서 번호를 볼 수 있어요.");
+        toast('일자리 제안을 보냈어요', "상대가 '관심 있어요'를 누르면 여기서 번호를 볼 수 있어요.");
       } catch (err) { b.disabled = false; S.offerErr = err.message; rerenderKeepScroll(); }
       break; }
     case 'share':
-      try { const r = await api('PATCH', '/api/me', { share: !S.me.share }); S.me = r.member; rerenderKeepScroll(); toast(S.me.share ? '구인자에게 경력을 보여줘요' : '구인자에게 경력을 숨겼어요'); }
+      try { const r = await api('PATCH', '/api/me', { share: !S.me.share }); S.me = r.member; rerenderKeepScroll(); toast(S.me.share ? '내 경력을 다른 분들에게 보여줘요' : '내 경력을 숨겼어요'); }
       catch (err) { toast(err.message); }
       break;
     case 'importResume':
@@ -1145,7 +1163,13 @@ async function loadJobs() {
   if (!['splash', 'join', 'resume', 'talentAdd'].includes(cur().v)) rerenderKeepScroll();
 }
 async function loadConfig() {
-  try { const r = await fetch('/api/config'); if (r.ok) { const d = await r.json(); S.authMode = d.authMode || 'pin'; } } catch (e) {}
+  try {
+    const r = await fetch('/api/config', { cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json(); S.authMode = d.authMode || 'pin';
+      if (d.version && d.version !== APP_VERSION) { S.newVersion = d.version; toast('새 버전이 있어요', '화면을 새로고침하면 바뀌어요.'); }
+    }
+  } catch (e) {}
 }
 async function loadMe() {
   if (!S.token) return;

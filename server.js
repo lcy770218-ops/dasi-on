@@ -20,6 +20,7 @@ const { loadEnv } = require('./lib/env');
 
 
 const CONSENT_VERSION = '2026-11-v1';
+const APP_VERSION = require('./package.json').version;
 const { classifyName: classifyTalent, LEGACY: LEGACY_FIELDS, NAME: CAT_NAME } = require('./lib/categories');
 
 function createApp(cfg) {
@@ -122,7 +123,7 @@ function createApp(cfg) {
       return [200, Object.assign({ source: 'none', reason: !collector.hasKey() ? 'NO_KEY' : err ? (err.code || 'ERROR') : 'LOADING', jobs: [] }, extra)];
     },
 
-    'GET /api/config': () => [200, { authMode: c.authMode, smsMode: c.authMode === 'sms' ? sms.mode : null, consentVersion: CONSENT_VERSION }],
+    'GET /api/config': () => [200, { version: APP_VERSION, authMode: c.authMode, smsMode: c.authMode === 'sms' ? sms.mode : null, consentVersion: CONSENT_VERSION }],
 
     /* 가입 방식 1 (기본, 시연용): 휴대폰 번호 + 숫자 4자리 비밀번호. 문자 인증 없음 */
     'POST /api/auth/signup': (req, body) => {
@@ -269,7 +270,7 @@ function createApp(cfg) {
     /* 구직 회원: 받은 제안 */
     'GET /api/offers': (req) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
-      const list = Object.values(db.offers).filter(o => o.memberId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
+      const list = Object.values(db.offers).filter(o => o.memberId === a.member.id && !o.hiddenByReceiver).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
         .map(o => ({ id: o.id, org: o.org, title: o.title, schedule: o.schedule, pay: o.pay, message: o.message || '', contact: o.contact, paid: o.paid, status: o.status || 'sent',
           talentTitle: (db.talents[o.talentId] || {}).title || '', createdAt: o.createdAt, readAt: o.readAt || null, respondedAt: o.respondedAt || null }));
       return [200, { offers: list }];
@@ -281,6 +282,16 @@ function createApp(cfg) {
       if (!['accepted', 'declined'].includes(body.answer)) return [400, { error: 'BAD_ANSWER' }];
       o.status = body.answer; o.respondedAt = new Date(c.now()).toISOString(); if (!o.readAt) o.readAt = o.respondedAt; store.save();
       return [200, { ok: true, status: o.status }];
+    },
+
+    /* 받은 제안 목록에서 지우기 (사양한 제안만). 보낸 분 쪽 기록은 그대로 둔다 */
+    'POST /api/offers/:id/hide': (req, body, p) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const o = db.offers[p.id];
+      if (!o || o.memberId !== a.member.id) return [404, { error: 'NOT_FOUND', message: '제안을 찾을 수 없어요.' }];
+      if (o.status !== 'declined') return [400, { error: 'NOT_DECLINED', message: '사양한 제안만 지울 수 있어요.' }];
+      o.hiddenByReceiver = true; store.save();
+      return [200, { ok: true }];
     },
 
     /* 구인 회원: 재능 검색 → 제안 → 보낸 제안 (수락하면 구직자 번호 공개) */
@@ -302,7 +313,7 @@ function createApp(cfg) {
       const t = db.talents[str(body.talentId, 40)];
       if (!t || !db.members[t.memberId] || !db.members[t.memberId].share) return [404, { error: 'NOT_FOUND', message: '이 경력은 더 이상 볼 수 없어요.' }];
       // 본인 경력에는 제안할 수 없다 (ALLOW_SELF_OFFER=1 일 때만 예외)
-      if (t.memberId === a.member.id && !c.allowSelfOffer) return [400, { error: 'OWN_TALENT', message: '본인 경력에는 구인 제안을 할 수 없어요. 다른 분의 경력에 제안해 주세요.' }];
+      if (t.memberId === a.member.id && !c.allowSelfOffer) return [400, { error: 'OWN_TALENT', message: '본인 경력에는 일자리 제안을 할 수 없어요. 다른 분의 경력에 제안해 주세요.' }];
       const org = str(body.org, 40) || a.member.org;
       if (!org) return [400, { error: 'ORG_REQUIRED', message: '기관이나 가게 이름을 적어 주세요.' }];
       a.member.org = org;
@@ -366,6 +377,25 @@ function createApp(cfg) {
       if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
       if (!db.demoJobs[p.id]) return [404, { error: 'NOT_FOUND' }];
       delete db.demoJobs[p.id]; store.save(); return [200, { ok: true }];
+    },
+
+    /* 개발자 관리: 회원 목록과 비밀번호 다시 정하기 (비밀번호를 잊은 테스터용) */
+    'GET /api/admin/members': (req) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      const list = Object.values(db.members).map(m => ({ id: m.id, name: m.name, phone: fmtPhone(m.phone), org: m.org || '', createdAt: m.createdAt,
+        talents: Object.values(db.talents).filter(t => t.memberId === m.id).length,
+        received: Object.values(db.offers).filter(o => o.memberId === m.id).length, sent: Object.values(db.offers).filter(o => o.recruiterId === m.id).length }))
+        .sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)));
+      return [200, { members: list }];
+    },
+    'POST /api/admin/members/:id/pin': (req, body, p) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      const m = db.members[p.id]; if (!m) return [404, { error: 'NOT_FOUND' }];
+      const pin = String(body.pin || '');
+      if (!/^\d{4}$/.test(pin)) return [400, { error: 'BAD_PIN', message: '숫자 4자리로 적어 주세요.' }];
+      m.pin = hashPin(pin);
+      delete db.locks[sha('l:' + m.phone)]; // 잠금도 풀기
+      store.save(); return [200, { ok: true }];
     },
 
     /* 구인 기관용 */

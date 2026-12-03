@@ -246,3 +246,30 @@ test('ALLOW_SELF_OFFER=1 로 켜면 본인 경력에도 제안 가능 (기본은
   assert.equal((await s.call('POST', '/api/offers', { talentId: t.id, title: 'x', org: 'y' }, tok)).status, 201);
   await s.close();
 });
+
+test('사양한 받은 제안 지우기, 관리자 비밀번호 다시 정하기, 버전 일치', async () => {
+  const s = await start();
+  const A = (await s.call('POST', '/api/auth/signup', { name: '김영수', phone: '010-1111-2222', pin: '5827', consent: true })).body.token;
+  const B = (await s.call('POST', '/api/auth/signup', { name: '박담당', phone: '010-3333-4444', pin: '7391', consent: true })).body.token;
+  const t = (await s.call('POST', '/api/talents', { text: '버스 운전 10년' }, A)).body.talent;
+  const o = (await s.call('POST', '/api/offers', { talentId: t.id, org: '복지관', title: '차량 운행' }, B)).body.offer;
+  // 답하기 전에는 지울 수 없음
+  assert.equal((await s.call('POST', `/api/offers/${o.id}/hide`, null, A)).body.error, 'NOT_DECLINED');
+  await s.call('POST', `/api/offers/${o.id}/respond`, { answer: 'declined' }, A);
+  assert.equal((await s.call('POST', `/api/offers/${o.id}/hide`, null, B)).status, 404); // 보낸 사람은 못 지움
+  assert.equal((await s.call('POST', `/api/offers/${o.id}/hide`, null, A)).status, 200);
+  assert.equal((await s.call('GET', '/api/offers', null, A)).body.offers.length, 0);
+  assert.equal((await s.call('GET', '/api/offers/sent', null, B)).body.offers[0].status, 'declined'); // 보낸 쪽 기록은 남음
+  // 관리자: 비밀번호 다시 정하기 (잠금도 풀림)
+  for (let i = 0; i < 5; i++) await s.call('POST', '/api/auth/login', { phone: '01011112222', pin: '0000' });
+  const mem = (await s.call('GET', '/api/admin/members', null, 'admin-secret')).body.members.find(m => m.name === '김영수');
+  assert.equal(mem.phone, '010-1111-2222');
+  assert.equal((await s.call('POST', `/api/admin/members/${mem.id}/pin`, { pin: '12a4' }, 'admin-secret')).status, 400);
+  await s.call('POST', `/api/admin/members/${mem.id}/pin`, { pin: '4682' }, 'admin-secret');
+  assert.equal((await s.call('POST', '/api/auth/login', { phone: '01011112222', pin: '4682' })).status, 200);
+  // 화면 코드 버전 = package.json 버전
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
+  assert.equal(appJs.match(/const APP_VERSION = '([^']+)'/)[1], require('../package.json').version);
+  assert.equal((await s.call('GET', '/api/config')).body.version, require('../package.json').version);
+  await s.close();
+});

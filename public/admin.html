@@ -46,6 +46,7 @@
       <button role="tab" data-tab="phone" aria-selected="false">예시 공고 연락처</button>
       <button role="tab" data-tab="demo" aria-selected="false">시연용 공고</button>
       <button role="tab" data-tab="talents" aria-selected="false">경력 목록</button>
+      <button role="tab" data-tab="members" aria-selected="false">회원</button>
     </div>
 
     <section data-panel="status" style="display:flex;flex-direction:column;gap:.8rem;margin-top:1rem">
@@ -98,6 +99,11 @@
       <p class="hint">재능연결은행에 공개된 경력입니다. 앱의 '인재 찾기'와 같은 목록이에요. 회원 전화번호는 보이지 않습니다.</p>
       <div id="talentList" style="display:flex;flex-direction:column;gap:.8rem"></div>
     </section>
+    <section data-panel="members" hidden style="display:flex;flex-direction:column;gap:.8rem;margin-top:1rem">
+      <p class="hint">비밀번호를 잊은 테스터가 있으면 새 4자리를 정해 알려 주세요. 5번 틀려 잠긴 것도 함께 풀립니다.</p>
+      <p class="ok-msg" id="pinMsg" aria-live="polite"></p>
+      <div id="memberList" style="display:flex;flex-direction:column;gap:.6rem"></div>
+    </section>
   </div>
 </div>
 <script>
@@ -130,6 +136,11 @@
     $('#srcNote').textContent = d.source === 'live' ? '공공데이터 실제 공고를 보여 주는 중입니다. 시연용 공고는 그 앞에 함께 보여요.' : '공공데이터 키가 없어 예시 공고 96개를 보여 주는 중입니다. 시연용 공고는 그 앞에 함께 보여요.';
     $('#samplePhone').value = (d.settings && d.settings.samplePhone) || '';
     renderDemo();
+    const ms = await call('GET', '/api/admin/members');
+    $('#memberList').innerHTML = ms.members.length ? ms.members.map(m => `<div class="box item"><div class="tx"><b>${esc(m.name)}</b>${m.org ? ` <span class="tag">${esc(m.org)}</span>` : ''}
+      <p class="small">${esc(m.phone)} · 경력 ${m.talents} · 받은 제안 ${m.received} · 보낸 제안 ${m.sent}</p></div>
+      <div class="row" style="flex:none;align-items:center"><input class="pin-in" data-id="${esc(m.id)}" inputmode="numeric" maxlength="4" placeholder="새 4자리" style="width:7rem;border:2px solid var(--line);border-radius:12px;padding:.55rem .6rem;font-size:1rem">
+      <button class="btn line" style="width:auto;min-height:2.8rem" data-pin="${esc(m.id)}">비밀번호 바꾸기</button></div></div>`).join('') : '<div class="empty">아직 가입한 회원이 없어요.</div>';
     const t = await call('GET', '/api/admin/talents');
     $('#talentList').innerHTML = t.talents.length ? t.talents.map(x => `<section class="box"><div class="row" style="justify-content:space-between;align-items:center"><span class="tag">${esc(x.field)}</span><span class="small">${esc(x.who)} · 받은 제안 ${x.offers}건</span></div>
       <h2 style="margin:.5rem 0 .3rem">${esc(x.title)}</h2>${x.note ? `<p class="small">${esc(x.note)}</p>` : ''}<p class="t-text">${esc(x.text)}</p></section>`).join('') : '<div class="empty">아직 공개된 경력이 없어요.</div>';
@@ -185,6 +196,13 @@
       if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = '정말 지우기'; return; }
       try { await call('DELETE', '/api/admin/demo-jobs/' + encodeURIComponent(del.dataset.del)); await loadAll(); } catch (err) { $('#err').textContent = err.message; }
     }
+  });
+  $('#memberList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-pin]'); if (!b) return;
+    const pin = document.querySelector(`.pin-in[data-id="${b.dataset.pin}"]`).value.trim();
+    $('#pinMsg').textContent = ''; $('#err').textContent = '';
+    try { await call('POST', '/api/admin/members/' + encodeURIComponent(b.dataset.pin) + '/pin', { pin }); $('#pinMsg').textContent = '비밀번호를 ' + pin + ' 로 바꿨어요. 테스터에게 알려 주세요.'; }
+    catch (err) { $('#err').textContent = err.message; }
   });
   if (token) enter();
 })();

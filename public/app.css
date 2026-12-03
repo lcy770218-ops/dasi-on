@@ -340,3 +340,4 @@ a.btn{text-decoration:none}
 .fix b{color:var(--ok)}
 
 [hidden]{display:none!important}
+.toast{cursor:pointer}

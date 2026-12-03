@@ -3,7 +3,7 @@
  * - 일자리 목록(/api/jobs): 인터넷 먼저, 끊기면 마지막으로 받은 목록
  * - 가입·경력 등 나머지 /api: 캐시하지 않음 (개인정보)
  */
-const VERSION = 'dasion-v12';
+const VERSION = 'dasion-2.2.0';
 const SHELL = ['/', '/index.html', '/app.css', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -40,7 +40,9 @@ self.addEventListener('fetch', e => {
     if (url.pathname === '/api/jobs') return e.respondWith(networkFirst(req));
     if (url.pathname.startsWith('/api/') || url.pathname === '/admin.html') return; // 캐시하지 않음
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, '/index.html'));
-    return e.respondWith(staleWhileRevalidate(req));
+    // 앱 파일은 항상 최신을 먼저 받고, 인터넷이 끊겼을 때만 저장본 (예전 버전이 남는 문제 방지)
+    if (/\.(js|css|webmanifest|html)$/.test(url.pathname)) return e.respondWith(networkFirst(req));
+    return e.respondWith(staleWhileRevalidate(req)); // 아이콘 등
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return e.respondWith(staleWhileRevalidate(req));
 });

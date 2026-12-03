@@ -5,6 +5,9 @@ name: probe
 on:
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -20,3 +23,11 @@ jobs:
           name: probe
           path: data/probe
           retention-days: 7
+      - name: probe-data 브랜치에도 남기기 (저장소 화면에서 바로 보기)
+        run: |
+          cd data/probe
+          git init -q -b probe-data
+          git config user.name "dasi-on-bot"
+          git config user.email "dasi-on-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "사이트 점검 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:probe-data

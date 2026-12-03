@@ -1,5 +1,6 @@
 # 새 출처 찾기용: 주어진 주소들을 GitHub 에서 받아 'fetch-data' 브랜치에 저장한다 (한국 사이트 구조 확인용).
 # Actions 탭 > fetch > Run workflow > urls 칸에 주소를 띄어쓰기로 구분해 넣는다.
+# POST 로만 열리는 글은 "주소|board_no=949&fix_yn=N" 처럼 | 뒤에 보낼 값을 붙인다.
 name: fetch
 
 on:
@@ -25,7 +26,9 @@ jobs:
           i=0
           for u in $URLS; do
             i=$((i+1))
-            code=$(curl -sL -m 30 -A "Mozilla/5.0 (compatible; DasiON/2.7; school research demo)" -o "page-$i.html" -w "%{http_code} %{url_effective}" "$u" || echo "000 $u")
+            url="${u%%|*}"; data=""; [ "$url" != "$u" ] && data="${u#*|}"
+            if [ -n "$data" ]; then set -- --data-raw "$data"; else set --; fi
+            code=$(curl -sL -m 30 -A "Mozilla/5.0 (compatible; DasiON/2.7; school research demo)" "$@" -o "page-$i.html" -w "%{http_code} %{url_effective}" "$url" || echo "000 $url")
             echo "$i $code  ← $u" >> index.txt
           done
           cat index.txt

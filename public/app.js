@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.9.4'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.10.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -130,7 +130,6 @@ const S = {
   days: new Set(), slot: '전체', allRegions: false,
   confirm: null, join: null,
   saved: store.get('saved', []),
-  talentDraft: '', polish: { text: '', method: '', busy: false },
   installEvt: null, installHidden: store.get('installHidden', false)
 };
 document.documentElement.style.setProperty('--scale', S.scale);
@@ -149,7 +148,6 @@ function ensureGuard() {
 function freshen(v) {
   // 다른 사람이 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
   if (v === 'talent') S.talents = null;
-  if (v === 'talentAdd') { S.talentDraft = ''; S.polish = { text: '', method: '', busy: false }; }
   if (v === 'hire') S.hire.list = null;
   if (['contact', 'received', 'sent', 'talentHub'].includes(v)) { S.offers = null; S.sent = null; }
 }
@@ -402,17 +400,16 @@ const FIELD_NAMES = CATS.map(c => c.name); // 경력 분야 = 일자리 업종 (
 const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['사양했어요', 'closed'] };
 const statusPill = st => { const [t, c] = STATUS_TEXT[st] || STATUS_TEXT.sent; return `<span class="pill ${c}">${t}</span>`; };
 const loadingView = title => `${header()}<main class="screen"><div class="page-h"><h1>${title}</h1><p>불러오는 중이에요…</p></div></main>${tabs('home')}`;
-const NEEDS_LOGIN = ['talent', 'talentAdd', 'contact', 'received', 'sent', 'offerNew'];
+const NEEDS_LOGIN = ['talent', 'contact', 'received', 'sent', 'offerNew'];
 
 /* 1. 경력 등록 (가입 후) */
 V.talent = () => {
   if (S.talents === null) { loadMine(); return loadingView('<em>경력</em> 등록'); }
-  const canImport = S.resume.career && !S.talents.some(t => t.text === S.resume.career);
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>경력</em> 등록</h1><p>해 오신 일을 남기면 다른 분이 보고 일자리를 제안해요.</p></div>
-    <button class="btn primary big" data-act="nav" data-v="talentAdd">${ic('mic')}말로 경력 등록</button>
-    ${canImport ? `<button class="btn line" data-act="importResume">${ic('award')}간편 이력서의 경력 가져오기</button>` : ''}
+    <button class="btn primary big" data-act="rqTalent">${ic('mic')}말로 경력 등록</button>
+    <p class="small" style="margin-top:-.3rem">간편 이력서와 같은 질문 팝업이에요. 질문에 답하면 마지막에 경력을 다듬어 등록해요.</p>
     <h2 class="sec-h">내 경력 ${S.talents.length}개</h2>
     ${S.talents.length ? S.talents.map(t => `<div class="talent">
       <span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
@@ -608,33 +605,6 @@ V.login = () => {
   </main>${tabs('home')}`;
 };
 
-/* 말로 경력 등록: 말하기 → 자동 다듬기 → 경력 등록하기 */
-V.talentAdd = () => {
-  const P = S.polish;
-  return `${header()}
-  <main class="screen">
-    <div class="page-h"><h1>말로 <em>경력 등록</em></h1><p>마이크를 누르고 해 오신 일을 편하게 말씀해 주세요.</p></div>
-    <div class="field active"><label for="t-text">어떤 일을 몇 년 하셨나요?</label>
-      <textarea id="t-text" maxlength="1000" placeholder="예: 시내버스 운전을 30년 했어요. 무사고 운전으로 표창을 받았어요.">${esc(S.talentDraft)}</textarea></div>
-    <div class="mic-wrap">
-      <button class="mic" id="mic" data-act="micTalent" aria-label="말로 입력하기">${ic('mic')}</button>
-      <p class="mic-msg" id="mic-msg" aria-live="polite">마이크를 누르고 말씀해 주세요</p>
-      <p class="interim" id="interim"></p>
-    </div>
-    <button class="btn line big" data-act="polish" ${P.busy ? 'disabled' : ''}>${ic('sparkle')}${P.busy ? '다듬는 중이에요…' : P.text ? '다시 다듬기' : '자동 다듬기'}</button>
-    <div class="flow-arrow" aria-hidden="true">${ic('arrowDown')}</div>
-    ${P.text ? `<section class="polished" aria-live="polite">
-      <span class="lbl">${ic('check')}${P.method === 'ai' ? 'AI가 다듬었어요' : P.method === 'gemini' ? 'AI(Gemini)가 다듬었어요' : P.method === 'local-ai' ? '내 컴퓨터 AI가 다듬었어요' : '무료 자동 교정으로 다듬었어요'}</span>
-      ${P.fixes && P.fixes.length ? `<div class="fixes" aria-label="고친 낱말">${P.fixes.slice(0, 8).map(f => `<span class="fix"><s>${esc(f.from)}</s> → <b>${esc(f.to)}</b></span>`).join('')}</div>` : ''}
-      <textarea id="t-polished" maxlength="1000" aria-label="다듬은 경력">${esc(P.text)}</textarea>
-      <p class="small">내용이 맞는지 확인하고, 틀린 곳은 바로 고쳐 주세요.</p>
-      <button class="btn ghost" data-act="unpolish">다듬기 전으로 되돌리기</button>
-    </section>` : '<p class="small" style="text-align:center;margin-top:-.4rem">다듬지 않고 그대로 등록해도 돼요.</p>'}
-    <button class="btn primary big" data-act="saveTalent">${ic('check')}경력 등록하기</button>
-    <p class="small">분야는 내용을 보고 자동으로 정리돼요.</p>
-  </main>${tabs('home')}`;
-};
-
 /* ---- 간편 이력서 (이 기기에만 저장) ----
  * 한 번에 질문 하나씩 큰 팝업으로 묻는다: (질문 읽어 주기) → 바로 듣기 → [맞아요]/[다시 말하기] → 다음 질문.
  * 고르는 항목은 큰 버튼만 눌러도 되고, 모든 질문에 [건너뛰기]·[글자로 쓰기]가 있다. 답할 때마다 이 휴대폰에 저장한다. */
@@ -689,17 +659,17 @@ function wSpeak(text, then) {
   } catch (e) { once(); }
 }
 function wStopAll() { if (wrec) { try { wrec.abort(); } catch (e) {} wrec = null; } if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} if (W) W.listening = false; }
-function openResumeWizard(start, single) {
+function openResumeWizard(start, single, mode) {
   stopListening(); closeLayer();
   // 팝업이 열리면 바로 듣는다. 질문 읽어 주기는 기본 꺼짐 (켜면 다 읽은 뒤 듣기 — 읽는 소리를 마이크가 받아 적지 않게)
   let tts = false; try { tts = localStorage.getItem('tts') === '1'; } catch (e) {}
   const el = document.createElement('div'); el.className = 'ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '간편 이력서 질문');
-  W = { el, phase: 'q', fromSum: false, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
+  W = { el, mode: mode || 'resume', reg: null, phase: 'q', fromSum: false, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
   el.addEventListener('click', wClick);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-txt') { e.preventDefault(); const b = el.querySelector('[data-w="typed"]'); if (b) b.click(); } });
-  el.addEventListener('input', e => { if (!W) return; const q = RQ[W.idx]; if (e.target.id === 'w-in') { const v = e.target.value; if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v; } });
+  el.addEventListener('input', e => { if (!W) return; if (e.target.id === 'w-reg' && W.reg) { W.reg.text = e.target.value; return; } const q = RQ[W.idx]; if (e.target.id === 'w-in') { const v = e.target.value; if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v; } });
   layer.appendChild(el);
-  wShow();
+  if (start === 'sum') { W.idx = 0; wSummary(); } else wShow(); // 다 답한 이력서는 요약 카드부터
 }
 function wShow() {
   const q = RQ[W.idx], r = S.resume;
@@ -821,15 +791,16 @@ function wSummary() {
     <div class="box w-sum"><div class="rq-list">${RQ.map((q, i) => { const v = resumeValue(q); return `
       <button class="rq-row" data-w="edit" data-i="${i}" aria-label="${q.label} 고치기">
         <span class="lb">${q.label} ${v ? ok : ''}</span><span class="vl${v ? '' : ' none'}">${esc(v || '건너뜀')}</span><span class="fix">${v ? '고치기' : '답하기'}</span></button>`; }).join('')}</div></div>
-    <div class="w-foot"><button class="btn primary big" data-w="done">${ic('check')}이대로 저장하기</button></div>
-    <p class="small" style="text-align:center">이 휴대폰에만 저장돼요.</p>
+    ${wRegBox()}
+    <div class="w-foot"><button class="btn ${W.mode === 'talent' && S.me && !isRegistered() ? 'line' : 'primary'} big" data-w="done">${ic('check')}${W.mode === 'talent' && S.me && !isRegistered() ? '등록하지 않고 이력서만 저장' : '이대로 저장하기'}</button></div>
+    <p class="small" style="text-align:center">이력서는 이 휴대폰에만 저장돼요. 재능연결은행에 등록한 경력만 다른 분들에게 보여요.</p>
   </div>`;
   const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
 }
 function wClose(finished) {
   wStopAll();
   if (W) { W.el.remove(); W = null; }
-  if (cur().v === 'resume') rerenderKeepScroll();
+  if (['resume', 'talent', 'my'].includes(cur().v)) rerenderKeepScroll();
   if (finished) toast('이력서에 저장했어요', '고칠 곳이 있으면 항목을 눌러 주세요.');
 }
 function wClick(e) {
@@ -843,8 +814,12 @@ function wClick(e) {
     case 'again': wStopAll(); if (q.type === 'long') d.career = W.heardBase || ''; W.heard = false; W.msg = ''; wDraw(); wListen(); break;
     case 'type': wStopAll(); W.typing = true; W.heard = q.type === 'text' || q.type === 'long'; W.msg = ''; wDraw(); if (q.k === 'certs') { const i = W.el.querySelector('#w-add'); if (i) i.focus(); } break;
     case 'typed': { const i = W.el.querySelector('#w-txt'), t = i ? i.value.trim() : ''; if (!t) { i && i.focus(); break; } W.typing = false; wApply(q, t, true); break; }
-    case 'edit': W.idx = +b.dataset.i; W.single = true; W.fromSum = true; wShow(); break;
+    case 'edit': W.idx = +b.dataset.i; W.single = true; W.fromSum = true; if (RQ[W.idx].k === 'career') W.reg = null; wShow(); break;
     case 'done': wClose(true); break;
+    case 'polish': wPolish(); break;
+    case 'unpolish': W.reg = { text: S.resume.career, label: '다듬기 전 글이에요', fixes: [] }; wSummary(); break;
+    case 'register': wRegister(b); break;
+    case 'join': wClose(false); S.authNext = { v: 'talent' }; startJoin(); break;
     case 'mic': if (wrec || W.listening) { wStopAll(); W.msg = '듣기를 멈췄어요'; wDraw(); } else wListen(); break;
     case 'tts': W.tts = !W.tts; try { localStorage.setItem('tts', W.tts ? '1' : '0'); } catch (err) {} if (!W.tts && canSpeak()) speechSynthesis.cancel(); wDraw(); if (W.tts) wSpeak(q.ask); break;
     case 'pick': wStopAll(); d[q.k] = v; wDraw(); setTimeout(() => { if (W && RQ[W.idx] === q && d[q.k] === v) wNext(true); }, 450); break; // 하나 고르는 질문은 누르면 바로 다음
@@ -853,6 +828,49 @@ function wClick(e) {
     case 'days': wStopAll(); d.days = v === '평일' ? DAYS.slice(0, 5) : v === '주말' ? ['토', '일'] : DAYS.slice(); wDraw(); break;
     case 'slot': wStopAll(); d.slot = d.slot === v ? '' : v; wDraw(); break;
   }
+}
+
+/* 요약 카드의 '재능연결은행에 경력 등록': 경력 문장을 자동으로 다듬어 → 확인·고치기 → 등록 */
+const isRegistered = () => !!(S.resume.regId && S.resume.regCareer === S.resume.career && (!S.talents || S.talents.some(t => t.id === S.resume.regId)));
+const polishLabel = m => m === 'ai' ? 'AI가 다듬었어요' : m === 'gemini' ? 'AI(Gemini)가 다듬었어요' : m === 'local-ai' ? '내 컴퓨터 AI가 다듬었어요' : '무료 자동 교정으로 다듬었어요';
+function talentTextOf(career) {
+  const certs = (S.resume.certs || []).filter(x => x !== '없음');
+  return career.trim() + (certs.length ? `\n자격증·면허: ${certs.join(', ')}` : ''); // 자격증도 함께 보이면 분야 정리·인재 찾기에 도움
+}
+function wRegBox() {
+  if (W.mode !== 'talent' && !S.me) return '';
+  const R = W.reg, career = S.resume.career;
+  let inner;
+  if (!S.me) inner = `<p class="small">가입하면 기관이 내 경력을 보고 일자리를 제안할 수 있어요.</p><button class="btn primary big" data-w="join">${ic('award')}가입하고 경력 등록하기</button>`;
+  else if (!career) inner = `<p class="small">경력 질문에 먼저 답해 주세요.</p><button class="btn line" data-w="edit" data-i="${RQ.findIndex(q => q.k === 'career')}">${ic('mic')}경력 답하기</button>`;
+  else if (isRegistered()) inner = `<p class="w-done">${ic('check')}이 경력은 재능연결은행에 등록했어요</p>`;
+  else if (!R) inner = `<p class="small">경력 문장을 자동으로 다듬은 뒤, 확인하고 등록해요.</p><button class="btn primary big" data-w="polish">${ic('sparkle')}다듬어서 등록하기</button>`;
+  else if (R.busy) inner = `<button class="btn primary big" disabled>${ic('sparkle')}다듬는 중이에요…</button>`;
+  else inner = `<span class="lbl">${ic('check')}${esc(R.label)}</span>
+      ${R.fixes && R.fixes.length ? `<div class="fixes" aria-label="고친 낱말">${R.fixes.slice(0, 8).map(f => `<span class="fix"><s>${esc(f.from)}</s> → <b>${esc(f.to)}</b></span>`).join('')}</div>` : ''}
+      <textarea id="w-reg" class="w-in" maxlength="1000" aria-label="등록할 경력">${esc(R.text)}</textarea>
+      <p class="small">맞는지 확인하고, 틀린 곳은 바로 고쳐 주세요. 분야는 내용을 보고 자동으로 정리돼요.</p>
+      <button class="btn primary big" data-w="register">${ic('check')}재능연결은행에 등록하기</button>
+      <button class="btn ghost" data-w="unpolish">다듬기 전 글로 되돌리기</button>`;
+  return `<section class="box w-reg polished" aria-live="polite"><h3 class="w-reg-h">재능연결은행에 경력 등록</h3>${inner}</section>`;
+}
+async function wPolish() {
+  W.reg = { busy: true }; wSummary();
+  try { const r = await api('POST', '/api/polish', { text: S.resume.career }); if (!W) return; W.reg = { text: r.text, label: polishLabel(r.method), fixes: r.fixes || [] }; }
+  catch (err) { if (!W) return; W.reg = { text: S.resume.career, label: '다듬지 못해 말씀하신 그대로예요', fixes: [] }; toast(err.message); }
+  wSummary();
+  const t = W && W.el.querySelector('#w-reg'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+async function wRegister(btn) {
+  const text = ((W.reg && W.reg.text) || S.resume.career || '').trim();
+  if (text.length < 2) { toast('등록할 경력이 비어 있어요'); return; }
+  btn.disabled = true;
+  try {
+    const t = await addTalent(talentTextOf(text));
+    S.resume.regId = t.id; S.resume.regCareer = S.resume.career; store.set('resume', S.resume);
+    if (!W) return; W.reg = null; wSummary();
+    toast('경력을 등록했어요', `'${t.field}' 분야로 정리했어요`);
+  } catch (err) { btn.disabled = false; toast(err.message); }
 }
 
 /* 말 → 이력서 값 */
@@ -1219,6 +1237,12 @@ function signedIn(r) {
   render(true); ensureGuard();
   toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? '이제 하려던 일을 이어서 해 보세요.' : '로그인했어요.');
 }
+function startJoin() {
+  // 간편 이력서에 적은 이름·태어난 해·번호를 미리 채운다 (가입 화면에서 고칠 수 있음)
+  S.join = { step: 1, active: 0, consent: false, name: S.resume.name || '', birthYear: S.resume.birthYear || '', phone: S.resume.phone || '', code: '', pin: '', pin2: '', err: '', devCode: '' };
+  if (!S.authNext && cur().v !== 'auth') S.authNext = { v: 'talentHub' };
+  go('join');
+}
 async function addTalent(text) {
   const r = await api('POST', '/api/talents', { text });
   if (S.talents) S.talents.push(r.talent);
@@ -1273,8 +1297,6 @@ async function sendCode() {
 appEl.addEventListener('input', e => {
   const d = e.target.dataset || {};
   if (d.jk && S.join) S.join[d.jk] = e.target.value;
-  if (e.target.id === 't-text') S.talentDraft = e.target.value;
-  if (e.target.id === 't-polished') S.polish.text = e.target.value;
 });
 appEl.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -1317,11 +1339,7 @@ appEl.addEventListener('click', async e => {
     case 'rqOne': openResumeWizard(+b.dataset.i, true); break;
 
     /* 재능연결은행 */
-    case 'joinStart':
-      // 간편 이력서에 적은 이름·태어난 해·번호를 미리 채운다 (가입 화면에서 고칠 수 있음)
-      S.join = { step: 1, active: 0, consent: false, name: S.resume.name || '', birthYear: S.resume.birthYear || '', phone: S.resume.phone || '', code: '', pin: '', pin2: '', err: '', devCode: '' };
-      if (!S.authNext && cur().v !== 'auth') S.authNext = { v: 'talentHub' };
-      go('join'); break;
+    case 'joinStart': startJoin(); break;
     case 'micJoin': {
       readJoinInputs();
       const J = S.join, idx = J.active || 0, f = JFIELDS[idx];
@@ -1396,31 +1414,10 @@ appEl.addEventListener('click', async e => {
       try { const r = await api('PATCH', '/api/me', { share: !S.me.share }); S.me = r.member; rerenderKeepScroll(); toast(S.me.share ? '내 경력을 다른 분들에게 보여줘요' : '내 경력을 숨겼어요'); }
       catch (err) { toast(err.message); }
       break;
-    case 'importResume':
-      try { const t = await addTalent(S.resume.career); rerenderKeepScroll(); toast('경력을 등록했어요', `'${t.field}' 분야로 정리했어요`); } catch (err) { toast(err.message); }
-      break;
-    case 'micTalent': {
-      const ta = document.getElementById('t-text');
-      listen(text => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + text; S.talentDraft = ta.value; document.getElementById('mic-msg').textContent = "잘 들었어요. '자동 다듬기'나 '경력 등록하기'를 눌러 주세요"; });
-      break; }
-    case 'polish': {
-      S.talentDraft = (document.getElementById('t-text').value || '').trim();
-      if (S.talentDraft.length < 2) { toast('먼저 해 오신 일을 말씀하거나 적어 주세요'); break; }
-      stopListening(); S.polish.busy = true; rerenderKeepScroll();
-      try { const r = await api('POST', '/api/polish', { text: S.talentDraft }); S.polish = { text: r.text, method: r.method, fixes: r.fixes || [], busy: false }; }
-      catch (err) { S.polish.busy = false; toast(err.message); }
-      rerenderKeepScroll();
-      const pe = document.getElementById('t-polished'); if (pe) pe.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      break; }
-    case 'unpolish': S.polish = { text: '', method: '', busy: false }; rerenderKeepScroll(); break;
-    case 'saveTalent': {
-      const pe = document.getElementById('t-polished');
-      const t = ((pe && pe.value) || document.getElementById('t-text').value || '').trim();
-      if (t.length < 2) { toast('해 오신 일을 먼저 말씀하거나 적어 주세요'); break; }
-      if (!S.me) { toast('먼저 가입해 주세요'); break; }
-      b.disabled = true;
-      try { const r = await addTalent(t); stopListening(); back(); toast('경력을 등록했어요', `'${r.field}' 분야로 정리했어요`); }
-      catch (err) { b.disabled = false; toast(err.message); }
+    case 'rqTalent': { // 경력 등록 = 간편 이력서 질문 팝업 (빈 질문부터, 다 답했으면 요약 카드에서 바로 등록)
+      if (!S.resume.name && S.me) S.resume.name = S.me.name;
+      const first = RQ.findIndex(q => !resumeValue(q));
+      openResumeWizard(first < 0 ? 'sum' : first, false, 'talent');
       break; }
     case 'delTalent':
       try { await api('DELETE', '/api/talents/' + encodeURIComponent(b.dataset.id)); S.talents = S.talents.filter(t => t.id !== b.dataset.id); S.confirm = null; rerenderKeepScroll(); toast('경력을 지웠어요'); }
@@ -1473,7 +1470,7 @@ async function loadJobs() {
       S.jobs = sortJobs(sampleJobs());
     }
   } catch (e) { /* 서버가 없거나 오프라인: 예시 데이터 유지 */ }
-  if (!['splash', 'join', 'resume', 'talentAdd'].includes(cur().v)) rerenderKeepScroll();
+  if (!['splash', 'join', 'resume'].includes(cur().v)) rerenderKeepScroll();
 }
 async function loadConfig() {
   try {

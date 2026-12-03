@@ -586,7 +586,12 @@ if (require.main === module) {
           if (!snap || !Array.isArray(snap.jobs)) throw new Error('jobs 배열이 없습니다');
           const cur = app.collector.status ? app.collector.status() : {};
           if (cur.updatedAt === snap.updatedAt) return;
-          await app.collector.load(Object.assign({}, snap, { via: 'github' }));
+          // GitHub(해외)에서 0건인 출처는, 노트북에서 올려 둔(--push) 공고를 지우지 않고 남긴다 (예: 양산시청)
+          const prev = app.collector.snapshot() || { jobs: [] };
+          const has = new Set(snap.jobs.map(j => j.source));
+          const kept = (prev.jobs || []).filter(j => j.source && !has.has(j.source));
+          await app.collector.load(Object.assign({}, snap, { jobs: snap.jobs.concat(kept), via: 'github' }));
+          if (kept.length) console.log(`  GitHub 에 없는 출처의 공고 ${kept.length}건은 그대로 유지`);
           console.log(`GitHub 수집 결과를 읽었습니다: ${snap.jobs.length}건 (${snap.updatedAt})`);
         } catch (e) { console.log('GitHub 수집 결과를 읽지 못했습니다: ' + e.message); }
       };

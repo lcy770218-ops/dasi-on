@@ -98,7 +98,7 @@ test('양산노인일자리창출지원센터 취업정보: 진행상황 열, �
   const B = require('../lib/sources/board');
   const rows = B.parseBoardList(fx('yangsansj-list.html').toString(), 'https://yangsansj.or.kr/yss/work/w03.do');
   assert.deepEqual(rows.filter(r => r.date).map(r => [r.title, r.date, r.stateText]), [['미화직 모집', '20261127', '모집중'], ['조리사 모집', '20261127', '모집중'], ['경비직 모집', '20261002', '마감']]);
-  assert.equal(rows.find(r => r.date).url, 'https://yangsansj.or.kr/yss/work/w03.do?mode=view&idx=40211'); assert.ok(rows.some(r => r.title === '구인/구직' && !r.date)); // 메뉴 줄은 목록엔 있지만 수집에서 빠짐
+  assert.equal(rows.find(r => r.date).url, 'https://yangsansj.or.kr/yss/work/w03.do?mode=view&idx=40211'); assert.ok(!rows.some(r => r.title === '구인/구직')); // 표가 있으면 메뉴 <li> 는 읽지 않는다
   const fetchImpl = async url => { const b = String(url).includes('mode=view') ? fx('yangsansj-detail.html') : fx('yangsansj-list.html'); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
   const src = B.createBoardSource({ id: 'yangsansj', name: '센터', lists: B.YANGSANSJ_LISTS, fetchImpl, defaults: { phone: '055-392-5651', who: '어르신 대상' } });
   const { jobs, report } = await src.collect(NOW);
@@ -126,4 +126,32 @@ test('센터 상세 표(실제 구조) → 근무지역·연령·급여·시간�
   assert.equal(d.attachments.length, 1);
   assert.match(d.attachments[0].url, /^https:\/\/eminwon\.yangsan\.go\.kr\/emwp\/jsp\/ofr\/FileDown\.jsp\?user_file_nm=/);
   assert.ok(Y.NOISE_WORDS.test('2027년 양산시 산림사업의 관리업무대행자 모집 공고'));
+});
+
+test('노인일자리 수행기관 게시판: 표+메뉴 섞인 목록, fView POST 상세, 잘린 제목, 참여자 모집만', async () => {
+  const B = require('../lib/sources/board');
+  const list = `<ul class="lnb"><li><a href="/bbs/bbs01/list.do">공지사항</a></li><li><a href="/bbs/bbs16/list.do">채용공고</a></li>
+  <li><table class="tblst"><tbody>
+  <tr><td>810</td><td class="left"><a href="javascript:fView('949','N','0')"> [모집] 2027년 노인일자리 및 사회활동지원사업 참여자모집&nbsp;</a></td><td>2026-11-24</td><td>관리자</td></tr>
+  <tr><td>809</td><td class="left"><a href="javascript:fView('948','N','0')"> 2027년 기간제근로자(노인일자리 담당자) 채용 공고</a></td><td>2026-11-23</td><td>관리자</td></tr>
+  <tr><td>808</td><td class="left"><a href="javascript:fView('947','N','0')"> 2027년 양산노인일자리창출지원센터 노인일자리 및 사회 ..</a></td><td>2026-11-22</td><td>관리자</td></tr>
+  <tr><td>700</td><td class="left"><a href="javascript:fView('700','N','0')"> 2026년 노인일자리 참여자 모집</a></td><td>2025-11-20</td><td>관리자</td></tr>
+  </tbody></table></li></ul>`;
+  const url = 'https://yscswc.or.kr/bbs/bbs01/list.do';
+  const rows = B.parseBoardList(list, url);
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0].postUrl, 'https://yscswc.or.kr/bbs/bbs01/view.do');
+  assert.equal(rows[0].form, 'board_no=949&fix_yn=N&board_id=bbs01&page_index=1');
+  const seen = [];
+  const detail = no => no === '947' ? '<span class="tit">2027년 양산노인일자리창출지원센터 노인일자리 및 사회활동지원사업 참여자 모집</span><table><tr><th>작성자</th><td>관리자</td><th>등록일</th><td>2026-11-22</td><th>조회수</th><td>3</td></tr><tr><td class="left cont">모집기간: 2026. 11. 22. ~ 12. 10.</td></tr></table>'
+    : `<span class="tit">글 ${no}</span><table><tr><th>작성자</th><td>관리자</td><th>등록일</th><td>2026-11-24</td><th>조회수</th><td>9</td></tr><tr><td class="left cont">&nbsp;<img src="a.jpg"></td></tr></table><div class="lnb">메뉴 글자 가득 메뉴 글자 가득 메뉴 글자 가득 메뉴 글자 가득</div>`;
+  const fetchImpl = async (u, opt) => { seen.push(opt.body || u); const b = Buffer.from(opt.body ? detail(opt.body.match(/board_no=(\d+)/)[1]) : list); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b }; };
+  const src = B.createBoardSource({ id: 'yscswc', name: '양산시노인복지관', lists: [{ name: '공지', url }], keep: B.PARTICIPANT_KEEP, drop: B.STAFF_DROP, maxAgeDays: 120, fetchImpl, defaults: { phone: '055-367-9789', note: '원문 확인' } });
+  const { jobs } = await src.collect(new Date('2026-12-03T03:00:00Z'));
+  assert.deepEqual(jobs.map(j => j.title), ['[모집] 2027년 노인일자리 및 사회활동지원사업 참여자모집', '2027년 양산노인일자리창출지원센터 노인일자리 및 사회활동지원사업 참여자 모집']);
+  assert.ok(!seen.some(b => /board_no=948|board_no=700/.test(b))); // 담당자 채용·120일 지난 글은 상세도 안 연다
+  assert.equal(jobs[0].note, '원문 확인'); // 본문이 이미지뿐이면 메뉴 글자 대신 안내 문구
+  assert.equal(jobs[0].url, url); // POST 로만 열리는 글은 목록 주소로
+  assert.equal(jobs[1].deadline, '20261210');
+  assert.equal(jobs[0].phone, '055-367-9789');
 });

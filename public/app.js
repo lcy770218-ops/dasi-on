@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.7.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.8.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -204,7 +204,7 @@ function toggleSave(id) {
   S.saved.unshift({ id: j.id, title: j.title, org: j.org || '', region: j.region || null, addr: j.addr || '', cat: j.cat, phone: j.phone || '', source: j.source, savedAt: new Date().toISOString() });
   S.saved = S.saved.slice(0, 100); store.set('saved', S.saved); return true;
 }
-const SOURCE_SHORT = { yangsan: '양산시청', senuri: '노인일자리', work24: '고용24', yangsansj: '노인일자리창출지원센터', ysjob: '양산시 구인정보' };
+const SOURCE_SHORT = { yangsan: '양산시청', senuri: '노인일자리', work24: '고용24', yangsansj: '노인일자리창출지원센터', ysjob: '양산시 구인정보', yscsc: '양산시니어클럽', yscswc: '양산시노인복지관', uswelfare: '웅상종합사회복지관', yscwf: '양산시복지재단' };
 const sourceTag = j => SOURCE_SHORT[j.source] ? `<span class="tag plain">${SOURCE_SHORT[j.source]}</span>` : '';
 function jobCard(j) {
   const closed = j.status === '모집마감';

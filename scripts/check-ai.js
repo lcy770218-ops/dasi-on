@@ -3,11 +3,7 @@
    .env 에 설정된 AI(Claude 또는 Gemini)로 예시 문장 하나를 다듬어 보고 결과를 보여 준다. */
 const fs = require('node:fs');
 const path = require('node:path');
-const envFile = path.join(__dirname, '..', '.env');
-if (fs.existsSync(envFile)) for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
-  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-  if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-}
+const envInfo = require('../lib/env').loadEnv(path.join(__dirname, '..'));
 const { createPolisher } = require('../lib/polish');
 const env = process.env;
 const sample = '어 저는 그 시내뻐스 운전을 삼십년 했구요 음 무사고로 표장도 바닷어요 그리고 정비 자격쯩도 있어요 회개 일도 조금 했고요';
@@ -25,7 +21,21 @@ async function listGeminiModels(key) {
 
 (async () => {
   if (!env.ANTHROPIC_API_KEY && !env.GEMINI_API_KEY) {
-    console.log('✗ .env 에 GEMINI_API_KEY (무료) 또는 ANTHROPIC_API_KEY (유료) 가 없습니다. 지금은 무료 자동 교정으로 동작합니다.');
+    console.log('✗ AI 키를 찾지 못했습니다. 지금은 무료 자동 교정으로 동작합니다.\n');
+    console.log('찾아본 파일: ' + envInfo.file);
+    if (!envInfo.exists) {
+      console.log('→ 이 위치에 .env 파일이 없습니다.');
+      const txt = envInfo.nearby.find(f => /^\.env\.txt$/i.test(f));
+      if (txt) console.log(`→ 대신 "${txt}" 파일이 있습니다. 메모장이 .txt 를 붙인 것입니다. 이름을 .env 로 바꿔 주세요:\n     ren ${txt} .env`);
+      else if (envInfo.nearby.length) console.log('→ 이 폴더에 있는 비슷한 파일: ' + envInfo.nearby.join(', ') + '\n   .env.example 을 복사해 이름을 .env 로 만들어 주세요:\n     copy .env.example .env');
+      else console.log('→ .env.example 을 복사해 .env 를 만들어 주세요:  copy .env.example .env');
+      const parent = path.join(__dirname, '..', '..', '.env');
+      if (fs.existsSync(parent)) console.log('→ 한 단계 위 폴더에 .env 가 있습니다 (' + parent + '). 그 파일을 이 폴더로 옮겨 주세요.');
+    } else {
+      const n = envInfo.counts.GEMINI_API_KEY || 0;
+      if (!n) console.log('→ .env 안에 GEMINI_API_KEY= 줄이 없습니다. 아래처럼 한 줄 추가해 주세요:\n     GEMINI_API_KEY=복사한키');
+      else console.log(`→ GEMINI_API_KEY= 줄이 ${n}개 있지만 값이 비어 있습니다. = 바로 뒤에 키를 붙여 넣고 저장했는지 확인해 주세요.`);
+    }
     process.exit(1);
   }
   const reasons = [];

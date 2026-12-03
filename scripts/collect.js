@@ -13,11 +13,7 @@ const { createCollector } = require('../lib/senuri');
 const { fileStorage } = require('../lib/storage');
 
 const root = path.join(__dirname, '..');
-const envFile = path.join(root, '.env');
-if (fs.existsSync(envFile)) for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
-  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-  if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-}
+require('../lib/env').loadEnv(root);
 const args = process.argv.slice(2);
 const pushIdx = args.indexOf('--push');
 const pushUrl = pushIdx >= 0 ? args[pushIdx + 1] : null;

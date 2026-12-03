@@ -16,14 +16,8 @@ const { createStore } = require('./lib/store');
 const { fileStorage, supabaseStorage, memoryStorage } = require('./lib/storage');
 const { createSms } = require('./lib/sms');
 const { createPolisher } = require('./lib/polish');
+const { loadEnv } = require('./lib/env');
 
-function loadEnv(file) {
-  if (!fs.existsSync(file)) return;
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
-}
 
 const CONSENT_VERSION = '2026-11-v1';
 const FIELDS = [
@@ -411,7 +405,8 @@ function createApp(cfg) {
 
 /* ---------- 실행 ---------- */
 if (require.main === module) {
-  loadEnv(path.join(__dirname, '.env'));
+  const envInfo = loadEnv(__dirname);
+  if (!envInfo.exists) console.log(`설정 파일(.env)이 없습니다: ${envInfo.file}${envInfo.nearby.length ? '  (비슷한 파일: ' + envInfo.nearby.join(', ') + ')' : ''}`);
   const env = process.env;
   const production = env.NODE_ENV === 'production';
   const authMode = env.AUTH_MODE === 'sms' ? 'sms' : 'pin';

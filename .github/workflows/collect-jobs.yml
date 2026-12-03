@@ -36,7 +36,10 @@ jobs:
           WORK24_API_KEY: ${{ secrets.WORK24_API_KEY }}
           WORK24_REGION: ${{ vars.WORK24_REGION }}
           DATA_DIR: /tmp/dasion-data
-        run: node scripts/collect.js --prev /tmp/prev.json --out /tmp/out/jobs.json 2>&1 | tee /tmp/out/collect-log.txt
+        shell: bash           # pipefail: 모으기가 실패하면 이 단계도 실패로 표시
+        run: |
+          mkdir -p /tmp/out
+          node scripts/collect.js --prev /tmp/prev.json --out /tmp/out/jobs.json 2>&1 | tee /tmp/out/collect-log.txt
       - name: jobs-data 브랜치에 올리기 (바뀐 경우만)
         run: |
           cd /tmp/out

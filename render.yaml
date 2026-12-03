@@ -22,6 +22,8 @@ services:
         generateValue: true
       - key: ADMIN_TOKEN
         generateValue: true
+      - key: JOBS_URL          # GitHub Actions 가 하루 3번 모은 공고 (이 서버는 직접 긁지 않음)
+        value: https://raw.githubusercontent.com/lcy770218-ops/dasi-on/jobs-data/jobs.json
       - key: DATA_GO_KR_KEY
         sync: false
       - key: WORK24_API_KEY

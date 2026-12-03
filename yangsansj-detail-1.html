@@ -1,0 +1,501 @@
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport"/>
+    
+    <meta name="naver-site-verification" content="5618e90b6049d3eb9e02a7851d6ae0e8ee50a068"/>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta name="keywords" content="양산노인일자리창출지원센터,노인일자리창출지원센터">
+	<meta name="description" content="양산노인일자리창출지원센터 홈페이지 입니다.">
+    
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    
+	<title>양산노인일자리창출지원센터</title>
+	
+    <!-- <link rel="stylesheet" type="text/css" href="/css/jquery-ui.css"/> -->
+	<link rel="stylesheet" type="text/css" href="/css/style.css"/>
+	
+	<!-- jQuery 2.1.4 -->
+    <script src="/x2/plugins/jQuery/jQuery-2.1.4.min.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    <!-- jQuery UI 1.11.4 -->
+    <script src="/x2/plugins/jQueryUI/jquery-ui.min.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    <!-- Monment -->
+    <script src="/x2/plugins/moment/2.10.2/moment.min.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    <!--  -->
+    <script src="/x2/plugins/validate/parsley-2.6.2.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    
+    
+    <!-- datepicker -->
+    <script src="/x2/plugins/datepicker/bootstrap-datepicker.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    <!-- 다음 우편번호 서비스 -->
+	<script type="text/javascript" src="http://dmaps.daum.net/map_js_init/postcode.v2.js"></script>
+	<!-- 네이버 에디터 -->
+	<script type="text/javascript" src="/js/se2/js/HuskyEZCreator.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    
+    
+    <script type="text/javascript" src="/js/boardScript.js;jsessionid=22F0EA5CB02D465830F1F44C241FEA36"></script>
+    
+	
+    
+</head>	
+<body class="skin-green sidebar-mini" oncontextmenu= "return false">
+
+<div id="wrap" class="wrapper">
+
+	
+
+
+
+
+
+<script>
+
+$(document).ready(function() {
+	$('.header_in').mouseenter(function () {$('.sub_menu').slideDown('fast');});
+	$('.sub_menu').mouseleave(function () {$('.sub_menu').slideUp('fast');});
+});
+
+</script>
+<script type="text/javascript">
+//돋보기 기능
+var nowZoom = 100;
+var nowZoom_f = 1;
+var zoomcontrol = {		
+	zoomout : function(){
+		nowZoom = nowZoom - 10;
+		nowZoom_f /= 1.2;
+		if(nowZoom <= 70) nowZoom = 70;
+		zoomcontrol.zooms();
+		return false;
+	},
+	zoomin : function(){
+		nowZoom = nowZoom + 10;
+		nowZoom_f *= 1.2;
+		if(nowZoom >= 500) nowZoom = 500;
+		zoomcontrol.zooms();
+		return false;
+	},
+	zoomreset : function(){
+		nowZoom = 100; 
+		nowZoom_f = 1;
+		zoomcontrol.zooms();
+		return false;
+	},
+	zooms : function(){
+		document.body.style.zoom = nowZoom + '%';		
+		document.body.style.MozTransform = 'scale('+nowZoom_f+')';  // Mozilla(firefox)
+		document.body.style.MozTransformOrigin = '0 0';
+		document.body.style.OTransform = 'scale('+nowZoom_f+')';  // Opera
+		document.body.style.OTransformOrigin = '0 0';		
+		if(nowZoom == 70){
+			alert ("30% 축소 되었습니다. 더 이상 축소할 수 없습니다.");
+		}			
+		if(nowZoom == 500){
+			alert ("500% 확대 되었습니다. 더 이상 확대할 수 없습니다.");
+		}
+	}		
+};
+</script>
+
+<div id="header">
+	<div class="topmenu">
+		<div class="box cf top_box">
+			<ul class="tnb">
+				<li><a href="/yss/main.do">HOME</a></li>
+				<li><a href="/yss/center/center_contactus.do">SITEMAP</a></li>
+                <li><a href="https://yangsansj.or.kr/sysAdminManager/login.do">ADMIN</a></li>
+                			
+			</ul>
+            <ul class="btn_zoom">
+                <li class="zoomin"><img src="/images/btn_plus.gif" onclick="javascript:zoomcontrol.zoomin();" alt="확대"></li>
+                <li class="zoomreset"><img src="/images/btn_default.gif" onclick="javascript:zoomcontrol.zoomreset();" alt="기본"></li>
+                <li class="zoomout"><img src="/images/btn_minus.gif" onclick="javascript:zoomcontrol.zoomout();" alt="축소"></li>	
+            </ul>
+		</div>
+	</div>
+	<div class="header_in box">
+		<!-- 로고 -->
+		<h1 class="logo"><a href="/yss/main.do">양산노인일자리창출지원센터</a></h1>
+		
+		<!-- 메인메뉴 -->
+		<nav>
+			<ul class="gnb">
+				<li><a href="/yss/center/greetings.do">센터소개</a></li>
+				<li><a href="/yss/business/b01.do">사업안내</a></li>
+				<li><a href="/yss/work/w01.do">구인/구직</a></li>
+				<li><a href="/yss/resources/r01.do">자료마당</a></li>
+				<li><a href="/yss/community/cmu_notice.do">커뮤니티</a></li>
+			</ul>
+		</nav>
+		
+	</div>
+	
+	<!-- 서브메뉴 -->
+	<div class="sub_menu" style="display:none;">
+		<div class="sub_menu_in cf">
+			<div class="sub_menu_img">
+				<p>언제나 힘이 되어줄게요</p>
+			</div>
+			<div class="sub_menu_list">
+				<ul class="cf">
+					<li>
+						<!-- 센터소개 -->
+						<ul>
+							<li><a href="/yss/center/greetings.do">인사말</a></li>
+							<li><a href="/yss/center/center_info.do">센터안내</a></li>
+							<li><a href="/yss/center/center_history.do">센터연혁</a></li>
+							<li><a href="/yss/center/center_orgc.do">조직도</a></li>
+							<li><a href="/yss/center/center_contactus.do">찾아오시는길</a></li>
+						</ul>
+					</li>
+					<li>
+						<!-- 사업안내 -->
+						<ul>
+							<li><a href="/yss/business/b01.do">취업 지원(취업알선형)</a></li>
+							<li><a href="/yss/business/b02.do">현장실습 훈련 지원사업(시니어인턴십)</a></li>
+							<li><a href="/yss/business/b03.do">고유사업</a></li>
+							<li><a href="/yss/business/b04.do">세대통합형지원금</a></li>
+						</ul>
+					</li>
+					<li>
+						<!-- 구인/구직 -->
+						<ul>
+							<li><a href="/yss/work/w01.do">구인이용방법</a></li>
+							<li><a href="/yss/work/w02.do">구직이용방법</a></li>
+							<li><a href="/yss/work/w03.do">취업정보</a></li>
+						</ul>
+					</li>
+					<li>
+						<!-- 자료마당 -->
+						<ul>
+							<li><a href="/yss/resources/r01.do">사진자료</a></li>
+							<li><a href="/yss/resources/r02.do">보도자료</a></li>
+							<li><a href="/yss/resources/r03.do">자료실</a></li>
+						</ul>
+					</li>
+					<li>
+						<!-- 커뮤니티 -->
+						<ul>
+							<li><a href="/yss/community/cmu_notice.do">공지사항</a></li>
+                            <li><a href="/yss/community/cmu_employ.do">채용공고</a></li>
+							<li><a href="/yss/community/cmu_job.do">정보공개</a></li>
+							<li><a href="/yss/community/cmu_board.do">자유게시판</a></li>
+							<li><a href="/yss/community/cmu_schedule.do">교육일정</a></li>
+						</ul>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	
+		<!-- 
+		<table border="1" style="width: 100%;text-align: center;">
+			<tr style="background-color : green;">
+				<td>메인</td>
+				<td>센터소개</td>
+				<td>사업안내</td>
+				<td>구인구직</td>
+				<td>자료마당</td>
+				<td>열린마당</td>
+				<td>관리자페이지</td>
+			</tr>
+			<tr>
+				<td><a href="/yss/main.do">메인</a></td>
+				<td><a href="/yss/center/greetings.do">인사말</a></td>
+				<td><a href="/yss/business/b01.do">인력파견형사업</a></td>
+				<td><a href="/yss/work/w01.do">구인이용방법</a></td>
+				<td><a href="/yss/resources/r01.do">사진자료</a></td>
+				<td><a href="/yss/community/cmu_notice.do">공지사항</a></td>
+				<td><a href="/sysAdminManager/w03_manager.do">취업정보 관리</a></td>
+			</tr>
+			<tr>
+				<td>-</td>
+				<td><a href="/yss/center/center_info.do">센터안내</a></td>
+				<td><a href="/yss/business/b02.do">시니어인턴쉽</a></td>
+				<td><a href="/yss/work/w02.do">구직이용방법</a></td>
+				<td><a href="/yss/resources/r02.do">보도자료</a></td>
+				<td><a href="/yss/community/cmu_board.do">자유게시판</a></td>
+				<td><a href="/sysAdminManager/r01_manager.do">사진자료 관리</a></td>
+			</tr>
+			<tr>
+				<td>-</td>
+				<td><a href="/yss/center/center_history.do">센터연혁</a></td>
+				<td><a href="/yss/business/b03.do">고유사업</a></td>
+				<td><a href="/yss/work/w03.do">취업정보</a></td>
+				<td><a href="/yss/resources/r03.do">자료실</a></td>
+				<td><a href="/yss/community/cmu_schedule.do">교육일정</a></td>
+				<td><a href="/sysAdminManager/r02_manager.do">보도자료 관리</a></td>
+			</tr>
+			<tr>
+				<td>-</td>
+				<td><a href="/yss/center/center_orgc.do">조직도</a></td>
+				<td><a href="/yss/business/b04.do">기업연계형일자리</a></td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/r03_manager.do">자료실 관리</a></td>
+			</tr>
+			<tr>
+				<td>-</td>
+				<td><a href="/yss/center/center_contactus.do">찾아오시는길</a></td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/cmu_notice_manager.do">공지사항 관리</a></td>				
+			</tr>
+			<tr>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/cmu_board_manager.do">자유게시판 관리</a></td>				
+			</tr>
+			<tr>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/cmu_schedule_manager.do">교육일정 관리</a></td>				
+			</tr>
+			<tr>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/popup_manager.do">팝업창 관리</a></td>				
+			</tr>
+			<tr>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/banner_manager.do">배너창 관리</a></td>				
+			</tr>
+			<tr>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td>-</td>
+				<td><a href="/sysAdminManager/main.do">관리자 메인</a></td>				
+			</tr>
+		</table>
+		
+		여기까지 HEADER
+		 -->
+</div>
+
+	
+	
+
+
+
+
+
+
+	<div id="container" class="content-wrapper">
+	
+
+
+
+
+<!-- 구인&구직 / 취업정보 -->
+
+<div class="sub-top sub03">
+	<!--<div class="box">
+		<h2 class="sub-tit">취업정보</h2>
+		<div class="sub-cate">
+			<ul>
+				<li class="cate-home">HOME</li>
+				<li>구인/구직</li>
+				<li>취업정보</li>
+			</ul>
+		</div>
+	</div>-->
+	
+</div>
+<div class="sub_container">
+    <div class="lnb-list">
+	<h2>
+        	<span class="sub_tit">구인/구직</span>
+        </h2>
+            <ul class="sub-lnb-list">
+                <li><a href="/yss/work/w01.do">구인이용방법</a></li>
+                <li><a href="/yss/work/w02.do">구직이용방법</a></li>
+                <li class="on"><a href="/yss/work/w03.do">취업정보</a></li>
+            </ul>
+	</div>
+    <div class="sub-cont">
+        <!-- 취업정보 게시판 상세보기 -->
+        <div class="t-view">
+            <table>
+                <caption>게시판 상세보기</caption>
+                <colgroup>
+                    <col class="td10" />
+                    <col class="td40" />
+                    <col class="td10" />
+                    <col class="td40" />
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th>제목</th>
+                        <td colspan="3">생산직 모집
+                        
+                        
+                            <span style="color:red;">
+                                &nbsp;(모집중)
+                            </span>
+                            
+                            
+                        
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>근무지역</th>
+                        <td>산막공단</td>
+                        <th>성별</th>
+                        <td>남</td>
+                    </tr>
+                    <tr>
+                        <th>급여</th>
+                        <td>시급 10,320원</td>
+                        <th>작성일</th>
+                        <td>2026-12-03</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="t-job-view">
+                            <div class="t-job-info">
+                                <table>
+                                    <caption>취업정보</caption>
+                                    <colgroup>
+                                        <col class="td15" />
+                                        <col class="td35" />
+                                        <col class="td15" />
+                                        <col class="td35" />
+                                    </colgroup>
+                                    <tbody>
+                                        <tr>
+                                            <th>모집직종</th>
+                                            <td colspan="3">생산직</td>
+                                        </tr>
+                                        <tr>
+                                            <th>근무지역</th>
+                                            <td>산막공단</td>
+                                            <th>모집인원</th>
+                                            <td>1 명</td>
+                                        </tr>
+                                        <tr>
+                                            <th>연령</th>
+                                            <td>60~62</td>
+                                            <th>성별</th>
+                                            <td>남</td>
+                                        </tr>
+                                        <tr>
+                                            <th>경력사항</th>
+                                            <td>경력무관</td>
+                                            <th>급여</th>
+                                            <td>시급 10,320원</td>
+                                        </tr>
+                                        <tr>
+                                            <th>근무시간</th>
+                                            <td colspan="3">주5일/ 1일 8시간(06:00~15:00(휴게 1시간)</td>
+                                        </tr>
+                                        <tr>
+                                            <th>근무내용</th>
+                                            <td colspan="3">
+                                                <div class="t-job-cont">
+                                                    힘을 많이 쓰는 일(15kg 제품 이동)이라 체력이 좋으셔야 함
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>지원방법</th>
+                                            <td colspan="3"><h2><pre style="text-align: center;">양산노인일자리창출지원센터
+전화문의 055)392-5651~3</pre></h2></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                        <!-- <tr>
+                            <th>첨부파일</th>
+                            <td colspan="3">
+                                <a href="">첨부파일</a>
+                            </td>
+                        </tr> -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="t-bottom">
+            <!-- 목록 버튼 -->
+            <div class="btn_box">
+                <input type="button" class="btn_write" value="목록" onclick="location.href='/yss/work/w03.do'" />
+            </div>
+        </div>
+    </div>
+</div>
+	</div>
+	
+
+
+
+
+
+<div id="footer">
+	<div class="footer-menu">
+		<div class="box cf">
+			<!-- 푸터 메뉴 -->
+			<ul class="f-menu">
+				<li class="privacy_btn"><a href="/yss/etc/privacy.do">개인정보처리방침</a></li>
+				<li><a href="/yss/center/center_info.do">센터안내</a></li>
+				<li><a href="/yss/business/b01.do">사업안내</a></li>
+				<li><a href="/yss/work/w03.do">취업정보</a></li>
+				<li><a href="/yss/center/center_contactus.do">찾아오시는 길</a></li>
+			</ul>
+			
+			<!-- 관련사이트 -->
+			<div class="f-site">
+				<select>
+					<option>관련사이트로 이동</option>
+					<!-- <option value="">관련사이트</option>
+					<option value="">관련사이트</option>
+					<option value="">관련사이트</option>
+					<option value="">관련사이트</option> -->
+				</select>
+			</div>
+		</div>
+	</div>
+	<div class="footer-in">
+		<div class="copyright">
+			<address>(50619) 경남 양산시 북안남2길 36(양산시 제2청사) 양산노인일자리창출지원센터<br>전화  055-392-5651~9 / 팩스  055-385-5651<!--  / 이메일  admin@mail.com --></address>
+			<span>Copyright ⓒ 양산노인일자리창출지원센터 All right reserved.</span>
+		</div>
+		<h2 class="footer-logo">양산노인일자리창출지원센터</h2>
+	</div>
+</div>
+
+</div>
+</body>
+</html>

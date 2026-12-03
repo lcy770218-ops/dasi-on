@@ -1,0 +1,53 @@
+다시 ON 사이트 점검 · 2026. 12. 3. 오전 10:53:28
+
+■ 양산시청 누리집
+  [양산시청 고시·공고] HTTP 200 (2666ms, 483954바이트) · 글 30개 · 일자리 글 24개
+    ★ 20261203 2026년 소주청소년문화의집 청소년문화예술단 지도강사 모집 공고
+    ★ 20261203 2027년 강서동 주민자치센터 프로그램 강사 모집 공고
+      20261203 2027년 1분기 삼성동 주민자치센터 프로그램 수강생 모집 공고
+    ★ 20261203 2027년 양산시 산림사업의 관리업무대행자 모집 공고
+    ★ 20261202 2027년 삼성동 주민자치센터 프로그램 강사 모집 공고
+      20261201 2027년 1분기 소주동 주민자치센터 프로그램 수강생 모집 공고
+    ★ 20261201 제3기 서창동 주민자치회 위원 추가모집 공고
+    ★ 20261201 『물금지구 뉴빌리지사업 커뮤니티시설 부지내 매장유산 발굴(정밀)조사 용역』 제안서 평가위원
+    · 상세 "2026년 소주청소년문화의집 청소년문화예술단 지도강사 " HTTP 200 · 본문 150자 · 첨부 3개 2027 문화예술단 지도강사 채용 공고문.hwpx, 문화예술단 강사 개인정보수집이용 동의서.hwpx, 문화예술단 강사지원서(2027년 강사).h
+      찾은 항목: (없음)
+      ✗ hwpx 첨부를 읽지 못함: ZIP 형식이 아닙니다 (hwp 예전 형식일 수 있음)
+    · 상세 "2027년 강서동 주민자치센터 프로그램 강사 모집 공고" HTTP 200 · 본문 330자 · 첨부 1개 강서동 주민자치센터 프로그램 강사모집 공고(27년).hwpx
+      찾은 항목: period=2026.12.03 ~ 2026.12.18 | deadline=20261218 | apply=방문접수(평일 오전 9시~18시) ※공휴일 및
+      ✗ hwpx 첨부를 읽지 못함: ZIP 형식이 아닙니다 (hwp 예전 형식일 수 있음)
+    · 상세 "2027년 양산시 산림사업의 관리업무대행자 모집 공고" HTTP 200 · 본문 652자 · 첨부 3개 2027년 산림사업의 관리업무대행 과업지시서(양산시).hwpx, 2027년 산림사업의 관리업무대행 제안서(양산시).hwpx, 2027년 산림사업
+      찾은 항목: period=2026.12.03 ~ 2026.12.11 | deadline=20261211 | phone=055-392-2893 | apply=양산시청 산림과(별관4층)
+      ✗ hwpx 첨부를 읽지 못함: ZIP 형식이 아닙니다 (hwp 예전 형식일 수 있음)
+
+■ 양산노인일자리창출지원센터 취업정보
+  HTTP 200 (1172ms, 23791바이트) · 글 39개 · 가장 최근 20261203
+    날짜?  HOME  → https://yangsansj.or.kr/yss/main.do
+    날짜?  SITEMAP  → https://yangsansj.or.kr/yss/center/center_contactus.do
+    날짜?  ADMIN  → https://yangsansj.or.kr/sysAdminManager/login.do
+    날짜?  센터소개  → https://yangsansj.or.kr/yss/center/greetings.do
+    날짜?  사업안내  → https://yangsansj.or.kr/yss/business/b01.do
+    날짜?  구인/구직  → https://yangsansj.or.kr/yss/work/w01.do
+    날짜?  자료마당  → https://yangsansj.or.kr/yss/resources/r01.do
+    날짜?  커뮤니티  → https://yangsansj.or.kr/yss/community/cmu_notice.do
+    · 상세 HTTP 200 · 본문 1960자 · 찾은 항목: people,pay,timeText,phone
+    · 상세 HTTP 200 · 본문 2090자 · 찾은 항목: people,pay,timeText,phone
+
+■ 양산시청 구인정보
+  HTTP 200 (538ms, 108957바이트) · 글 81개 · 가장 최근 (날짜 못 찾음)
+    날짜?  대표포털  → https://www.yangsan.go.kr/main.do
+    날짜?  문화관광  → https://www.yangsan.go.kr/tour/main.do
+    날짜?  양산시의회  → https://www.yscouncil.go.kr/
+    날짜?  빅데이터광장  → http://data.yangsan.go.kr/
+    날짜?  기업일자리 홈  → https://www.yangsan.go.kr/job/main.do
+    날짜?  알림마당  → https://www.yangsan.go.kr/job/contents.do?mid=0200000000
+    날짜?  일자리소식  → https://www.yangsan.go.kr/job/contents.do?mid=0201000000
+    날짜?  구인/구직등록  → https://www.yangsan.go.kr/job/contents.do?mid=0201030000
+    · 상세 HTTP 200 · 본문 8000자 · 찾은 항목: 없음
+    · 상세 HTTP 200 · 본문 8000자 · 찾은 항목: 없음
+
+■ 노인일자리 API (공공데이터포털 한국노인인력개발원)
+  - DATA_GO_KR_KEY 가 없어 건너뜀
+
+■ 고용24 채용정보 API
+  - WORK24_API_KEY 가 없어 건너뜀 (고용24 > OPEN-API 에서 채용정보 키 신청)

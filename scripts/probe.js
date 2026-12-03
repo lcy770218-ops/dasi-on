@@ -36,9 +36,10 @@ async function probeYangsan() {
   say('\n■ 양산시청 누리집');
   for (const [i, list] of Y.DEFAULT_LISTS.entries()) {
     try {
-      const r = await get(list.url);
+      const lu = (list.urls || [list.url])[1] || (list.urls || [list.url])[0]; // 검색 쪽('모집') 하나로 점검
+      const r = await get(lu);
       save(`yangsan-list-${i + 1}.html`, r.buf);
-      const rows = Y.parseList(r.text, list.url);
+      const rows = Y.parseList(r.text, lu);
       const jobs = rows.filter(x => Y.JOB_WORDS.test(x.title) && !Y.NOISE_WORDS.test(x.title));
       say(`  [${list.name}] HTTP ${r.status} (${r.ms}ms, ${r.buf.length}바이트) · 글 ${rows.length}개 · 일자리 글 ${jobs.length}개`);
       rows.slice(0, 8).forEach(x => say(`    ${jobs.includes(x) ? '★' : ' '} ${x.date || '날짜?'} ${x.title.slice(0, 50)}`));
@@ -72,7 +73,8 @@ async function probeBoards() {
         say(`  HTTP ${r.status} (${r.ms}ms, ${r.buf.length}바이트) · 글 ${rows.length}개 · 가장 최근 ${newest}`);
         rows.slice(0, 8).forEach(x => say(`    ${x.date || '날짜?'} ${x.stateText || ''} ${x.title.slice(0, 50)}  → ${x.url.slice(0, 90)}`));
         if (!rows.length) say('    ✗ 목록에서 글을 찾지 못했습니다 → 저장된 파일을 보내 주세요');
-        for (const [k, x] of rows.slice(0, 2).entries()) {
+        const posts = rows.some(x => x.date) ? rows.filter(x => x.date) : rows; // 메뉴 줄 말고 실제 글
+        for (const [k, x] of posts.slice(0, 2).entries()) {
           try { const d = await get(x.url); save(`${tag}-detail-${k + 1}.html`, d.buf); const body = B.bodyOf(d.text); say(`    · 상세 HTTP ${d.status} · 본문 ${body.length}자 · 찾은 항목: ${Object.keys(extractFields(body)).join(',') || '없음'}`); }
           catch (e) { say(`    · 상세 ✗ ${e.message}`); }
         }

@@ -1,0 +1,22 @@
+# 사이트 점검 (npm run probe) 을 GitHub 에서 돌리고 결과를 내려받을 수 있게 남긴다.
+# Actions 탭 > probe > Run workflow. 끝나면 실행 기록 아래 Artifacts 의 'probe' 를 내려받는다. 키는 결과에 들어가지 않는다.
+name: probe
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/probe.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: data/probe
+          retention-days: 7

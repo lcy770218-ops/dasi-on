@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.5.2'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.5.3'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -810,12 +810,19 @@ const VOICE_ERR = {
 const voiceProblem = () => !(window.SpeechRecognition || window.webkitSpeechRecognition)
   ? '이 브라우저에서는 음성 입력을 쓸 수 없어요. 안드로이드는 크롬, 아이폰은 사파리로 열어 주세요.'
   : window.isSecureContext === false ? VOICE_NEED_HTTPS : '';
+function micTip() {
+  if (IN_APP) { toast('앱 안의 브라우저라 마이크를 누를 때마다 허용을 물어요', '오른쪽 위 ⋮ 메뉴 → "다른 브라우저로 열기"(크롬·사파리)로 열어 주세요.'); return true; }
+  let seen = ''; try { seen = localStorage.getItem('micTip'); localStorage.setItem('micTip', '1'); } catch (e) {}
+  if (!seen) { toast('마이크 허용 창이 뜨면', '"사이트 방문 시 허용"(또는 "허용")을 눌러 주세요. "이번만 허용"을 누르면 또 물어요.'); return true; }
+  return false;
+}
 function stopListening() { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } }
 function listen(onFinal) {
   const msg = document.getElementById('mic-msg'), interim = document.getElementById('interim'), mic = document.getElementById('mic');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fail = t => { msg.textContent = t; msg.classList.add('warn'); mic.classList.remove('on'); };
   const why = voiceProblem(); if (why) { fail(why); return; }
+  if (!rec) micTip();
   if (rec) { stopListening(); mic.classList.remove('on'); msg.textContent = '듣기를 멈췄어요'; return; }
   try { rec = new SR(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); return; }
   rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
@@ -841,11 +848,12 @@ function listenField(btn) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const el = document.getElementById(btn.dataset.target); if (!el) return;
   const why = voiceProblem(); if (why) { toast('음성 입력을 쓸 수 없어요', why); return; }
+  const tipped = !fieldRec && micTip();
   if (fieldRec) { try { fieldRec.abort(); } catch (e) {} fieldRec = null; document.querySelectorAll('.mic-mini.on').forEach(x => x.classList.remove('on')); return; }
   stopListening();
   try { fieldRec = new SR(); } catch (e) { toast('음성 입력을 시작하지 못했어요', '글자로 입력해 주세요.'); return; }
   fieldRec.lang = 'ko-KR'; fieldRec.interimResults = false; fieldRec.maxAlternatives = 1;
-  fieldRec.onstart = () => { btn.classList.add('on'); toast('듣고 있어요', '말씀이 끝나면 칸에 적혀요.'); };
+  fieldRec.onstart = () => { btn.classList.add('on'); if (!tipped) toast('듣고 있어요', '말씀이 끝나면 칸에 적혀요.'); };
   fieldRec.onresult = e => {
     const t = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); if (!t) return;
     const mode = btn.dataset.mode;
@@ -1274,6 +1282,16 @@ async function loadMe() {
   if (!S.token) return;
   try { S.me = (await api('GET', '/api/me')).member; } catch (e) { if (e.status === 401) signedOut(); }
   if (['home', 'my', 'talent'].includes(cur().v)) rerenderKeepScroll();
+}
+/* 카카오톡·네이버 등 앱 안의 브라우저는 마이크를 누를 때마다 허용을 다시 묻는다.
+   카카오톡은 바깥 브라우저(크롬·사파리)로 바로 넘기고, 그 밖의 앱 브라우저는 안내만 한다. */
+const UA = navigator.userAgent || '';
+const IN_KAKAO = /KAKAOTALK/i.test(UA);
+const IN_APP = IN_KAKAO || /NAVER\(inapp|; wv\)|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA);
+let escaped = null; try { escaped = sessionStorage.getItem('kakaoEscape'); } catch (e) {}
+if (IN_KAKAO && !escaped) {
+  try { sessionStorage.setItem('kakaoEscape', '1'); } catch (e) {}
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
 }
 render();
 loadConfig();

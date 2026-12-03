@@ -26,6 +26,12 @@ const P = {
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
   close:'<path d="M18 6 6 18M6 6l12 12"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  cap:'<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  landmark:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4Z"/>',
+  sprout:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  coffee:'<path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
@@ -59,12 +65,18 @@ async function api(method, path, body) {
 /* ---------- reference data ---------- */
 const REGIONS = ['강서동', '덕계동', '동면', '물금읍', '삼성동', '상북면', '서창동', '소주동', '양주동', '원동면', '중앙동', '평산동', '하북면'].sort((a, b) => a.localeCompare(b, 'ko'));
 const CATS = [
-  { id: 'env', name: '환경·청소', icon: 'leaf', desc: '공원·하천·거리 정비', titles: ['공원 환경정비', '하천 정화활동', '거리 환경미화', '재활용 분리배출 도우미', '경로당 환경정비'] },
-  { id: 'fac', name: '시설·관리', icon: 'building', desc: '공공시설·주차장 관리', titles: ['공공시설 관리', '공영주차장 관리', '체육시설 관리 보조', '공중화장실 관리'] },
+  { id: 'env', name: '환경·청소', icon: 'leaf', desc: '공원·하천·거리', titles: ['공원 환경정비', '하천 정화활동', '거리 환경미화', '재활용 분리배출 도우미'] },
+  { id: 'safe', name: '안전·교통', icon: 'shield', desc: '등하교·교통 안내', titles: ['어린이 등하교 안전지킴이', '교통안전 안내', '산불 감시', '공원 순찰'] },
+  { id: 'care', name: '돌봄·복지', icon: 'heart', desc: '안부·말벗·보육', titles: ['홀몸어르신 안부 확인', '노노케어 활동', '어린이집 보조교사', '경로당 운영 도우미'] },
+  { id: 'food', name: '조리·급식', icon: 'utensils', desc: '급식·반찬 나눔', titles: ['경로당 급식 도우미', '학교 배식 보조', '반찬 나눔 조리', '도시락 배달 준비'] },
+  { id: 'fac', name: '시설·경비', icon: 'building', desc: '공공시설·주차장', titles: ['공공시설 관리', '공영주차장 관리', '체육시설 관리 보조', '아파트 경비 보조'] },
   { id: 'adm', name: '행정·사무', icon: 'file', desc: '민원 안내·자료 정리', titles: ['행정업무 보조', '주민센터 민원 안내', '작은도서관 정리 보조', '공공 자료 정리'] },
-  { id: 'care', name: '복지·돌봄', icon: 'heart', desc: '급식·안부 확인', titles: ['경로당 급식 도우미', '홀몸어르신 안부 확인', '어린이집 보조교사', '노노케어 활동'] },
-  { id: 'safe', name: '안전·안내', icon: 'shield', desc: '등하교·교통 안내', titles: ['어린이 등하교 안전지킴이', '교통안전 안내', '공공기관 안내', '산불 감시'] },
-  { id: 'etc', name: '기타', icon: 'dots', desc: '문화·텃밭·카페', titles: ['문화해설 보조', '공동텃밭 가꾸기', '시니어 카페 바리스타', '택배 분류 보조'] }
+  { id: 'edu', name: '교육·강사', icon: 'cap', desc: '학습·독서 지도', titles: ['방과후 학습 지도', '어린이 독서 지도', '한글 교실 강사', '아동센터 학습 멘토'] },
+  { id: 'culture', name: '문화·관광', icon: 'landmark', desc: '문화해설·행사', titles: ['문화관광해설 보조', '박물관 전시 안내', '마을 축제 진행 보조', '역사 탐방 안내'] },
+  { id: 'farm', name: '농업·원예', icon: 'sprout', desc: '텃밭·화단 가꾸기', titles: ['공동텃밭 가꾸기', '학교 텃밭 지도', '공원 화단 가꾸기', '도시농업 보조'] },
+  { id: 'drive', name: '운전·배달', icon: 'truck', desc: '택배·차량 운행', titles: ['실버택배 배송', '복지관 차량 운행 보조', '우편물 분류·배달', '도서 배달 봉사'] },
+  { id: 'shop', name: '판매·카페', icon: 'coffee', desc: '시니어 카페·매장', titles: ['시니어 카페 바리스타', '공공매점 판매', '로컬푸드 매장 정리', '마을 가게 판매 보조'] },
+  { id: 'etc', name: '기타', icon: 'dots', desc: '그 밖의 일', titles: ['마을 소식지 배부', '공공 설문 조사 보조', '재능 나눔 활동', '지역 모니터링 활동'] }
 ];
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const SLOT_TIME = { '오전': '09:00 ~ 12:00', '오후': '13:00 ~ 16:00', '종일': '09:00 ~ 17:00', '시간 협의': '담당자와 협의' };
@@ -97,11 +109,6 @@ function sampleJobs() {
 const STATUS_ORDER = { '모집중': 0, '모집예정': 1, '모집마감': 2 };
 const sortJobs = list => list.slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || String(a.id).localeCompare(String(b.id)));
 
-const OFFER_EXAMPLES = {
-  '교육·강의': ['방과후 학습 지도 강사', '○○지역아동센터 (예시)', '주 2회 · 오후'],
-  '운전·운송': ['어르신 복지관 차량 운행', '○○복지관 (예시)', '주 3회 · 오전'],
-  '기타': ['마을 행사 진행 도우미', '○○동 주민자치회 (예시)', '월 2회 · 시간 협의']
-};
 
 /* ---------- state ---------- */
 const S = {
@@ -121,7 +128,7 @@ document.documentElement.style.setProperty('--scale', S.scale);
 const appEl = document.getElementById('app');
 const layer = document.getElementById('layer');
 const cur = () => S.stack[S.stack.length - 1];
-const catOf = id => CATS.find(c => c.id === id) || CATS[5];
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
 const jobById = id => S.jobs.find(j => String(j.id) === String(id));
 
 /* 뒤로 가기: 안드로이드 뒤로 버튼은 "가드" 기록 한 칸으로 받아서 앱 안 화면을 한 단계씩 되돌린다 */
@@ -130,11 +137,17 @@ function ensureGuard() {
   if (!guarded && (S.stack.length > 1 || layer.querySelector('.call, .sheet'))) { try { history.pushState({ guard: 1 }, ''); guarded = true; } catch (e) {} }
 }
 function freshen(v) {
-  // 다른 테스터가 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
-  if (v === 'talent') { S.talents = null; S.offers = null; S.hire.list = null; }
-  if (v === 'sent' || v === 'talentHub') S.sent = null;
+  // 다른 사람이 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
+  if (v === 'talent') S.talents = null;
+  if (v === 'hire') S.hire.list = null;
+  if (v === 'contact' || v === 'talentHub') { S.offers = null; S.sent = null; }
 }
-function go(v, p) { stopListening(); freshen(v); S.stack.push(Object.assign({ v }, p || {})); render(true); ensureGuard(); }
+function go(v, p) {
+  stopListening();
+  // 가입이 필요한 기능: 먼저 가입/로그인 화면, 끝나면 하려던 화면으로
+  if (NEEDS_LOGIN.includes(v) && !S.me) { S.authNext = Object.assign({ v }, p || {}); v = 'auth'; p = {}; }
+  freshen(v); S.stack.push(Object.assign({ v }, p || {})); render(true); ensureGuard();
+}
 function popView() { stopListening(); if (S.stack.length > 1) S.stack.pop(); freshen(cur().v); render(true); }
 const back = popView;
 function tab(v) { stopListening(); S.stack = [{ v: 'home' }]; if (v !== 'home') S.stack.push({ v }); render(true); ensureGuard(); }
@@ -248,9 +261,9 @@ const hasResume = () => !!(S.resume.name || S.resume.career);
 
 V.home = () => `${header(true)}
   <main class="screen">
-    <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(isRecruiter() ? S.me.org + ' ' + S.me.name : S.me.name) + '님, ' : ''}무엇을 하시겠어요?</p></div>
+    <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(S.me.name) + '님, ' : ''}무엇을 하시겠어요?</p></div>
     ${bigCard('data-act="nav" data-v="find"', 'search', '<em>일자리</em> 찾기', '양산시 일자리를 찾아요')}
-    ${bigCard('data-act="nav" data-v="talentHub"', 'award', '<em>재능연결</em>은행', isRecruiter() ? '경력을 보고 일자리를 제안해요' : '내 경력으로 일자리 제안을 받아요', 'feature')}
+    ${bigCard('data-act="nav" data-v="talentHub"', 'award', '<em>재능연결</em>은행', '경력 등록 · 인재 찾기 · 제안과 연락', 'feature')}
     ${bigCard('data-act="tab" data-v="my"', 'book', '<em>내</em> 수첩', '찜한 일자리 · 내 이력서', '', S.saved.length || '')}
   </main>${tabs('home')}`;
 
@@ -263,25 +276,17 @@ V.find = () => `${header()}
     ${bigCard('data-act="nav" data-v="time"', 'cal', '<em>요일·시간별</em><br>일자리', '원하는 요일과 시간으로 찾아요')}
   </main>${tabs('home')}`;
 
-/* 재능연결은행: 가입 상태·역할에 따라 고를 것이 달라진다 */
+/* 재능연결은행: 1 경력 등록 · 2 인재 찾기 · 3 제안·연락 (가입은 필요할 때만 묻는다) */
 V.talentHub = () => {
-  if (isRecruiter() && S.sent === null) loadSent().then(() => { if (cur().v === 'talentHub') rerenderKeepScroll(); });
-  let cards;
-  if (!S.me) cards =
-    bigCard('data-act="nav" data-v="talent"', 'award', '<em>시작</em>하기', '가입하고 경력 등록 · 인재 찾기') +
-    bigCard('data-act="nav" data-v="resume"', 'mic', '말로 쓰는<br><em>이력서</em>', hasResume() ? '작성한 이력서가 있어요 · 고치기' : '말하면 이력서가 채워져요') +
-    (S.authMode === 'pin' ? bigCard('data-act="nav" data-v="login"', 'user', '<em>로그인</em>', '이미 가입하셨다면') : '');
-  else if (isRecruiter()) cards =
-    bigCard('data-act="nav" data-v="talent"', 'search', '<em>인재</em> 찾기', '경력을 보고 일자리를 제안해요') +
-    bigCard('data-act="nav" data-v="sent"', 'phone', '보낸 <em>제안</em>', S.sent && S.sent.some(o => o.status === 'accepted') ? '<b style="color:var(--ok)">연락 가능한 분이 있어요</b>' : '답을 확인해요', '', S.sent ? S.sent.length || '' : '');
-  else cards =
-    bigCard('data-act="nav" data-v="talent"', 'award', '내 경력과<br><em>받은 제안</em>', '제안을 보고 답해요') +
-    bigCard('data-act="nav" data-v="talentAdd"', 'mic', '말로 <em>경력 등록</em>', '해 오신 일을 말로 남겨요') +
-    bigCard('data-act="nav" data-v="resume"', 'file', '말로 쓰는<br><em>이력서</em>', hasResume() ? '작성한 이력서가 있어요 · 고치기' : '말하면 이력서가 채워져요');
+  if (S.me && (S.offers === null || S.sent === null)) loadContact().then(() => { if (cur().v === 'talentHub') rerenderKeepScroll(); });
+  const news = S.me && S.offers && S.sent ? S.offers.filter(o => o.status === 'sent').length + S.sent.filter(o => o.status === 'accepted').length : 0;
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>${S.me ? esc(S.me.name) + '님, 하나를 골라 주세요.' : '봉사를 넘어, 경력이 소득이 되는 재취업 연결'}</p></div>
-    ${cards}
+    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>봉사를 넘어, 경력이 소득이 되는 재취업 연결</p></div>
+    ${bigCard('data-act="nav" data-v="talent"', 'award', '1. <em>경력</em> 등록', '내 경력을 남기면 일자리 제안이 와요')}
+    ${bigCard('data-act="nav" data-v="hire"', 'search', '2. <em>인재</em> 찾기', '경력을 보고 일자리를 제안해요')}
+    ${bigCard('data-act="nav" data-v="contact"', 'phone', '3. <em>제안</em>·연락', '받은 제안 · 보낸 제안 확인', '', news || '')}
+    <p class="small" style="text-align:center">${S.me ? esc(S.me.name) + '님으로 이용 중이에요.' : '경력 등록, 제안·연락은 가입 후 쓸 수 있어요.'}</p>
   </main>${tabs('home')}`;
 };
 
@@ -376,54 +381,39 @@ V.job = p => {
 
 /* ---- 재능연결은행 ---- */
 const FIELD_NAMES = ['교육·강의', '운전·운송', '사무·회계', '기술·수리', '요리·조리', '돌봄·상담', '농업·원예', '기타'];
-const isRecruiter = () => S.me && S.me.role === 'recruiter';
 const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['정중히 거절', 'closed'] };
 const statusPill = st => { const [t, c] = STATUS_TEXT[st] || STATUS_TEXT.sent; return `<span class="pill ${c}">${t}</span>`; };
 const loadingView = title => `${header()}<main class="screen"><div class="page-h"><h1>${title}</h1><p>불러오는 중이에요…</p></div></main>${tabs('home')}`;
+const NEEDS_LOGIN = ['talent', 'talentAdd', 'contact', 'offerNew'];
 
+/* 1. 경력 등록 (가입 후) */
 V.talent = () => {
-  if (!S.me) return V.talentIntro();
-  if (isRecruiter()) return V.hire();
-  if (S.talents === null || S.offers === null) { loadMine(); return loadingView('<em>재능연결</em>은행'); }
+  if (S.talents === null) { loadMine(); return loadingView('<em>경력</em> 등록'); }
   const canImport = S.resume.career && !S.talents.some(t => t.text === S.resume.career);
-  const waiting = S.offers.filter(o => o.status === 'sent').length;
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>${esc(S.me.name)}님의 경력을 보고 구인자가 먼저 일자리를 제안해요.</p></div>
-    <h2 class="sec-h">받은 일자리 제안 <span style="color:var(--accent)">${S.offers.length}건</span></h2>
-    ${waiting ? `<p class="hint">답을 기다리는 제안이 ${waiting}건 있어요. '관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
-    ${S.offers.length ? S.offers.map(o => `<div class="offer">
-      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${statusPill(o.status)}</div>
-      <strong>${esc(o.title)}</strong>
-      <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
-      ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
-      ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
-      ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">괜찮아요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
-      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`).join('')
-      : '<div class="empty">아직 받은 제안이 없어요.<br>구인자가 경력을 보고 제안하면 여기에 보여요.</div>'}
-    <button class="switch-row" role="switch" aria-checked="${S.me.share}" data-act="share">
-      <div class="tx"><b>구인자에게 내 경력 보여주기</b><span>${S.me.share ? '켜짐 · 이름 일부와 나이대, 경력만 보여요. 전화번호는 안 보여요.' : '꺼짐 · 새 제안을 받지 않아요.'}</span></div><span class="tog" aria-hidden="true"></span></button>
+    <div class="page-h"><h1><em>경력</em> 등록</h1><p>해 오신 일을 남기면 구인자가 보고 일자리를 제안해요.</p></div>
+    <button class="btn primary big" data-act="nav" data-v="talentAdd">${ic('mic')}말로 경력 등록</button>
+    ${canImport ? `<button class="btn line" data-act="importResume">${ic('award')}간편 이력서의 경력 가져오기</button>` : ''}
     <h2 class="sec-h">내 경력 ${S.talents.length}개</h2>
     ${S.talents.length ? S.talents.map(t => `<div class="talent">
       <span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
       ${S.confirm === 'talent:' + t.id
         ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="delTalent" data-id="${esc(t.id)}">지우기</button></div>`
         : `<button class="btn ghost" style="min-height:2.8rem;font-size:.9rem;margin-top:.3rem" data-act="confirmAsk" data-k="talent:${esc(t.id)}">${ic('trash')}이 경력 지우기</button>`}
-    </div>`).join('') : '<div class="empty">아직 등록한 경력이 없어요. 아래 버튼을 눌러 말로 등록해 보세요.</div>'}
-    ${canImport ? `<button class="btn line" data-act="importResume">${ic('award')}간편 이력서의 경력 가져오기</button>` : ''}
-    <button class="btn primary big" data-act="nav" data-v="talentAdd">${ic('mic')}말로 경력 등록</button>
-    <button class="btn ghost" data-act="refreshMine">새 제안 확인하기</button>
+    </div>`).join('') : '<div class="empty">아직 등록한 경력이 없어요.<br>위의 버튼을 눌러 말로 등록해 보세요.</div>'}
+    <button class="switch-row" role="switch" aria-checked="${S.me.share}" data-act="share">
+      <div class="tx"><b>구인자에게 내 경력 보여주기</b><span>${S.me.share ? '켜짐 · 이름 일부와 나이대, 경력만 보여요.' : '꺼짐 · 새 제안을 받지 않아요.'}</span></div><span class="tog" aria-hidden="true"></span></button>
   </main>${tabs('home')}`;
 };
 
-/* 구인 회원: 인재 찾기 */
+/* 2. 인재 찾기 (둘러보기는 가입 없이, 제안은 가입 후) */
 V.hire = () => {
   const H = S.hire;
   if (H.list === null) { loadHire(); return loadingView('<em>인재</em> 찾기'); }
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>인재</em> 찾기</h1><p>${esc(S.me.org)} · 경력을 보고 일자리를 제안해 보세요.</p></div>
-    <button class="list-btn" data-act="nav" data-v="sent">${ic('phone')}<span>보낸 제안 ${S.sent ? S.sent.length + '건' : ''}${S.sent && S.sent.some(o => o.status === 'accepted') ? ' · <b style="color:var(--ok)">연락 가능</b>' : ''}</span>${ic('next')}</button>
+    <div class="page-h"><h1><em>인재</em> 찾기</h1><p>경력을 보고 일자리를 제안해 보세요.</p></div>
     <div class="field"><label for="h-q">검색어 <span class="small">(예: 운전, 교사, 요리)</span></label>
       <div style="display:flex;gap:.5rem"><input id="h-q" value="${esc(H.q)}" maxlength="40" enterkeyhint="search"><button class="btn primary" style="width:auto;flex:none;white-space:nowrap" data-act="hireSearch">찾기</button></div></div>
     <div class="chips">
@@ -437,7 +427,7 @@ V.hire = () => {
       ${t.text !== t.title ? `<p class="note-text small">${esc(t.text)}</p>` : ''}
       ${t.myOffer ? `<p>${statusPill(t.myOffer)}</p>` : ''}
       ${t.myOffer === 'sent' ? '' : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${t.myOffer ? '다시 제안하기' : '이 분께 일자리 제안하기'}</button>`}
-    </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>구직 테스터가 경력을 등록하면 여기에 보여요.</div>'}
+    </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>다른 분이 경력을 등록하면 여기에 보여요.</div>'}
   </main>${tabs('home')}`;
 };
 
@@ -449,94 +439,92 @@ V.offerNew = p => {
   <main class="screen">
     <div class="page-h"><h1>일자리 <em>제안</em></h1><p>${esc(t.who)}님께 보내요.</p></div>
     <div class="talent"><span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong></div>
+    <div class="field"><label for="o-org">기관·가게 이름 (필수)</label><input id="o-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(S.me.org || '')}"></div>
     <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행"></div>
     <div class="field"><label for="o-schedule">근무 일정</label><input id="o-schedule" maxlength="60" placeholder="예: 주 3회 · 오전"></div>
     <div class="field"><label for="o-pay">급여</label><input id="o-pay" maxlength="60" placeholder="예: 시급 12,000원"></div>
     <div class="field"><label for="o-msg">하고 싶은 말</label><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea></div>
-    <p class="hint">구직자에게 <b>${esc(S.me.org)}</b>과 내 번호(${esc(S.me.phoneMasked.replace('****', '••••'))})가 보여요. 구직자가 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
+    <p class="hint">받는 분에게 기관·가게 이름과 내 번호가 보여요. 그분이 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
     ${err}
     <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">제안 보내기</button>
   </main>${tabs('home')}`;
 };
 
-V.sent = () => {
-  if (S.sent === null) { loadSent(); return loadingView('보낸 <em>제안</em>'); }
+/* 3. 제안·연락 (받은 제안 + 보낸 제안) */
+V.contact = () => {
+  if (S.offers === null || S.sent === null) { loadContact(); return loadingView('<em>제안</em>·연락'); }
+  const waiting = S.offers.filter(o => o.status === 'sent').length;
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1>보낸 <em>제안</em></h1><p>구직자가 '관심 있어요'를 누르면 번호가 보여요.</p></div>
+    <div class="page-h"><h1><em>제안</em>·연락</h1><p>받은 제안에 답하고, 보낸 제안의 답을 확인해요.</p></div>
+    <h2 class="sec-h">받은 제안 <span style="color:var(--accent)">${S.offers.length}건</span></h2>
+    ${waiting ? `<p class="hint">답을 기다리는 제안이 ${waiting}건 있어요. '관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
+    ${S.offers.length ? S.offers.map(o => `<div class="offer">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${statusPill(o.status)}</div>
+      <strong>${esc(o.title)}</strong>
+      <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
+      ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
+      ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
+      ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">괜찮아요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
+      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`).join('')
+      : '<div class="empty">받은 제안이 없어요.<br>경력을 등록하면 구인자가 제안할 수 있어요.</div>'}
+    <h2 class="sec-h">보낸 제안 <span style="color:var(--accent)">${S.sent.length}건</span></h2>
     ${S.sent.length ? S.sent.map(o => `<div class="offer">
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.who)} · ${esc(o.field)}</span>${statusPill(o.status)}</div>
       <strong>${esc(o.title)}</strong>
       <p class="small">상대 경력: ${esc(o.talentTitle)}</p>
       ${o.status === 'accepted' && o.seekerPhone ? `<p><b>${esc(o.seekerName)}</b>님 <span class="phone-big" style="font-size:1.3rem;display:block">${esc(o.seekerPhone)}</span></p>
-        <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}구직자에게 전화하기</a>` : ''}
-      ${o.status === 'sent' ? '<p class="small">아직 답이 없어요. 구직자가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
-    </div>`).join('') : '<div class="empty">아직 보낸 제안이 없어요.</div>'}
-    <button class="btn ghost" data-act="refreshSent">새로고침</button>
+        <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}전화하기</a>` : ''}
+      ${o.status === 'sent' ? '<p class="small">아직 답이 없어요. 상대가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
+    </div>`).join('') : '<div class="empty">보낸 제안이 없어요.<br>인재 찾기에서 제안해 보세요.</div>'}
+    <button class="btn ghost" data-act="refreshContact">새로 확인하기</button>
   </main>${tabs('home')}`;
 };
 
-V.talentIntro = () => `${header()}
+/* 가입이 필요할 때만 나오는 화면 */
+V.auth = () => `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>봉사를 넘어, 경력이 소득이 되는 재취업 연결</p></div>
-    <div class="steps" aria-label="이용 순서">
-      <div><b>1. 경력 등록</b>구직자가 말로 입력</div><div><b>2. 인재 찾기</b>구인자가 검색</div><div><b>3. 제안·연락</b>수락하면 번호 공개</div>
-    </div>
-    <button class="card" data-act="joinStart" data-role="seeker"><div class="tx"><h2><em>일자리</em>를 찾아요</h2><p>내 경력을 등록하고 제안을 받아요.</p></div><span class="go">${ic('next')}</span></button>
-    <button class="card" data-act="joinStart" data-role="recruiter"><div class="tx"><h2><em>사람</em>을 구해요</h2><p>기관·가게에서 경력을 보고 일자리를 제안해요.</p></div><span class="go">${ic('next')}</span></button>
-    ${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">이미 가입했어요 · 로그인</button>` : '<p class="small">이미 가입하셨나요? 같은 휴대폰 번호로 인증하면 바로 들어가져요.</p>'}
-    <section class="box"><h2>개인정보는 이렇게 지켜요</h2>
-      <dl class="kv"><dt>구인자에게</dt><dd>이름 일부(김*수), 나이대, 경력만 보여요.</dd><dt>내 번호는</dt><dd>내가 '관심 있어요'를 누른 구인자에게만 보여요.</dd><dt>그만두기</dt><dd>내 수첩에서 탈퇴하면 모두 지워져요.</dd></dl></section>
-    <button class="btn ghost" data-act="nav" data-v="talentDemo">가입 없이 예시 화면 보기</button>
+    <div class="page-h"><h1>가입이 <em>필요해요</em></h1><p>경력 등록과 제안·연락은 가입한 분만 쓸 수 있어요.</p></div>
+    ${bigCard('data-act="joinStart"', 'user', '처음이에요<br><em>가입하기</em>', '휴대폰 번호와 비밀번호 4자리면 돼요')}
+    ${S.authMode === 'pin' ? bigCard('data-act="nav" data-v="login"', 'lock', '가입했어요<br><em>로그인</em>', '번호와 비밀번호로 들어가요') : ''}
   </main>${tabs('home')}`;
-
-V.talentDemo = () => {
-  const o = OFFER_EXAMPLES['교육·강의'];
-  return `${header()}
-  <main class="screen">
-    <div class="page-h"><h1>재능연결은행 <em>예시</em></h1><p>가입하면 이런 모습으로 쓰게 돼요.</p></div>
-    <div class="notice">아래는 예시 화면입니다. 실제 경력이나 제안이 아닙니다.</div>
-    <h2 class="sec-h">내 경력</h2>
-    <div class="talent"><span class="tag">교육·강의</span><strong>초등학교 교사 35년 <span class="small">(예시)</span></strong><p>학습 지도 · 독서 지도</p></div>
-    <h2 class="sec-h">받은 일자리 제안</h2>
-    <div class="offer"><span class="from">${o[1]}</span><strong>${o[0]} 제안</strong><div class="tags"><span class="tag pay">유급</span><span class="tag">${o[2]}</span></div></div>
-    <button class="btn primary big" data-act="joinStart" data-role="seeker">가입하고 시작하기</button>
-  </main>${tabs('home')}`;
-};
 
 /* ---- 가입 ---- */
+const JFIELDS = [{ k: 'name', id: 'j-name', ask: '이름을 말씀해 주세요' }, { k: 'birthYear', id: 'j-birth', ask: '태어난 해를 말씀해 주세요 (예: 천구백오십팔년)' }, { k: 'phone', id: 'j-phone', ask: '휴대폰 번호를 말씀해 주세요' }];
 V.join = () => {
-  const J = S.join, pin = S.authMode === 'pin', total = pin ? 2 : 3, rec = J.role === 'recruiter';
+  const J = S.join, pin = S.authMode === 'pin', total = pin ? 2 : 3, a = J.active || 0;
   const bar = `<div class="join-steps" aria-label="${total}단계 중 ${J.step}단계">${Array.from({ length: total }, (_, i) => `<i class="${i < J.step ? 'on' : ''}"></i>`).join('')}</div>`;
   const err = J.err ? `<p class="err" role="alert">${esc(J.err)}</p>` : '';
   if (J.step === 1) return `${header()}
   <main class="screen">${bar}
-    <div class="page-h"><h1>개인정보 <em>동의</em></h1><p>${rec ? '구인 회원' : '구직 회원'}으로 가입해요. 쓰는 정보와 쓰임새예요.</p></div>
+    <div class="page-h"><h1>개인정보 <em>동의</em></h1><p>재능연결은행에 쓰는 정보와 쓰임새예요.</p></div>
     <div class="consent">
       <dl>
-        ${rec ? `<dt>모으는 정보</dt><dd>기관·가게 이름, 담당자 이름, 휴대폰 번호, 보낸 제안</dd>
-        <dt>쓰는 곳</dt><dd>경력을 등록한 구직자에게 일자리를 제안하는 데만 써요.</dd>
-        <dt>구직자에게 보이는 것</dt><dd>기관·가게 이름, 내 휴대폰 번호, 제안 내용</dd>`
-        : `<dt>모으는 정보</dt><dd>이름, 휴대폰 번호, 태어난 해(선택), 직접 등록한 경력</dd>
-        <dt>쓰는 곳</dt><dd>구인자가 경력을 보고 제안을 보내고, 회원님이 제안을 확인하는 데만 써요.</dd>
-        <dt>구인자에게 보이는 것</dt><dd>이름 일부(예: 김*수), 나이대, 경력. 전화번호는 '관심 있어요'를 누른 구인자에게만 보여요.</dd>`}
+        <dt>모으는 정보</dt><dd>이름, 휴대폰 번호, 태어난 해(선택), 등록한 경력, 주고받은 제안</dd>
+        <dt>쓰는 곳</dt><dd>경력을 보고 일자리를 제안하고, 제안에 답하고 연락하는 데만 써요.</dd>
+        <dt>남에게 보이는 것</dt><dd>경력에는 이름 일부(김*수)와 나이대만 보여요. 내 번호는 내가 제안을 보낸 상대, 또는 내가 '관심 있어요'를 누른 상대에게만 보여요.</dd>
         <dt>보관 기간</dt><dd>탈퇴할 때까지. 탈퇴하면 바로 모두 지워요.</dd>
       </dl>
-      <p class="small">동의하지 않으셔도 일자리 검색은 그대로 쓸 수 있어요.</p>
     </div>
     <button class="check" role="checkbox" aria-checked="${!!J.consent}" data-act="consent"><span class="box2">${J.consent ? ic('check') : ''}</span>위 내용을 읽었고 동의합니다 (필수)</button>
     ${err}
     <button class="btn primary big" data-act="joinNext1" ${J.consent ? '' : 'disabled'}>다음</button>
   </main>${tabs('home')}`;
+  const ok = k => J[k] ? `<span class="ok">${ic('check')}</span>` : '';
   if (J.step === 2) return `${header()}
   <main class="screen">${bar}
-    <div class="page-h"><h1>${rec ? '구인 회원' : '구직 회원'} <em>정보</em></h1><p>${pin ? '휴대폰 번호와 숫자 4자리 비밀번호로 가입해요.' : '문자로 받은 인증번호로 본인을 확인해요.'}</p></div>
-    ${rec ? `<div class="field"><label for="j-org">기관·가게 이름</label><input id="j-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(J.org)}"></div>` : ''}
-    <div class="field"><label for="j-name">${rec ? '담당자 이름' : '이름'}</label><input id="j-name" autocomplete="name" value="${esc(J.name)}" maxlength="20"></div>
-    ${rec ? '' : `<div class="field"><label for="j-birth">태어난 해 <span class="small">(선택)</span></label><input id="j-birth" inputmode="numeric" placeholder="예: 1958" value="${esc(J.birthYear || '')}" maxlength="4"></div>`}
-    <div class="field"><label for="j-phone">휴대폰 번호</label><input id="j-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(J.phone)}" maxlength="13"></div>
+    <div class="page-h"><h1>가입 <em>정보</em></h1><p>마이크를 누르고 말씀하시거나, 글자로 적어 주세요.</p></div>
+    <div class="field ${a === 0 ? 'active' : ''}"><label for="j-name">이름 ${ok('name')}</label><input id="j-name" data-jk="name" autocomplete="name" value="${esc(J.name)}" maxlength="20"></div>
+    <div class="field ${a === 1 ? 'active' : ''}"><label for="j-birth">태어난 해 <span class="small">(선택)</span> ${ok('birthYear')}</label><input id="j-birth" data-jk="birthYear" inputmode="numeric" placeholder="예: 1958" value="${esc(J.birthYear || '')}" maxlength="4"></div>
+    <div class="field ${a === 2 ? 'active' : ''}"><label for="j-phone">휴대폰 번호 ${ok('phone')}</label><input id="j-phone" data-jk="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(J.phone)}" maxlength="13"></div>
+    <div class="mic-wrap">
+      <button class="mic" id="mic" data-act="micJoin" aria-label="말로 입력하기">${ic('mic')}</button>
+      <p class="mic-msg" id="mic-msg" aria-live="polite">마이크를 누르고 ${JFIELDS[a].ask}</p>
+      <p class="interim" id="interim"></p>
+    </div>
     ${pin ? `<div class="field"><label for="j-pin">비밀번호 (숫자 4자리)</label><input id="j-pin" class="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" value="${esc(J.pin || '')}"></div>
-    <div class="field"><label for="j-pin2">비밀번호 한 번 더</label><input id="j-pin2" class="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" value="${esc(J.pin2 || '')}"></div>` : ''}
+    <div class="field"><label for="j-pin2">비밀번호 한 번 더</label><input id="j-pin2" class="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" value="${esc(J.pin2 || '')}"></div>
+    <p class="small">${ic('lock')} 비밀번호는 옆 사람이 들을 수 있어 말 대신 숫자로 눌러 주세요.</p>` : ''}
     ${err}
     ${J.exists ? `<button class="btn line" data-act="nav" data-v="login">로그인하러 가기</button>` : ''}
     <button class="btn primary big" data-act="${pin ? 'signup' : 'sendCode'}" ${J.busy ? 'disabled' : ''}>${J.busy ? '잠시만요…' : pin ? '가입 완료' : '인증번호 받기'}</button>
@@ -612,7 +600,7 @@ function savedMini(sv) {
 V.my = () => {
   const r = S.resume, has = r.name || r.career;
   const confirmBox = (key, q, yes) => `<div class="confirm" role="alert"><b>${q}</b><div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="${yes}">${key}</button></div></div>`;
-  const canImport = S.me && !isRecruiter() && r.career;
+  const canImport = S.me && r.career;
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>내</em> 수첩</h1><p>찜한 일자리와 내 정보를 모아 두었어요.</p></div>
@@ -632,16 +620,15 @@ V.my = () => {
       <p class="small" style="margin-top:.6rem">간편 이력서와 찜한 일자리는 이 휴대폰에만 저장돼요.</p>
     </section>
 
-    <section class="box" aria-labelledby="m-member"><h2 id="m-member">재능연결은행 ${S.me ? (isRecruiter() ? '구인 회원' : '구직 회원') : '회원'}</h2>
-      ${S.me ? `<div class="member"><span class="av">${esc(S.me.name.slice(0, 1))}</span><div><b>${esc(S.me.name)}</b>${isRecruiter() ? ` <span class="tag">${esc(S.me.org)}</span>` : ''}<p class="small">${esc(S.me.phoneMasked)}${S.me.birthYear ? ' · ' + S.me.birthYear + '년생' : ''}</p></div></div>
+    <section class="box" aria-labelledby="m-member"><h2 id="m-member">재능연결은행 회원</h2>
+      ${S.me ? `<div class="member"><span class="av">${esc(S.me.name.slice(0, 1))}</span><div><b>${esc(S.me.name)}</b>${S.me.org ? ` <span class="tag">${esc(S.me.org)}</span>` : ''}<p class="small">${esc(S.me.phoneMasked)}${S.me.birthYear ? ' · ' + S.me.birthYear + '년생' : ''}</p></div></div>
         <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">
-          ${isRecruiter()
-            ? `<button class="btn line" data-act="nav" data-v="talent">${ic('award')}인재 찾기</button><button class="btn line" data-act="nav" data-v="sent">${ic('phone')}보낸 제안</button>`
-            : `<button class="btn line" data-act="nav" data-v="talent">${ic('award')}내 경력·받은 제안 보기</button>`}
+          <button class="btn line" data-act="nav" data-v="talent">${ic('award')}내 경력</button>
+          <button class="btn line" data-act="nav" data-v="contact">${ic('phone')}제안·연락</button>
           <button class="btn ghost" data-act="logout">${ic('logout')}로그아웃</button>
         </div>`
-      : `<p class="small" style="margin-bottom:.8rem">경력을 등록하거나(구직), 경력을 보고 일자리를 제안하려면(구인) 가입해 주세요.</p>
-         <div style="display:flex;flex-direction:column;gap:.5rem"><button class="btn primary" data-act="nav" data-v="talent">가입하기</button>${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">로그인</button>` : ''}</div>`}
+      : `<p class="small" style="margin-bottom:.8rem">경력 등록과 제안·연락은 가입 후 쓸 수 있어요.</p>
+         <div style="display:flex;flex-direction:column;gap:.5rem"><button class="btn primary" data-act="joinStart">가입하기</button>${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">로그인</button>` : ''}</div>`}
     </section>
 
     <section class="box" aria-labelledby="m-scale"><h2 id="m-scale">글자 크기</h2>
@@ -783,6 +770,33 @@ function parseAge(t) {
   if (m) return (sino[m[1]] * 10 + (m[2] ? sino[m[2]] : 0)) + '세';
   return t.trim();
 }
+/* 말한 숫자 → 숫자. "공일공 일이삼사" "010 1234" "천구백오십팔" 모두 처리 */
+const KDIGIT = { '공': 0, '영': 0, '빵': 0, '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '륙': 6, '칠': 7, '팔': 8, '구': 9 };
+const stripEnding = t => t.replace(/(이에요|이예요|입니다|이요|예요|이고요|이고|이랑|하고|에요|요)(?=\s|$|[.,!?])/g, ' ');
+function parsePhone(t) {
+  const d = stripEnding(t).replace(/[공영빵일이삼사오육륙칠팔구]/g, c => KDIGIT[c]).replace(/\D/g, '');
+  return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d;
+}
+function sinoNumber(t) {
+  // 천구백오십팔 → 1958, 오십팔 → 58
+  let total = 0, cur = 0, seen = false;
+  for (const c of t) {
+    if (c in KDIGIT) { cur = KDIGIT[c]; seen = true; }
+    else if (c === '천') { total += (cur || 1) * 1000; cur = 0; seen = true; }
+    else if (c === '백') { total += (cur || 1) * 100; cur = 0; seen = true; }
+    else if (c === '십') { total += (cur || 1) * 10; cur = 0; seen = true; }
+  }
+  return seen ? total + cur : null;
+}
+function parseBirthYear(t) {
+  const now = new Date().getFullYear();
+  const full = t.match(/(19|20)\d{2}/); if (full) return full[0];
+  const two = t.match(/(\d{2})\s*년/);
+  let n = two ? Number(two[1]) : sinoNumber(stripEnding(t).replace(/\s/g, '').replace(/년생?|년도|생|입니다|이에요|예요/g, ''));
+  if (n == null || isNaN(n)) return '';
+  if (n < 100) n += n > (now % 100) ? 1900 : 2000;
+  return n >= 1920 && n <= now ? String(n) : '';
+}
 function parseGender(t) { if (/여자|여성|여/.test(t)) return '여성'; if (/남자|남성|남/.test(t)) return '남성'; return ''; }
 function syncResumeInputs() { appEl.querySelectorAll('[data-k]').forEach(el => { S.resume[el.dataset.k] = el.value.trim(); }); }
 
@@ -791,37 +805,36 @@ const busy = {};
 async function once(key, fn) { if (busy[key]) return; busy[key] = true; try { await fn(); } catch (e) { toast(e.message); } finally { busy[key] = false; } }
 function loadMine() {
   return once('mine', async () => {
-    try {
-      const [t, o] = await Promise.all([api('GET', '/api/talents'), api('GET', '/api/offers')]);
-      S.talents = t.talents; S.offers = o.offers;
-    } catch (e) { S.talents = S.talents || []; S.offers = S.offers || []; if (!S.me) { S.talents = null; S.offers = null; } throw e; }
+    try { S.talents = (await api('GET', '/api/talents')).talents; }
+    catch (e) { S.talents = S.me ? (S.talents || []) : null; throw e; }
     finally { if (cur().v === 'talent') rerenderKeepScroll(); }
   });
 }
 function loadHire() {
   return once('hire', async () => {
     const q = new URLSearchParams(); if (S.hire.field) q.set('field', S.hire.field); if (S.hire.q) q.set('q', S.hire.q);
-    try {
-      const [r, sent] = await Promise.all([api('GET', '/api/talent-search?' + q), api('GET', '/api/offers/sent')]);
-      S.hire.list = r.talents; S.sent = sent.offers;
-    } catch (e) { S.hire.list = S.hire.list || []; throw e; }
-    finally { if (['talent', 'hire'].includes(cur().v)) rerenderKeepScroll(); }
+    try { S.hire.list = (await api('GET', '/api/talent-search?' + q)).talents; }
+    catch (e) { S.hire.list = S.hire.list || []; throw e; }
+    finally { if (cur().v === 'hire') rerenderKeepScroll(); }
   });
 }
-function loadSent() {
-  return once('sent', async () => {
-    try { S.sent = (await api('GET', '/api/offers/sent')).offers; }
-    catch (e) { S.sent = S.sent || []; throw e; }
-    finally { if (cur().v === 'sent') rerenderKeepScroll(); }
+function loadContact() {
+  return once('contact', async () => {
+    try { const [o, sent] = await Promise.all([api('GET', '/api/offers'), api('GET', '/api/offers/sent')]); S.offers = o.offers; S.sent = sent.offers; }
+    catch (e) { S.offers = S.offers || []; S.sent = S.sent || []; throw e; }
+    finally { if (['contact', 'talentHub'].includes(cur().v)) rerenderKeepScroll(); }
   });
 }
 function signedOut() { S.token = null; S.me = null; S.talents = null; S.offers = null; S.hire.list = null; S.sent = null; store.del('token'); }
 function signedIn(r) {
   S.token = r.token; store.set('token', r.token); S.me = r.member;
-  S.talents = null; S.offers = null; S.hire = { q: '', field: '', list: null }; S.sent = null; S.join = null; S.login = null;
-  toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? (r.member.role === 'recruiter' ? '이제 인재를 찾아보세요.' : '이제 경력을 등록해 보세요.') : '로그인했어요.');
-  S.stack = S.stack.filter(x => !['join', 'login', 'talentDemo', 'talentIntro', 'talent'].includes(x.v));
-  S.stack.push({ v: 'talent' });
+  S.talents = null; S.offers = null; S.sent = null; S.join = null; S.login = null;
+  toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? '이제 하려던 일을 이어서 해 보세요.' : '로그인했어요.');
+  // 가입·로그인 화면은 기록에서 지우고, 하려던 화면으로 이어 간다
+  S.stack = S.stack.filter(x => !['join', 'login', 'auth'].includes(x.v));
+  const next = S.authNext; S.authNext = null;
+  if (next) S.stack.push(next);
+  else if (cur().v !== 'talentHub') S.stack.push({ v: 'talentHub' });
   render(true); ensureGuard();
 }
 async function addTalent(text) {
@@ -832,11 +845,10 @@ async function addTalent(text) {
 function readJoinInputs() {
   const J = S.join; if (!J) return;
   const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
-  for (const [id, k] of [['j-org', 'org'], ['j-name', 'name'], ['j-birth', 'birthYear'], ['j-phone', 'phone'], ['j-code', 'code'], ['j-pin', 'pin'], ['j-pin2', 'pin2']]) if (v(id) !== null) J[k] = v(id);
+  for (const [id, k] of [['j-name', 'name'], ['j-birth', 'birthYear'], ['j-phone', 'phone'], ['j-code', 'code'], ['j-pin', 'pin'], ['j-pin2', 'pin2']]) if (v(id) !== null) J[k] = v(id);
 }
 function checkJoinInputs() {
   const J = S.join;
-  if (J.role === 'recruiter' && !J.org) return '기관이나 가게 이름을 입력해 주세요.';
   if (!J.name) return '이름을 입력해 주세요.';
   if (J.birthYear && !/^(19|20)\d{2}$/.test(J.birthYear)) return '태어난 해는 4자리로 적어 주세요. 예: 1958';
   if (!/^01[016789]\d{7,8}$/.test(String(J.phone).replace(/\D/g, ''))) return '휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678';
@@ -850,7 +862,7 @@ async function signup() {
   if (J.err) return rerenderKeepScroll();
   J.busy = true; rerenderKeepScroll();
   try {
-    signedIn(await api('POST', '/api/auth/signup', { role: J.role, org: J.org, name: J.name, phone: J.phone, pin: J.pin, birthYear: J.birthYear ? Number(J.birthYear) : null, consent: J.consent === true }));
+    signedIn(await api('POST', '/api/auth/signup', { name: J.name, phone: J.phone, pin: J.pin, birthYear: J.birthYear ? Number(J.birthYear) : null, consent: J.consent === true }));
   } catch (e) { J.busy = false; J.err = e.message; J.exists = e.code === 'ALREADY_MEMBER'; if (e.code === 'ALREADY_MEMBER' || e.code === 'WEAK_PIN') { J.pin = ''; J.pin2 = ''; } rerenderKeepScroll(); }
 }
 async function doLogin() {
@@ -876,7 +888,11 @@ async function sendCode() {
 }
 
 /* ---------- events ---------- */
-appEl.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (k) S.resume[k] = e.target.value; });
+appEl.addEventListener('input', e => {
+  const d = e.target.dataset || {};
+  if (d.k) S.resume[d.k] = e.target.value;
+  if (d.jk && S.join) S.join[d.jk] = e.target.value;
+});
 appEl.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, c = cur();
@@ -945,8 +961,27 @@ appEl.addEventListener('click', async e => {
 
     /* 재능연결은행 */
     case 'joinStart':
-      S.join = { step: 1, role: b.dataset.role === 'recruiter' ? 'recruiter' : 'seeker', consent: false, org: '', name: S.resume.name || '', birthYear: '', phone: '', code: '', pin: '', pin2: '', err: '', devCode: '' };
+      S.join = { step: 1, active: 0, consent: false, name: S.resume.name || '', birthYear: '', phone: '', code: '', pin: '', pin2: '', err: '', devCode: '' };
+      if (!S.authNext && cur().v !== 'auth') S.authNext = { v: 'talentHub' };
       go('join'); break;
+    case 'micJoin': {
+      readJoinInputs();
+      const J = S.join, idx = J.active || 0, f = JFIELDS[idx];
+      listen(text => {
+        let v = text, bad = '';
+        if (f.k === 'name') v = parseName(text);
+        else if (f.k === 'birthYear') { v = parseBirthYear(text); if (!v) bad = '"천구백오십팔년"이나 "오십팔년생"처럼 말씀해 주세요'; }
+        else if (f.k === 'phone') { v = parsePhone(text); if (!/^01\d{8,9}$/.test(v.replace(/-/g, ''))) bad = '번호를 다시 말씀해 주세요. 예: 공일공 일이삼사 오육칠팔'; }
+        if (bad) { const m = document.getElementById('mic-msg'); m.textContent = bad; m.classList.add('warn'); return; }
+        J[f.k] = v;
+        const nextIdx = JFIELDS.findIndex((x, i) => i > idx && !J[x.k]);
+        J.active = nextIdx >= 0 ? nextIdx : idx;
+        rerenderKeepScroll();
+        const m = document.getElementById('mic-msg');
+        if (m) m.textContent = nextIdx >= 0 ? `잘 들었어요. 이제 ${JFIELDS[nextIdx].ask}` : '잘 들었어요. 이제 비밀번호 4자리를 숫자로 눌러 주세요';
+        if (nextIdx < 0) { const pinEl = document.getElementById('j-pin'); if (pinEl) pinEl.focus(); }
+      });
+      break; }
     case 'consent': S.join.consent = !S.join.consent; S.join.err = ''; rerenderKeepScroll(); break;
     case 'joinNext1': S.join.step = 2; render(true); break;
     case 'signup': await signup(); break;
@@ -969,22 +1004,22 @@ appEl.addEventListener('click', async e => {
         toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 거절했어요', ans === 'accepted' ? '이제 구인자가 내 번호로 연락할 수 있어요.' : '구인자에게 번호는 보이지 않아요.');
       } catch (err) { b.disabled = false; toast(err.message); }
       break; }
-    case 'refreshMine': S.talents = null; S.offers = null; render(); break;
+    case 'refreshContact': S.offers = null; S.sent = null; render(); break;
     case 'hireField': S.hire.field = b.dataset.f; S.hire.list = null; render(); break;
     case 'hireSearch': S.hire.q = (document.getElementById('h-q').value || '').trim(); S.hire.list = null; render(); break;
     case 'offerNew': S.offerErr = ''; go('offerNew', { id: b.dataset.id }); break;
     case 'offerSend': {
       const g = id => (document.getElementById(id).value || '').trim();
-      const body = { talentId: b.dataset.id, title: g('o-title'), schedule: g('o-schedule'), pay: g('o-pay'), message: g('o-msg') };
-      if (!body.title) { S.offerErr = '어떤 일을 제안하는지 적어 주세요.'; rerenderKeepScroll(); document.getElementById('o-title').focus(); break; }
+      const body = { talentId: b.dataset.id, org: g('o-org'), title: g('o-title'), schedule: g('o-schedule'), pay: g('o-pay'), message: g('o-msg') };
+      if (!body.org) { S.offerErr = '기관이나 가게 이름을 적어 주세요.'; document.getElementById('o-org').focus(); appEl.querySelector('.err') ? appEl.querySelector('.err').textContent = S.offerErr : null; toast(S.offerErr); break; }
+      if (!body.title) { S.offerErr = '어떤 일을 제안하는지 적어 주세요.'; document.getElementById('o-title').focus(); toast(S.offerErr); break; }
       b.disabled = true;
       try {
         await api('POST', '/api/offers', body);
-        S.hire.list = null; S.sent = null; S.offerErr = '';
-        back(); toast('제안을 보냈어요', "구직자가 '관심 있어요'를 누르면 '보낸 제안'에서 번호를 볼 수 있어요.");
+        S.me.org = body.org; S.hire.list = null; S.sent = null; S.offerErr = '';
+        back(); toast('제안을 보냈어요', "상대가 '관심 있어요'를 누르면 '제안·연락'에서 번호를 볼 수 있어요.");
       } catch (err) { b.disabled = false; S.offerErr = err.message; rerenderKeepScroll(); }
       break; }
-    case 'refreshSent': S.sent = null; render(); break;
     case 'share':
       try { const r = await api('PATCH', '/api/me', { share: !S.me.share }); S.me = r.member; rerenderKeepScroll(); toast(S.me.share ? '구인자에게 경력을 보여줘요' : '구인자에게 경력을 숨겼어요'); }
       catch (err) { toast(err.message); }
@@ -1022,6 +1057,11 @@ appEl.addEventListener('click', async e => {
   }
 });
 appEl.addEventListener('focusin', e => {
+  const jk = e.target.dataset && e.target.dataset.jk;
+  if (jk && S.join) {
+    const idx = JFIELDS.findIndex(f => f.k === jk);
+    if (idx !== S.join.active) { S.join.active = idx; appEl.querySelectorAll('[data-jk]').forEach(el => el.closest('.field').classList.toggle('active', el.dataset.jk === jk)); const m = document.getElementById('mic-msg'); if (m) { m.classList.remove('warn'); m.textContent = '마이크를 누르고 ' + JFIELDS[idx].ask; } }
+  }
   const k = e.target.dataset && e.target.dataset.k, c = cur();
   if (k && c.v === 'resume') {
     const idx = RFIELDS.findIndex(f => f.k === k);
@@ -1063,7 +1103,6 @@ async function loadMe() {
   if (!S.token) return;
   try { S.me = (await api('GET', '/api/me')).member; } catch (e) { if (e.status === 401) signedOut(); }
   if (['home', 'my', 'talent'].includes(cur().v)) rerenderKeepScroll();
-  if (S.me && S.me.role === 'recruiter') loadSent().catch(() => {});
 }
 render();
 loadConfig();

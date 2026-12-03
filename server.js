@@ -89,10 +89,9 @@ function createApp(cfg) {
     store.save();
     return token;
   }
-  const roleOf = m => m.role === 'recruiter' ? 'recruiter' : 'seeker';
   const fmtPhone = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
   const whoOf = m => [maskName(m.name), ageGroup(m.birthYear)].filter(Boolean).join(' · ');
-  const publicMember = m => ({ id: m.id, role: roleOf(m), org: m.org || '', name: m.name, phoneMasked: m.phone.slice(0, 3) + '-****-' + m.phone.slice(-4), birthYear: m.birthYear || null, share: m.share, createdAt: m.createdAt });
+  const publicMember = m => ({ id: m.id, org: m.org || '', name: m.name, phoneMasked: m.phone.slice(0, 3) + '-****-' + m.phone.slice(-4), birthYear: m.birthYear || null, share: m.share, createdAt: m.createdAt });
   const maskName = n => n.length <= 1 ? n : n.length === 2 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n[n.length - 1];
   const ageGroup = y => { if (!y) return ''; const a = new Date(c.now()).getFullYear() - y; return a > 0 ? `${Math.floor(a / 10) * 10}대` : ''; };
 
@@ -113,16 +112,14 @@ function createApp(cfg) {
     'POST /api/auth/signup': (req, body) => {
       if (c.authMode !== 'pin') return [404, { error: 'NOT_FOUND' }];
       const phone = normPhone(body.phone), pin = String(body.pin || ''), name = str(body.name, 20), birthYear = Number(body.birthYear) || null, now = c.now();
-      const role = body.role === 'recruiter' ? 'recruiter' : 'seeker', org = str(body.org, 40);
       if (body.consent !== true) return [400, { error: 'CONSENT_REQUIRED', message: '개인정보 수집·이용에 동의해야 가입할 수 있어요.' }];
       if (!name) return [400, { error: 'NAME_REQUIRED', message: '이름을 입력해 주세요.' }];
-      if (role === 'recruiter' && !org) return [400, { error: 'ORG_REQUIRED', message: '기관이나 가게 이름을 입력해 주세요.' }];
       if (!validPhone(phone)) return [400, { error: 'BAD_PHONE', message: '휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678' }];
       if (!/^\d{4}$/.test(pin)) return [400, { error: 'BAD_PIN', message: '비밀번호는 숫자 4자리로 정해 주세요.' }];
       if (/^(\d)\1{3}$/.test(pin) || ['1234', '4321', '0123'].includes(pin)) return [400, { error: 'WEAK_PIN', message: '1111, 1234 처럼 쉬운 번호는 쓸 수 없어요. 다른 4자리를 정해 주세요.' }];
       if (birthYear && (birthYear < 1920 || birthYear > new Date(now).getFullYear())) return [400, { error: 'BAD_BIRTH', message: '태어난 해를 다시 확인해 주세요.' }];
       if (Object.values(db.members).some(m => m.phone === phone)) return [409, { error: 'ALREADY_MEMBER', message: '이미 가입된 번호예요. 로그인해 주세요.' }];
-      const member = { id: id(), role, org: role === 'recruiter' ? org : '', name, phone, birthYear: role === 'seeker' ? birthYear : null, share: role === 'seeker', pin: hashPin(pin), createdAt: new Date(now).toISOString(), consentAt: new Date(now).toISOString(), consentVersion: CONSENT_VERSION };
+      const member = { id: id(), org: str(body.org, 40), name, phone, birthYear, share: true, pin: hashPin(pin), createdAt: new Date(now).toISOString(), consentAt: new Date(now).toISOString(), consentVersion: CONSENT_VERSION };
       db.members[member.id] = member;
       return [200, { token: newSession(member), member: publicMember(member), isNew: true }];
     },
@@ -215,7 +212,6 @@ function createApp(cfg) {
     },
     'POST /api/talents': (req, body) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
-      if (roleOf(a.member) !== 'seeker') return [403, { error: 'SEEKER_ONLY', message: '경력 등록은 구직 회원만 할 수 있어요.' }];
       const text = str(body.text, 1000);
       if (text.length < 2) return [400, { error: 'EMPTY', message: '해 오신 일을 먼저 말씀하거나 적어 주세요.' }];
       if (Object.values(db.talents).filter(t => t.memberId === a.member.id).length >= 20) return [400, { error: 'LIMIT', message: '경력은 20개까지 등록할 수 있어요.' }];
@@ -249,25 +245,28 @@ function createApp(cfg) {
 
     /* 구인 회원: 재능 검색 → 제안 → 보낸 제안 (수락하면 구직자 번호 공개) */
     'GET /api/talent-search': (req, body, p, url) => {
-      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
-      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY', message: '인재 찾기는 구인 회원만 쓸 수 있어요.' }];
+      const a = auth(req); // 가입 없이도 둘러볼 수 있다 (이름 일부·나이대·경력만). 제안은 가입 후
+      const me = a ? a.member.id : null;
       const field = str(url.searchParams.get('field') || '', 20), q = str(url.searchParams.get('q') || '', 40);
       const list = Object.values(db.talents).filter(t => {
         const m = db.members[t.memberId];
-        return m && m.share && m.id !== a.member.id && (!field || t.field === field) && (!q || (t.text + ' ' + t.title + ' ' + t.field).includes(q));
+        return m && m.share && m.id !== me && (!field || t.field === field) && (!q || (t.text + ' ' + t.title + ' ' + t.field).includes(q));
       }).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 200).map(t => {
-        const mine = Object.values(db.offers).find(o => o.talentId === t.id && o.recruiterId === a.member.id);
+        const mine = me && Object.values(db.offers).find(o => o.talentId === t.id && o.recruiterId === me);
         return { talentId: t.id, who: whoOf(db.members[t.memberId]), field: t.field, title: t.title, note: t.note, text: t.text, createdAt: t.createdAt, myOffer: mine ? (mine.status || 'sent') : null };
       });
       return [200, { talents: list }];
     },
     'POST /api/offers': (req, body) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
-      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY', message: '제안은 구인 회원만 보낼 수 있어요.' }];
       const t = db.talents[str(body.talentId, 40)];
       if (!t || !db.members[t.memberId] || !db.members[t.memberId].share) return [404, { error: 'NOT_FOUND', message: '이 경력은 더 이상 볼 수 없어요.' }];
+      if (t.memberId === a.member.id) return [400, { error: 'OWN_TALENT', message: '내 경력에는 제안할 수 없어요.' }];
+      const org = str(body.org, 40) || a.member.org;
+      if (!org) return [400, { error: 'ORG_REQUIRED', message: '기관이나 가게 이름을 적어 주세요.' }];
+      a.member.org = org;
       if (Object.values(db.offers).some(o => o.talentId === t.id && o.recruiterId === a.member.id && (o.status || 'sent') === 'sent')) return [409, { error: 'ALREADY_SENT', message: '이미 이 분께 보낸 제안이 있어요. 답을 기다려 주세요.' }];
-      const o = { id: id(), memberId: t.memberId, talentId: t.id, recruiterId: a.member.id, org: a.member.org, title: str(body.title, 80), schedule: str(body.schedule, 60), pay: str(body.pay, 60),
+      const o = { id: id(), memberId: t.memberId, talentId: t.id, recruiterId: a.member.id, org, title: str(body.title, 80), schedule: str(body.schedule, 60), pay: str(body.pay, 60),
         message: str(body.message, 300), contact: fmtPhone(a.member.phone), paid: body.paid !== false, status: 'sent', createdAt: new Date(c.now()).toISOString() };
       if (!o.title) return [400, { error: 'MISSING', message: '어떤 일을 제안하는지 적어 주세요.' }];
       db.offers[o.id] = o; store.save();
@@ -275,7 +274,6 @@ function createApp(cfg) {
     },
     'GET /api/offers/sent': (req) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
-      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY' }];
       const list = Object.values(db.offers).filter(o => o.recruiterId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).map(o => {
         const m = db.members[o.memberId], t = db.talents[o.talentId] || {};
         const accepted = o.status === 'accepted' && m;

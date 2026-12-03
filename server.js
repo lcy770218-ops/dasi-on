@@ -566,6 +566,10 @@ if (require.main === module) {
     const port = Number(env.PORT || 8080);
     http.createServer(app.handler).listen(port, () => {
       console.log(`다시 ON 서버: http://localhost:${port}`);
+      if (!env.RENDER) {
+        const lan = Object.values(require('node:os').networkInterfaces()).flat().filter(n => n && n.family === 'IPv4' && !n.internal).map(n => `http://${n.address}:${port}`);
+        if (lan.length) console.log(`  같은 와이파이 휴대폰: ${lan.join(' , ')}  (화면만 됨 · 음성 입력은 https 주소 필요 → npm run demo)`);
+      }
       console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'Claude(' + app.polisher.model + ', effort ' + app.polisher.effort + ')' : app.polisher.mode === 'gemini' ? 'Gemini 무료(' + app.polisher.model + ')' : app.polisher.mode === 'local-ai' ? '내 컴퓨터 AI(Ollama ' + app.polisher.model + ')' : '무료 사전 교정'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
       console.log('  일자리 수집: ' + app.collector.status().all.map(x => `${x.name} ${x.hasKey ? '켜짐' : '(키 없음)'}`).join(' · '));
       const snap = app.collector.snapshot();

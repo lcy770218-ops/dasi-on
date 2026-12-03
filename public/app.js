@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.5.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.5.1'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -797,12 +797,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLayer()
 
 /* ---------- 음성 인식 ---------- */
 let rec = null;
+/* 휴대폰 브라우저는 https 주소(또는 이 컴퓨터 자신)에서만 마이크를 열어 준다.
+   http://192.168.… 처럼 와이파이 주소로 열면 마이크 허용 창이 뜨지 않고 바로 거절된다. */
+const VOICE_NEED_HTTPS = '음성 입력은 https 로 시작하는 주소에서만 돼요. 시연 주소(https://…)로 다시 열어 주세요.';
+const VOICE_ERR = {
+  'not-allowed': '마이크 사용이 허용되지 않았어요. 주소창 옆 자물쇠(또는 ⋮ > 설정 > 사이트 설정 > 마이크)에서 허용해 주세요.',
+  'service-not-allowed': '이 브라우저에서는 음성 인식을 쓸 수 없어요. 안드로이드는 크롬, 아이폰은 사파리로 열어 주세요.',
+  'audio-capture': '마이크를 찾지 못했어요. 다른 앱이 마이크를 쓰고 있으면 닫아 주세요.',
+  'no-speech': '말소리가 들리지 않았어요. 다시 눌러 주세요.',
+  'network': '음성 인식은 인터넷이 필요해요. 연결을 확인해 주세요.'
+};
+const voiceProblem = () => !(window.SpeechRecognition || window.webkitSpeechRecognition)
+  ? '이 브라우저에서는 음성 입력을 쓸 수 없어요. 안드로이드는 크롬, 아이폰은 사파리로 열어 주세요.'
+  : window.isSecureContext === false ? VOICE_NEED_HTTPS : '';
 function stopListening() { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } }
 function listen(onFinal) {
   const msg = document.getElementById('mic-msg'), interim = document.getElementById('interim'), mic = document.getElementById('mic');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fail = t => { msg.textContent = t; msg.classList.add('warn'); mic.classList.remove('on'); };
-  if (!SR) { fail('이 휴대폰에서는 음성 입력을 쓸 수 없어요. 글자로 입력해 주세요.'); return; }
+  const why = voiceProblem(); if (why) { fail(why); return; }
   if (rec) { stopListening(); mic.classList.remove('on'); msg.textContent = '듣기를 멈췄어요'; return; }
   try { rec = new SR(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); return; }
   rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
@@ -815,8 +828,8 @@ function listen(onFinal) {
     if (fin) { got = true; interim.textContent = ''; onFinal(fin.trim()); }
   };
   rec.onerror = e => {
-    const m = { 'not-allowed': '마이크 사용이 허용되지 않았어요. 휴대폰 설정에서 마이크를 허용하거나 글자로 입력해 주세요.', 'service-not-allowed': '마이크 사용이 허용되지 않았어요. 글자로 입력해 주세요.', 'no-speech': '말소리가 들리지 않았어요. 다시 눌러 주세요.', 'network': '인터넷 연결을 확인해 주세요.' };
-    fail(m[e.error] || '음성 입력을 하지 못했어요. 다시 눌러 주세요.'); rec = null;
+    if (e.error === 'aborted') { rec = null; return; }
+    fail(VOICE_ERR[e.error] || '음성 입력을 하지 못했어요. 다시 눌러 주세요.'); rec = null;
   };
   rec.onend = () => { mic.classList.remove('on'); if (!got && !msg.classList.contains('warn')) msg.textContent = '마이크를 다시 눌러 말씀해 주세요'; rec = null; };
   try { rec.start(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); rec = null; }
@@ -827,7 +840,7 @@ let fieldRec = null;
 function listenField(btn) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const el = document.getElementById(btn.dataset.target); if (!el) return;
-  if (!SR) { toast('이 휴대폰에서는 음성 입력을 쓸 수 없어요', '글자로 입력해 주세요.'); return; }
+  const why = voiceProblem(); if (why) { toast('음성 입력을 쓸 수 없어요', why); return; }
   if (fieldRec) { try { fieldRec.abort(); } catch (e) {} fieldRec = null; document.querySelectorAll('.mic-mini.on').forEach(x => x.classList.remove('on')); return; }
   stopListening();
   try { fieldRec = new SR(); } catch (e) { toast('음성 입력을 시작하지 못했어요', '글자로 입력해 주세요.'); return; }
@@ -840,7 +853,7 @@ function listenField(btn) {
     el.dispatchEvent(new Event('input', { bubbles: true }));
     clearToast();
   };
-  fieldRec.onerror = e => { toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 사용이 허용되지 않았어요' : e.error === 'no-speech' ? '말소리가 들리지 않았어요' : '음성 입력을 하지 못했어요', '다시 누르거나 글자로 입력해 주세요.'); };
+  fieldRec.onerror = e => { if (e.error !== 'aborted') toast('음성 입력을 하지 못했어요', VOICE_ERR[e.error] || '다시 누르거나 글자로 입력해 주세요.'); };
   fieldRec.onend = () => { btn.classList.remove('on'); fieldRec = null; };
   try { fieldRec.start(); } catch (e) { fieldRec = null; toast('음성 입력을 시작하지 못했어요'); }
 }

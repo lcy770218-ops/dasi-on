@@ -110,3 +110,20 @@ test('양산노인일자리창출지원센터 취업정보: 진행상황 열, �
   assert.equal(j.phone, '055-392-5651');                 // 공고에 번호가 없으면 센터 번호
   assert.equal(jobs[2].status, '모집마감');                // '마감' 열
 });
+
+test('센터 상세 표(실제 구조) → 근무지역·연령·급여·시간·지원방법, 양산시청 첨부 goDownload 주소', async () => {
+  const B = require('../lib/sources/board');
+  const P = B.pairsOf(fx('yangsansj-detail-table.html').toString());
+  assert.equal(P['모집직종'], '생산직'); assert.equal(P['근무지역'], '산막공단'); assert.equal(P['연령'], '60~62');
+  const list = '<table><tbody><tr><td>1</td><td><a href="/yss/work/w03_dtl.do?pNum=1568">생산직 모집</a></td><td>관리자</td><td>2026-12-03</td><td>모집중</td></tr></tbody></table>';
+  const fetchImpl = async url => { const b = String(url).includes('pNum') ? fx('yangsansj-detail-table.html') : Buffer.from(list); return { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+  const { jobs } = await B.createBoardSource({ id: 'yangsansj', name: '센터', lists: B.YANGSANSJ_LISTS, fetchImpl, defaults: { phone: '055-392-5651' } }).collect(new Date('2026-12-03T03:00:00Z'));
+  const j = jobs[0];
+  assert.equal(j.sourceId, '1568'); assert.equal(j.addr, '산막공단'); assert.equal(j.who, '만 60~62세');
+  assert.equal(j.pay, '시급 10,320원'); assert.equal(j.people, 1); assert.match(j.timeText, /06:00~15:00/);
+  assert.match(j.apply, /전화문의/); assert.ok(!/물금읍/.test(j.region || ''));   // 꼬리말 주소에 끌리지 않음
+  const d = Y.parseDetail(`<div class="bod_view"><div class="view_cont">본문</div><a href="#" onclick="goDownload('공고문.hwpx', '공고문_1.hwpx', '/ntishome/file/upload/ofr/ofr/20261202'); return false;" class="download"><span>공고문.hwpx</span></a></div>`, 'https://www.yangsan.go.kr/portal/saeol/gosi/view.do');
+  assert.equal(d.attachments.length, 1);
+  assert.match(d.attachments[0].url, /^https:\/\/eminwon\.yangsan\.go\.kr\/emwp\/jsp\/ofr\/FileDown\.jsp\?user_file_nm=/);
+  assert.ok(Y.NOISE_WORDS.test('2027년 양산시 산림사업의 관리업무대행자 모집 공고'));
+});

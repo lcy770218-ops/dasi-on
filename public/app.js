@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.2.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.3.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -35,6 +35,7 @@ const P = {
   coffee:'<path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
   sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
   arrowDown:'<path d="M12 4v15M6 13l6 6 6-6"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
@@ -412,14 +413,27 @@ V.hire = () => {
   if (H.list === null) { loadHire(); return loadingView('<em>인재</em> 찾기'); }
   return `${header()}
   <main class="screen">
-    <div class="page-h"><h1><em>인재</em> 찾기</h1><p>경력을 보고 일자리를 제안해 보세요.</p></div>
-    <div class="field"><label for="h-q">검색어 <span class="small">(예: 운전, 교사, 요리)</span></label>
-      <div style="display:flex;gap:.5rem"><input id="h-q" value="${esc(H.q)}" maxlength="40" enterkeyhint="search"><button class="btn primary" style="width:auto;flex:none;white-space:nowrap" data-act="hireSearch">찾기</button></div></div>
-    <div class="chips">
+    <div class="page-h"><h1><em>인재</em> 찾기</h1><p>찾는 분을 말로 하시거나 적어 주세요.</p></div>
+    <div class="mic-wrap" style="padding-top:0">
+      <button class="mic" id="mic" data-act="micHire" aria-label="말로 찾기">${ic('mic')}</button>
+      <p class="mic-msg" id="mic-msg" aria-live="polite">${H.parsing ? '말씀을 조건으로 정리하고 있어요…' : '마이크를 누르고 찾는 분을 말씀해 주세요'}</p>
+      <p class="interim" id="interim"></p>
+      <p class="small" style="text-align:center">예: "20년 넘게 운전한 60대 분 찾아줘"</p>
+    </div>
+    <div class="field"><label for="h-q">또는 글자로 <span class="small">(예: 조리 경력 10년 이상)</span></label>
+      <div class="with-mic"><input id="h-q" value="${esc(H.q)}" maxlength="100" enterkeyhint="search"><button class="btn primary" style="width:auto;flex:none;white-space:nowrap" data-act="hireSearch" ${H.parsing ? 'disabled' : ''}>찾기</button></div></div>
+    ${H.chips && H.chips.length ? `<section class="query-box" aria-label="검색 조건">
+      <b>${ic('sparkle')}${H.method && H.method !== 'rule' ? 'AI가 정리한 조건으로 찾았어요' : '이 조건으로 찾았어요'}</b>
+      <div class="qchips">${H.chips.map(c => `<button class="qchip" data-act="dropFilter" data-k="${esc(c.key)}" aria-label="${esc(c.label)} 조건 빼기">${esc(c.label)} <span aria-hidden="true">✕</span></button>`).join('')}</div>
+      ${(H.notes || []).map(n => `<p class="small">${ic('info')} ${esc(n)}</p>`).join('')}
+      <button class="btn ghost" style="min-height:2.6rem;font-size:.9rem" data-act="clearQuery">조건 모두 지우기</button>
+    </section>` : (H.notes || []).map(n => `<p class="hint">${esc(n)}</p>`).join('')}
+    ${H.showFields || H.field ? `<div class="chips">
       <button class="chip" data-act="hireField" data-f="" aria-pressed="${!H.field}">전체</button>
       ${FIELD_NAMES.map(f => `<button class="chip" data-act="hireField" data-f="${f}" aria-pressed="${H.field === f}">${f}</button>`).join('')}
-    </div>
-    <p class="count" aria-live="polite"><b>${H.list.length}</b>명의 경력</p>
+    </div>` : `<button class="more" data-act="showFields">분야로 고르기 (${FIELD_NAMES.length}개) ${ic('down')}</button>`}
+    <p class="count" id="hire-count" aria-live="polite"><b>${H.list.length}</b>명의 경력</p>
+    ${H.excluded && (H.excluded.noAge || H.excluded.noYears) ? `<p class="hint">${H.excluded.noAge ? `태어난 해를 적지 않은 ${H.excluded.noAge}명은 나이 조건에서 빠졌어요. ` : ''}${H.excluded.noYears ? `경력에 햇수가 없는 ${H.excluded.noYears}명은 경력 기간 조건에서 빠졌어요.` : ''}</p>` : ''}
     ${H.list.length ? H.list.map(t => `<div class="talent">
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="tag">${esc(t.field)}</span><span class="small">${esc(t.who)}</span></div>
       <strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
@@ -444,11 +458,11 @@ V.offerNew = p => {
   <main class="screen">
     <div class="page-h"><h1>일자리 <em>제안</em></h1><p>${esc(t.who)}님께 일자리를 제안해요.</p></div>
     <div class="talent"><span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong></div>
-    <div class="field"><label for="o-org">기관·가게 이름 (필수)</label><input id="o-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(S.me.org || '')}"></div>
-    <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행"></div>
-    <div class="field"><label for="o-schedule">근무 일정</label><input id="o-schedule" maxlength="60" placeholder="예: 주 3회 · 오전"></div>
-    <div class="field"><label for="o-pay">급여</label><input id="o-pay" maxlength="60" placeholder="예: 시급 12,000원"></div>
-    <div class="field"><label for="o-msg">하고 싶은 말</label><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea></div>
+    <div class="field"><label for="o-org">기관·가게 이름 (필수)</label><div class="with-mic"><input id="o-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(S.me.org || '')}">${micFor('o-org', 'text')}</div></div>
+    <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><div class="with-mic"><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행">${micFor('o-title', 'text')}</div></div>
+    <div class="field"><label for="o-schedule">근무 일정</label><div class="with-mic"><input id="o-schedule" maxlength="60" placeholder="예: 주 3회 · 오전">${micFor('o-schedule', 'text')}</div></div>
+    <div class="field"><label for="o-pay">급여</label><div class="with-mic"><input id="o-pay" maxlength="60" placeholder="예: 시급 12,000원">${micFor('o-pay', 'text')}</div></div>
+    <div class="field"><label for="o-msg">하고 싶은 말</label><div class="with-mic"><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea>${micFor('o-msg', 'append')}</div></div>
     <p class="hint">받는 분에게 기관·가게 이름과 내 번호가 보여요. 그분이 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
     ${err}
     <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">일자리 제안 보내기</button>
@@ -568,7 +582,7 @@ V.login = () => {
   return `${header()}
   <main class="screen">
     <div class="page-h"><h1><em>로그인</em></h1><p>가입할 때 쓴 휴대폰 번호와 비밀번호 4자리를 넣어 주세요.</p></div>
-    <div class="field"><label for="l-phone">휴대폰 번호</label><input id="l-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(L.phone)}" maxlength="13"></div>
+    <div class="field"><label for="l-phone">휴대폰 번호</label><div class="with-mic"><input id="l-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(L.phone)}" maxlength="13">${micFor('l-phone', 'phone')}</div></div>
     <div class="field"><label for="l-pin">비밀번호 (숫자 4자리)</label><input id="l-pin" class="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4"></div>
     ${L.err ? `<p class="err" role="alert">${esc(L.err)}</p>` : ''}
     <button class="btn primary big" data-act="login" ${L.busy ? 'disabled' : ''}>${L.busy ? '잠시만요…' : '로그인'}</button>
@@ -793,6 +807,29 @@ function listen(onFinal) {
   rec.onend = () => { mic.classList.remove('on'); if (!got && !msg.classList.contains('warn')) msg.textContent = '마이크를 다시 눌러 말씀해 주세요'; rec = null; };
   try { rec.start(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); rec = null; }
 }
+/* 입력칸 옆 작은 마이크: 말한 내용을 그 칸에 넣는다 (번호 칸은 숫자로 바꿔서) */
+const micFor = (id, mode) => `<button type="button" class="mic-mini" data-act="micField" data-target="${id}" data-mode="${mode || 'text'}" aria-label="말로 입력하기">${ic('mic')}</button>`;
+let fieldRec = null;
+function listenField(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const el = document.getElementById(btn.dataset.target); if (!el) return;
+  if (!SR) { toast('이 휴대폰에서는 음성 입력을 쓸 수 없어요', '글자로 입력해 주세요.'); return; }
+  if (fieldRec) { try { fieldRec.abort(); } catch (e) {} fieldRec = null; document.querySelectorAll('.mic-mini.on').forEach(x => x.classList.remove('on')); return; }
+  stopListening();
+  try { fieldRec = new SR(); } catch (e) { toast('음성 입력을 시작하지 못했어요', '글자로 입력해 주세요.'); return; }
+  fieldRec.lang = 'ko-KR'; fieldRec.interimResults = false; fieldRec.maxAlternatives = 1;
+  fieldRec.onstart = () => { btn.classList.add('on'); toast('듣고 있어요', '말씀이 끝나면 칸에 적혀요.'); };
+  fieldRec.onresult = e => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); if (!t) return;
+    const mode = btn.dataset.mode;
+    el.value = mode === 'phone' ? parsePhone(t) : mode === 'append' && el.value.trim() ? el.value.trim() + ' ' + t : t;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    clearToast();
+  };
+  fieldRec.onerror = e => { toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 사용이 허용되지 않았어요' : e.error === 'no-speech' ? '말소리가 들리지 않았어요' : '음성 입력을 하지 못했어요', '다시 누르거나 글자로 입력해 주세요.'); };
+  fieldRec.onend = () => { btn.classList.remove('on'); fieldRec = null; };
+  try { fieldRec.start(); } catch (e) { fieldRec = null; toast('음성 입력을 시작하지 못했어요'); }
+}
 function parseName(t) { return t.replace(/^(제\s*)?(이름은|성함은|이름|성함)\s*/, '').replace(/\s*(입니다|이에요|예요|이요|라고 합니다|이라고 합니다)[.\s!]*$/, '').replace(/[.\s]/g, ''); }
 function parseAge(t) {
   const d = t.match(/\d{2,3}/); if (d) return d[0] + '세';
@@ -847,11 +884,41 @@ function loadMine() {
 }
 function loadHire() {
   return once('hire', async () => {
-    const q = new URLSearchParams(); if (S.hire.field) q.set('field', S.hire.field); if (S.hire.q) q.set('q', S.hire.q);
-    try { S.hire.list = (await api('GET', '/api/talent-search?' + q)).talents; }
+    const q = new URLSearchParams(), F = S.hire.filters;
+    if (S.hire.field) q.set('field', S.hire.field);
+    if (F) {
+      if (F.keywords && F.keywords.length) q.set('kw', F.keywords.join(','));
+      for (const k of ['minYears', 'minAge', 'maxAge']) if (F[k] != null) q.set(k, F[k]);
+    }
+    try { const r = await api('GET', '/api/talent-search?' + q); S.hire.list = r.talents; S.hire.excluded = r.excluded || null; }
     catch (e) { S.hire.list = S.hire.list || []; throw e; }
-    finally { if (['hire', 'offerNew'].includes(cur().v)) rerenderKeepScroll(); }
+    finally {
+      if (['hire', 'offerNew'].includes(cur().v)) rerenderKeepScroll();
+      // 말로 찾은 뒤에는 조건과 결과가 보이게 화면을 옮긴다
+      if (S.hire.scrollToResults && cur().v === 'hire') { S.hire.scrollToResults = false; const qb = document.querySelector('.query-box') || document.getElementById('hire-count'); if (qb) qb.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    }
   });
+}
+/* 말(또는 글)로 찾기: 문장 → 서버가 AI/규칙으로 조건 정리 → 조건을 보여 주고 검색 */
+async function smartSearch(text) {
+  const H = S.hire; text = String(text || '').trim();
+  if (!text) { toast('찾는 분을 말씀하거나 적어 주세요'); return; }
+  H.q = text; H.parsing = true; rerenderKeepScroll();
+  try {
+    const r = await api('POST', '/api/talent-query', { text });
+    H.filters = r.filters; H.chips = r.chips; H.notes = r.notes; H.method = r.method;
+    if (!r.chips.length) toast('조건을 찾지 못했어요', '직업이나 경력을 넣어 다시 말씀해 주세요. 예: 운전 20년');
+  } catch (e) { toast(e.message); }
+  H.parsing = false; H.list = null; H.scrollToResults = true; render();
+}
+function dropFilter(key) {
+  const H = S.hire, F = H.filters; if (!F) return;
+  if (key.startsWith('kw:')) F.keywords = F.keywords.filter(k => k !== key.slice(3));
+  else if (key === 'age') { F.minAge = null; F.maxAge = null; }
+  else F[key] = null;
+  H.chips = H.chips.filter(c => c.key !== key);
+  if (!H.chips.length) { H.filters = null; H.q = ''; }
+  H.list = null; render();
 }
 function loadContact() {
   return once('contact', async () => {
@@ -1052,7 +1119,12 @@ appEl.addEventListener('click', async e => {
       break;
     case 'refreshContact': S.offers = null; S.sent = null; render(); break;
     case 'hireField': S.hire.field = b.dataset.f; S.hire.list = null; render(); break;
-    case 'hireSearch': S.hire.q = (document.getElementById('h-q').value || '').trim(); S.hire.list = null; render(); break;
+    case 'hireSearch': await smartSearch(document.getElementById('h-q').value); break;
+    case 'micHire': listen(text => { const el = document.getElementById('h-q'); if (el) el.value = text; smartSearch(text); }); break;
+    case 'dropFilter': dropFilter(b.dataset.k); break;
+    case 'showFields': S.hire.showFields = true; rerenderKeepScroll(); break;
+    case 'clearQuery': S.hire.filters = null; S.hire.chips = []; S.hire.notes = []; S.hire.q = ''; S.hire.list = null; render(); break;
+    case 'micField': listenField(b); break;
     case 'offerNew': {
       const t = (S.hire.list || []).find(x => x.talentId === b.dataset.id);
       if (t && t.mine) { toast('본인 경력에는 일자리 제안을 할 수 없어요', '다른 분의 경력에 제안해 주세요.'); break; }

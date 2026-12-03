@@ -341,3 +341,17 @@ a.btn{text-decoration:none}
 
 [hidden]{display:none!important}
 .toast{cursor:pointer}
+
+/* ---- v6: 입력칸 마이크 · 말로 인재 찾기 ---- */
+.with-mic{display:flex;gap:.5rem;align-items:flex-start}
+.with-mic>input,.with-mic>textarea{flex:1;min-width:0}
+.mic-mini{flex:none;width:3.4rem;height:3.4rem;border-radius:14px;background:var(--tint);color:var(--accent-ink);border:2px solid var(--accent);display:grid;place-items:center}
+.mic-mini svg{width:1.5rem;height:1.5rem}
+.mic-mini.on{background:var(--accent);color:#fff;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.query-box{background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.query-box b{display:flex;align-items:center;gap:.4rem;color:var(--accent-ink)}
+.qchips{display:flex;flex-wrap:wrap;gap:.45rem}
+.qchip{background:var(--tint);color:var(--accent-ink);border:2px solid var(--accent);border-radius:99px;padding:.35rem .8rem;font-weight:800;font-size:1rem;min-height:2.6rem}
+.qchip span{margin-left:.2rem;opacity:.7}
+.query-box,#hire-count{scroll-margin-top:5.5rem}

@@ -17,6 +17,7 @@ const { fileStorage, supabaseStorage, memoryStorage } = require('./lib/storage')
 const { createSms } = require('./lib/sms');
 const { createPolisher } = require('./lib/polish');
 const { loadEnv } = require('./lib/env');
+const { createQueryParser, talentYears } = require('./lib/query');
 
 
 const CONSENT_VERSION = '2026-11-v1';
@@ -32,6 +33,11 @@ function createApp(cfg) {
   const collector = c.collector || createCollector({ key: c.apiKey, keyword: c.regionKeyword || '양산', storage, log: c.log });
   const polisher = c.polisher || createPolisher({ apiKey: c.anthropicKey, model: c.polishModel, effort: c.polishEffort, geminiKey: c.geminiKey, geminiModels: c.geminiModels, ollamaUrl: c.ollamaUrl, ollamaModel: c.ollamaModel, log: c.log });
   const polishUse = new Map(); // memberId → { day, n } 하루 사용 횟수 (API 비용 보호)
+  const parseQuery = createQueryParser(polisher, c.log);
+  const queryUse = new Map();   // ip → { day, n } 말로 인재 찾기 (가입 없이도 쓰므로 주소별 제한)
+  const ageOf = m => m && m.birthYear ? new Date(c.now()).getFullYear() - m.birthYear : null;
+  // "조리사"로 찾아도 "조리 20년"이 나오게: 낱말 그대로 또는 끝의 사·원·자·공·님을 뗀 줄기
+  const kwMatch = (hay, k) => hay.includes(k) || (k.length >= 3 && /[사원자공님]$/.test(k) && hay.includes(k.slice(0, -1)));
   const ready = Promise.all([store.init(), collector.init ? collector.init() : null]).then(() => {
     // 예전 재능 분야 이름(교육·강의 등)을 일자리 업종과 같은 이름으로
     let changed = 0;
@@ -298,16 +304,47 @@ function createApp(cfg) {
     'GET /api/talent-search': (req, body, p, url) => {
       const a = auth(req); // 가입 없이도 둘러볼 수 있다 (이름 일부·나이대·경력만). 제안은 가입 후
       const me = a ? a.member.id : null;
-      const field = str(url.searchParams.get('field') || '', 20), q = str(url.searchParams.get('q') || '', 40);
-      const list = Object.values(db.talents).filter(t => {
+      const sp = url.searchParams, numq = k => { const n = parseInt(sp.get(k), 10); return Number.isFinite(n) ? n : null; };
+      const field = str(sp.get('field') || '', 20), q = str(sp.get('q') || '', 40);
+      const kws = str(sp.get('kw') || '', 100).split(',').map(x => x.trim()).filter(Boolean).slice(0, 5);
+      const minYears = numq('minYears'), minAge = numq('minAge'), maxAge = numq('maxAge');
+      const excluded = { noAge: 0, noYears: 0 };
+      const rows = [];
+      for (const t of Object.values(db.talents)) {
         const m = db.members[t.memberId];
-        return m && (m.share || m.id === me) && (!field || t.field === field) && (!q || (t.text + ' ' + t.title + ' ' + t.field).includes(q));
-      }).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 200).map(t => {
+        if (!m || !(m.share || m.id === me)) continue;
+        if (field && t.field !== field) continue;
+        const hay = t.text + ' ' + t.title + ' ' + t.field;
+        if (q && !hay.includes(q)) continue;
+        const score = kws.filter(k => kwMatch(hay, k)).length;
+        if (kws.length && !score) continue;
+        if (minYears != null) { const y = talentYears(t); if (y == null) { excluded.noYears++; continue; } if (y < minYears) continue; }
+        if (minAge != null || maxAge != null) {
+          const age = ageOf(m);
+          if (age == null) { excluded.noAge++; continue; }
+          if ((minAge != null && age < minAge) || (maxAge != null && age > maxAge)) continue;
+        }
+        rows.push({ t, m, score });
+      }
+      const list = rows.sort((x, y) => y.score - x.score || y.t.createdAt.localeCompare(x.t.createdAt)).slice(0, 200).map(({ t }) => {
         const mine = me && Object.values(db.offers).find(o => o.talentId === t.id && o.recruiterId === me);
-        return { talentId: t.id, who: whoOf(db.members[t.memberId]), field: t.field, title: t.title, note: t.note, text: t.text, createdAt: t.createdAt, myOffer: mine ? (mine.status || 'sent') : null, mine: t.memberId === me };
+        return { talentId: t.id, who: whoOf(db.members[t.memberId]), field: t.field, title: t.title, note: t.note, text: t.text, createdAt: t.createdAt, years: talentYears(t), myOffer: mine ? (mine.status || 'sent') : null, mine: t.memberId === me };
       });
-      return [200, { talents: list }];
+      return [200, { talents: list, excluded }];
     },
+
+    /* 말로 인재 찾기: 말한 문장 → 검색 조건 (AI 또는 규칙). 가입 없이도 쓰므로 주소별 하루 40번 */
+    'POST /api/talent-query': async (req, body) => {
+      const text = str(body.text, 300);
+      if (text.length < 1) return [400, { error: 'EMPTY', message: '찾고 싶은 분을 말씀하거나 적어 주세요.' }];
+      const ip = (req.socket && req.socket.remoteAddress) || 'x', day = new Date(c.now() + 9 * 3600e3).toISOString().slice(0, 10);
+      const u = queryUse.get(ip) || { day, n: 0 };
+      if (u.day !== day) { u.day = day; u.n = 0; }
+      u.n++; queryUse.set(ip, u);
+      const r = u.n > 40 ? Object.assign(await createQueryParser(null)(text), { limited: true }) : await parseQuery(text);
+      return [200, r];
+    },
+
     'POST /api/offers': (req, body) => {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
       const t = db.talents[str(body.talentId, 40)];

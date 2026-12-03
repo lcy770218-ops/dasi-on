@@ -273,3 +273,29 @@ test('사양한 받은 제안 지우기, 관리자 비밀번호 다시 정하기
   assert.equal((await s.call('GET', '/api/config')).body.version, require('../package.json').version);
   await s.close();
 });
+
+test('말로 인재 찾기: 조건 정리(성별 제외 안내) → 키워드·경력 햇수·나이로 검색', async () => {
+  const s = await start();
+  const mk = async (name, phone, birthYear, text) => {
+    const tok = (await s.call('POST', '/api/auth/signup', { name, phone, birthYear, pin: '5827', consent: true })).body.token;
+    await s.call('POST', '/api/talents', { text }, tok); return tok;
+  };
+  await mk('김영수', '010-1111-0001', 1958, '시내버스 운전 30년 · 무사고 표창');
+  await mk('이철수', '010-1111-0002', 1990, '택배 운전 5년');
+  await mk('박영희', '010-1111-0003', null, '관광버스 운전 25년');          // 태어난 해 없음
+  await mk('최민수', '010-1111-0004', 1960, '식당 주방 조리 20년');
+  const q = (await s.call('POST', '/api/talent-query', { text: '이십년 정도 운전한 경력있는 사십세 이상의 남자를 찾아줘' })).body;
+  assert.deepEqual(q.filters.keywords, ['운전']);
+  assert.equal(q.filters.minYears, 20); assert.equal(q.filters.minAge, 40);
+  assert.deepEqual(q.chips.map(c => c.label), ['운전', '경력 20년 이상', '40세 이상']);
+  assert.match(q.notes[0], /성별/);
+  const r = (await s.call('GET', '/api/talent-search?kw=' + encodeURIComponent('운전') + '&minYears=20&minAge=40')).body;
+  assert.deepEqual(r.talents.map(t => t.title), ['시내버스 운전 30년 · 무사고 표창']); // 5년차·나이 모름 제외
+  assert.equal(r.excluded.noAge, 1);
+  // "조리사"로 찾아도 "조리"가 나옴
+  assert.equal((await s.call('GET', '/api/talent-search?kw=' + encodeURIComponent('조리사'))).body.talents.length, 1);
+  // 여러 낱말: 하나만 맞아도 나오고, 많이 맞는 순서
+  const multi = (await s.call('GET', '/api/talent-search?kw=' + encodeURIComponent('버스,운전'))).body.talents.map(t => t.title);
+  assert.equal(multi.length, 3); assert.ok(!multi[2].includes('버스'));
+  await s.close();
+});

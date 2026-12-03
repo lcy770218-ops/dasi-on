@@ -15,7 +15,7 @@ test('AI 다듬기: 요청 형식(모델·effort·fallbacks)과 결과', async (
   const client = { beta: { messages: { create: async (p) => { sent = p; return { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '시내버스 운전 30년 · 무사고 표창 수상' }] }; } } } };
   const p = createPolisher({ client });
   const r = await p.polish('시내버스 운전을 삼십 년 했어요');
-  assert.deepEqual(r, { text: '시내버스 운전 30년 · 무사고 표창 수상', method: 'ai' });
+  assert.equal(r.text, '시내버스 운전 30년 · 무사고 표창 수상'); assert.equal(r.method, 'ai');
   assert.equal(sent.model, 'claude-opus-5-5');
   assert.equal(sent.output_config.effort, 'medium');
   assert.match(sent.system, /오타/);

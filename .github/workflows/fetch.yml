@@ -1,0 +1,39 @@
+# 새 출처 찾기용: 주어진 주소들을 GitHub 에서 받아 'fetch-data' 브랜치에 저장한다 (한국 사이트 구조 확인용).
+# Actions 탭 > fetch > Run workflow > urls 칸에 주소를 띄어쓰기로 구분해 넣는다.
+name: fetch
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "받을 주소들 (띄어쓰기로 구분)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 받기
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          mkdir -p out && cd out
+          i=0
+          for u in $URLS; do
+            i=$((i+1))
+            code=$(curl -sL -m 30 -A "Mozilla/5.0 (compatible; DasiON/2.7; school research demo)" -o "page-$i.html" -w "%{http_code} %{url_effective}" "$u" || echo "000 $u")
+            echo "$i $code  ← $u" >> index.txt
+          done
+          cat index.txt
+      - name: fetch-data 브랜치에 저장
+        run: |
+          cd out
+          git init -q -b fetch-data
+          git config user.name "dasi-on-bot"
+          git config user.email "dasi-on-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "fetch $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:fetch-data

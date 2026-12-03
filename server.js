@@ -44,7 +44,7 @@ function createApp(cfg) {
   const db = store.db;
   const sms = c.sms || createSms({ webhookUrl: c.smsWebhookUrl, webhookToken: c.smsWebhookToken, production: c.production && c.authMode === 'sms', log: c.log });
   const collector = c.collector || createCollector({ key: c.apiKey, keyword: c.regionKeyword || '양산', storage, log: c.log });
-  const polisher = c.polisher || createPolisher({ apiKey: c.anthropicKey, model: c.polishModel, log: c.log });
+  const polisher = c.polisher || createPolisher({ apiKey: c.anthropicKey, model: c.polishModel, effort: c.polishEffort, log: c.log });
   const polishUse = new Map(); // memberId → { day, n } 하루 사용 횟수 (API 비용 보호)
   const ready = Promise.all([store.init(), collector.init ? collector.init() : null]);
   const secret = c.secret || crypto.randomBytes(32).toString('hex');
@@ -428,13 +428,14 @@ if (require.main === module) {
     smsWebhookUrl: env.SMS_WEBHOOK_URL,
     smsWebhookToken: env.SMS_WEBHOOK_TOKEN,
     anthropicKey: env.ANTHROPIC_API_KEY,
-    polishModel: env.POLISH_MODEL
+    polishModel: env.POLISH_MODEL,
+    polishEffort: env.POLISH_EFFORT
   });
   app.ready.then(() => {
     const port = Number(env.PORT || 8080);
     http.createServer(app.handler).listen(port, () => {
       console.log(`다시 ON 서버: http://localhost:${port}`);
-      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'AI(' + app.polisher.model + ')' : '규칙 기반 (ANTHROPIC_API_KEY 없음)'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
+      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 자동 다듬기: ${app.polisher.mode === 'ai' ? 'AI(' + app.polisher.model + ', effort ' + app.polisher.effort + ')' : '규칙 기반 (ANTHROPIC_API_KEY 없음)'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
       const snap = app.collector.snapshot();
       if (snap) console.log(`  저장된 공고 ${snap.jobs.length}건 (${snap.updatedAt} 기준)`);
     });

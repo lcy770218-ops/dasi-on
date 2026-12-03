@@ -17,7 +17,8 @@ test('AI 다듬기: 요청 형식(모델·effort·fallbacks)과 결과', async (
   const r = await p.polish('시내버스 운전을 삼십 년 했어요');
   assert.deepEqual(r, { text: '시내버스 운전 30년 · 무사고 표창 수상', method: 'ai' });
   assert.equal(sent.model, 'claude-opus-5-5');
-  assert.equal(sent.output_config.effort, 'low');
+  assert.equal(sent.output_config.effort, 'medium');
+  assert.match(sent.system, /오타/);
   assert.equal(sent.fallbacks, 'default');
   assert.deepEqual(sent.betas, ['server-side-fallback-2026-07-01']);
   assert.equal(sent.thinking, undefined); // Opus 5.5 는 thinking 을 끌 수 없으므로 보내지 않음

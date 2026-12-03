@@ -568,7 +568,8 @@ V.talentAdd = () => {
     <button class="btn line big" data-act="polish" ${P.busy ? 'disabled' : ''}>${ic('sparkle')}${P.busy ? '다듬는 중이에요…' : P.text ? '다시 다듬기' : '자동 다듬기'}</button>
     <div class="flow-arrow" aria-hidden="true">${ic('arrowDown')}</div>
     ${P.text ? `<section class="polished" aria-live="polite">
-      <span class="lbl">${ic('check')}${P.method === 'ai' ? 'AI가 다듬었어요' : '자동으로 정리했어요'}</span>
+      <span class="lbl">${ic('check')}${P.method === 'ai' ? 'AI가 다듬었어요' : '간단히 정리했어요 (AI 아님)'}</span>
+      ${P.method === 'ai' ? '' : '<p class="small">지금은 군말과 숫자만 정리해요. 오타는 직접 고쳐 주세요.</p>'}
       <textarea id="t-polished" maxlength="1000" aria-label="다듬은 경력">${esc(P.text)}</textarea>
       <p class="small">내용이 맞는지 확인하고, 틀린 곳은 바로 고쳐 주세요.</p>
       <button class="btn ghost" data-act="unpolish">다듬기 전으로 되돌리기</button>

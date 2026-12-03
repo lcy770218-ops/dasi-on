@@ -1,0 +1,421 @@
+'use strict';
+/*
+ * 다시 ON 서버 (Node 20+, 외부 패키지 없음)
+ *  - public/ 의 앱(PWA) 파일 제공
+ *  - /api/jobs        노인일자리 공공데이터 (양산) — 회원가입 없이 누구나
+ *  - /api/auth/*      재능연결은행 가입·로그인 (휴대폰 인증)
+ *  - /api/me, /api/talents, /api/offers   가입 회원 전용
+ *  - /api/admin/*     구인 기관용 (ADMIN_TOKEN)
+ */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { createCollector } = require('./lib/senuri');
+const { createStore } = require('./lib/store');
+const { fileStorage, supabaseStorage, memoryStorage } = require('./lib/storage');
+const { createSms } = require('./lib/sms');
+
+function loadEnv(file) {
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
+const CONSENT_VERSION = '2026-11-v1';
+const FIELDS = [
+  ['교육·강의', ['교사', '선생', '강의', '강사', '학원', '교육', '교수', '과외']],
+  ['운전·운송', ['운전', '버스', '택시', '트럭', '기사', '화물', '배송', '운송']],
+  ['사무·회계', ['회계', '경리', '사무', '은행', '공무원', '행정', '총무', '세무']],
+  ['기술·수리', ['전기', '수리', '목수', '기계', '용접', '배관', '정비', '건축', '설비', '공장']],
+  ['요리·조리', ['요리', '조리', '식당', '급식', '주방', '반찬', '제과', '제빵']],
+  ['돌봄·상담', ['간호', '요양', '돌봄', '상담', '복지', '보육', '간병']],
+  ['농업·원예', ['농사', '농업', '원예', '조경', '과수', '텃밭', '화훼']]
+];
+const classifyTalent = t => (FIELDS.find(([, kw]) => kw.some(k => t.includes(k))) || ['기타'])[0];
+
+function createApp(cfg) {
+  const c = Object.assign({ publicDir: path.join(__dirname, 'public'), production: false, log: console.log, now: () => Date.now(), authMode: 'pin' }, cfg);
+  const storage = c.storage || (c.dataDir ? fileStorage(c.dataDir) : memoryStorage());
+  const store = createStore(storage, c.log);
+  const db = store.db;
+  const sms = c.sms || createSms({ webhookUrl: c.smsWebhookUrl, webhookToken: c.smsWebhookToken, production: c.production && c.authMode === 'sms', log: c.log });
+  const collector = c.collector || createCollector({ key: c.apiKey, keyword: c.regionKeyword || '양산', storage, log: c.log });
+  const ready = Promise.all([store.init(), collector.init ? collector.init() : null]);
+  const secret = c.secret || crypto.randomBytes(32).toString('hex');
+  const sha = s => crypto.createHash('sha256').update(secret + ':' + s).digest('hex');
+  const id = () => crypto.randomBytes(9).toString('base64url');
+
+  /* ---------- helpers ---------- */
+  function send(res, status, body, headers) {
+    const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+    res.writeHead(status, Object.assign({
+      'content-type': typeof body === 'object' && !Buffer.isBuffer(body) ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8',
+      'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'cache-control': 'no-store'
+    }, headers));
+    res.end(data);
+  }
+  const fail = (res, status, code, message) => send(res, status, { error: code, message });
+  function readBody(req, limit = 32 * 1024) {
+    return new Promise((resolve, reject) => {
+      let size = 0; const chunks = [];
+      req.on('data', ch => { size += ch.length; if (size > limit) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else chunks.push(ch); });
+      req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('bad json'), { status: 400 })); } });
+      req.on('error', reject);
+    });
+  }
+  const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+  const normPhone = p => String(p || '').replace(/\D/g, '');
+  const validPhone = p => /^01[016789]\d{7,8}$/.test(p);
+  function auth(req) {
+    const m = (req.headers.authorization || '').match(/^Bearer\s+(\S+)$/);
+    if (!m) return null;
+    const s = db.sessions[sha('s:' + m[1])];
+    if (!s || s.expiresAt < c.now()) return null;
+    const member = db.members[s.memberId];
+    return member ? { member, sessionKey: sha('s:' + m[1]) } : null;
+  }
+  function hashPin(pin) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(pin, salt, 32).toString('hex'); }
+  function checkPin(pin, stored) {
+    const [salt, hex] = String(stored).split(':');
+    if (!salt || !hex || !/^\d{4}$/.test(pin)) return false;
+    return crypto.timingSafeEqual(Buffer.from(hex, 'hex'), crypto.scryptSync(pin, salt, 32));
+  }
+  function newSession(member) {
+    const token = crypto.randomBytes(32).toString('base64url'), now = c.now();
+    db.sessions[sha('s:' + token)] = { memberId: member.id, createdAt: now, expiresAt: now + 180 * 864e5 };
+    store.save();
+    return token;
+  }
+  const roleOf = m => m.role === 'recruiter' ? 'recruiter' : 'seeker';
+  const fmtPhone = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
+  const whoOf = m => [maskName(m.name), ageGroup(m.birthYear)].filter(Boolean).join(' · ');
+  const publicMember = m => ({ id: m.id, role: roleOf(m), org: m.org || '', name: m.name, phoneMasked: m.phone.slice(0, 3) + '-****-' + m.phone.slice(-4), birthYear: m.birthYear || null, share: m.share, createdAt: m.createdAt });
+  const maskName = n => n.length <= 1 ? n : n.length === 2 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n[n.length - 1];
+  const ageGroup = y => { if (!y) return ''; const a = new Date(c.now()).getFullYear() - y; return a > 0 ? `${Math.floor(a / 10) * 10}대` : ''; };
+
+  /* ---------- routes ---------- */
+  const routes = {
+    'GET /api/health': () => [200, { ok: true }],
+
+    'GET /api/jobs': () => {
+      const snap = collector.snapshot();
+      if (snap && snap.jobs) return [200, { source: 'live', updatedAt: snap.updatedAt, jobs: snap.jobs, region: c.regionKeyword || '양산' }];
+      const err = collector.error();
+      return [200, { source: 'none', reason: !collector.hasKey() ? 'NO_KEY' : err ? (err.code || 'ERROR') : 'LOADING', jobs: [] }];
+    },
+
+    'GET /api/config': () => [200, { authMode: c.authMode, smsMode: c.authMode === 'sms' ? sms.mode : null, consentVersion: CONSENT_VERSION }],
+
+    /* 가입 방식 1 (기본, 시연용): 휴대폰 번호 + 숫자 4자리 비밀번호. 문자 인증 없음 */
+    'POST /api/auth/signup': (req, body) => {
+      if (c.authMode !== 'pin') return [404, { error: 'NOT_FOUND' }];
+      const phone = normPhone(body.phone), pin = String(body.pin || ''), name = str(body.name, 20), birthYear = Number(body.birthYear) || null, now = c.now();
+      const role = body.role === 'recruiter' ? 'recruiter' : 'seeker', org = str(body.org, 40);
+      if (body.consent !== true) return [400, { error: 'CONSENT_REQUIRED', message: '개인정보 수집·이용에 동의해야 가입할 수 있어요.' }];
+      if (!name) return [400, { error: 'NAME_REQUIRED', message: '이름을 입력해 주세요.' }];
+      if (role === 'recruiter' && !org) return [400, { error: 'ORG_REQUIRED', message: '기관이나 가게 이름을 입력해 주세요.' }];
+      if (!validPhone(phone)) return [400, { error: 'BAD_PHONE', message: '휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678' }];
+      if (!/^\d{4}$/.test(pin)) return [400, { error: 'BAD_PIN', message: '비밀번호는 숫자 4자리로 정해 주세요.' }];
+      if (/^(\d)\1{3}$/.test(pin) || ['1234', '4321', '0123'].includes(pin)) return [400, { error: 'WEAK_PIN', message: '1111, 1234 처럼 쉬운 번호는 쓸 수 없어요. 다른 4자리를 정해 주세요.' }];
+      if (birthYear && (birthYear < 1920 || birthYear > new Date(now).getFullYear())) return [400, { error: 'BAD_BIRTH', message: '태어난 해를 다시 확인해 주세요.' }];
+      if (Object.values(db.members).some(m => m.phone === phone)) return [409, { error: 'ALREADY_MEMBER', message: '이미 가입된 번호예요. 로그인해 주세요.' }];
+      const member = { id: id(), role, org: role === 'recruiter' ? org : '', name, phone, birthYear: role === 'seeker' ? birthYear : null, share: role === 'seeker', pin: hashPin(pin), createdAt: new Date(now).toISOString(), consentAt: new Date(now).toISOString(), consentVersion: CONSENT_VERSION };
+      db.members[member.id] = member;
+      return [200, { token: newSession(member), member: publicMember(member), isNew: true }];
+    },
+    'POST /api/auth/login': (req, body) => {
+      if (c.authMode !== 'pin') return [404, { error: 'NOT_FOUND' }];
+      const phone = normPhone(body.phone), pin = String(body.pin || ''), now = c.now();
+      const lk = sha('l:' + phone), lock = db.locks[lk];
+      if (lock && lock.until > now) return [429, { error: 'LOCKED', message: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((lock.until - now) / 60e3)}분 뒤에 다시 해 주세요.` }];
+      const member = Object.values(db.members).find(m => m.phone === phone);
+      if (!member || !member.pin || !checkPin(pin, member.pin)) {
+        const fails = (lock && lock.until <= now && lock.fails >= 5 ? 0 : (lock ? lock.fails : 0)) + 1;
+        db.locks[lk] = { fails, until: fails >= 5 ? now + 10 * 60e3 : 0 };
+        store.save();
+        return [400, { error: 'WRONG_LOGIN', message: fails >= 5 ? '5번 틀려서 10분 동안 로그인할 수 없어요.' : `번호 또는 비밀번호가 맞지 않아요. (${fails}/5)` }];
+      }
+      delete db.locks[lk];
+      return [200, { token: newSession(member), member: publicMember(member), isNew: false }];
+    },
+
+    /* 가입 방식 2 (AUTH_MODE=sms): 문자 인증번호 */
+    'POST /api/auth/request-code': async (req, body) => {
+      if (c.authMode !== 'sms') return [404, { error: 'NOT_FOUND' }];
+      const phone = normPhone(body.phone);
+      if (!validPhone(phone)) return [400, { error: 'BAD_PHONE', message: '휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678' }];
+      const now = c.now(), key = sha('p:' + phone);
+      const prev = db.codes[key];
+      const day = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
+      const sentToday = prev && prev.day === day ? prev.sentToday : 0;
+      if (prev && now - prev.sentAt < 60e3) return [429, { error: 'TOO_SOON', message: '인증번호는 1분에 한 번 받을 수 있어요. 잠시 뒤 다시 눌러 주세요.' }];
+      if (sentToday >= 5) return [429, { error: 'DAILY_LIMIT', message: '오늘은 인증번호를 더 받을 수 없어요. 내일 다시 해 주세요.' }];
+      const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+      try {
+        const r = await sms.send(phone, `[다시ON] 인증번호 ${code} (5분 안에 입력해 주세요)`);
+        db.codes[key] = { hash: sha('c:' + phone + ':' + code), sentAt: now, expiresAt: now + 5 * 60e3, tries: 0, day, sentToday: sentToday + 1 };
+        store.save();
+        return [200, Object.assign({ ok: true, expiresIn: 300 }, r && r.dev ? { devCode: code } : {})];
+      } catch (e) {
+        if (e.code === 'SMS_NOT_CONFIGURED') return [503, { error: 'SMS_NOT_CONFIGURED', message: '지금은 문자 인증을 할 수 없어요. 관리자에게 문의해 주세요.' }];
+        c.log('문자 발송 오류: ' + e.message);
+        return [502, { error: 'SMS_FAILED', message: '문자를 보내지 못했어요. 잠시 뒤 다시 해 주세요.' }];
+      }
+    },
+
+    'POST /api/auth/verify': async (req, body) => {
+      if (c.authMode !== 'sms') return [404, { error: 'NOT_FOUND' }];
+      const phone = normPhone(body.phone), code = String(body.code || '').replace(/\D/g, '');
+      const name = str(body.name, 20), birthYear = Number(body.birthYear) || null;
+      const key = sha('p:' + phone), rec = db.codes[key], now = c.now();
+      if (!rec || rec.expiresAt < now) return [400, { error: 'CODE_EXPIRED', message: '인증번호가 만료됐어요. 다시 받아 주세요.' }];
+      if (rec.tries >= 5) return [429, { error: 'TOO_MANY_TRIES', message: '여러 번 틀렸어요. 인증번호를 다시 받아 주세요.' }];
+      if (rec.hash !== sha('c:' + phone + ':' + code)) { rec.tries++; store.save(); return [400, { error: 'WRONG_CODE', message: `인증번호가 맞지 않아요. (${rec.tries}/5)` }]; }
+      let member = Object.values(db.members).find(m => m.phone === phone), isNew = false;
+      if (!member) {
+        // 새 가입: 입력값 확인을 인증번호 소모보다 먼저 해서, 빠진 항목을 고친 뒤 같은 번호로 다시 시도할 수 있게 한다
+        if (body.consent !== true) return [400, { error: 'CONSENT_REQUIRED', message: '개인정보 수집·이용에 동의해야 가입할 수 있어요.' }];
+        if (!name) return [400, { error: 'NAME_REQUIRED', message: '이름을 입력해 주세요.' }];
+        if (birthYear && (birthYear < 1920 || birthYear > new Date(now).getFullYear())) return [400, { error: 'BAD_BIRTH', message: '태어난 해를 다시 확인해 주세요.' }];
+      }
+      delete db.codes[key];
+      if (!member) {
+        isNew = true;
+        member = { id: id(), name, phone, birthYear, share: true, createdAt: new Date(now).toISOString(), consentAt: new Date(now).toISOString(), consentVersion: CONSENT_VERSION };
+        db.members[member.id] = member;
+      }
+      return [200, { token: newSession(member), member: publicMember(member), isNew }];
+    },
+
+    'POST /api/auth/logout': (req) => { const a = auth(req); if (a) { delete db.sessions[a.sessionKey]; store.save(); } return [200, { ok: true }]; },
+
+    'GET /api/me': (req) => { const a = auth(req); return a ? [200, { member: publicMember(a.member) }] : [401, { error: 'LOGIN_REQUIRED' }]; },
+
+    'PATCH /api/me': (req, body) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      if (typeof body.share === 'boolean') a.member.share = body.share;
+      if (body.name) a.member.name = str(body.name, 20) || a.member.name;
+      store.save(); return [200, { member: publicMember(a.member) }];
+    },
+
+    'DELETE /api/me': (req) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const mid = a.member.id;
+      delete db.members[mid];
+      for (const t of ['sessions', 'talents', 'offers']) for (const [k, v] of Object.entries(db[t])) if (v.memberId === mid || v.recruiterId === mid) delete db[t][k];
+      store.save(); return [200, { ok: true }];
+    },
+
+    'GET /api/talents': (req) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      return [200, { talents: Object.values(db.talents).filter(t => t.memberId === a.member.id).sort((x, y) => x.createdAt.localeCompare(y.createdAt)) }];
+    },
+    'POST /api/talents': (req, body) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      if (roleOf(a.member) !== 'seeker') return [403, { error: 'SEEKER_ONLY', message: '경력 등록은 구직 회원만 할 수 있어요.' }];
+      const text = str(body.text, 1000);
+      if (text.length < 2) return [400, { error: 'EMPTY', message: '해 오신 일을 먼저 말씀하거나 적어 주세요.' }];
+      if (Object.values(db.talents).filter(t => t.memberId === a.member.id).length >= 20) return [400, { error: 'LIMIT', message: '경력은 20개까지 등록할 수 있어요.' }];
+      const first = text.split(/[.!?。\n]\s*/)[0];
+      const yrs = text.match(/(\d+)\s*년/);
+      const t = { id: id(), memberId: a.member.id, field: classifyTalent(text), title: first.slice(0, 40) + (first.length > 40 ? '…' : ''), note: yrs ? `경력 ${yrs[1]}년` : '', text, createdAt: new Date(c.now()).toISOString() };
+      db.talents[t.id] = t; store.save();
+      return [201, { talent: t }];
+    },
+    'DELETE /api/talents/:id': (req, body, p) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const t = db.talents[p.id]; if (!t || t.memberId !== a.member.id) return [404, { error: 'NOT_FOUND' }];
+      delete db.talents[p.id]; store.save(); return [200, { ok: true }];
+    },
+    /* 구직 회원: 받은 제안 */
+    'GET /api/offers': (req) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const list = Object.values(db.offers).filter(o => o.memberId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
+        .map(o => ({ id: o.id, org: o.org, title: o.title, schedule: o.schedule, pay: o.pay, message: o.message || '', contact: o.contact, paid: o.paid, status: o.status || 'sent',
+          talentTitle: (db.talents[o.talentId] || {}).title || '', createdAt: o.createdAt, respondedAt: o.respondedAt || null }));
+      return [200, { offers: list }];
+    },
+    'POST /api/offers/:id/respond': (req, body, p) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      const o = db.offers[p.id];
+      if (!o || o.memberId !== a.member.id) return [404, { error: 'NOT_FOUND', message: '제안을 찾을 수 없어요.' }];
+      if (!['accepted', 'declined'].includes(body.answer)) return [400, { error: 'BAD_ANSWER' }];
+      o.status = body.answer; o.respondedAt = new Date(c.now()).toISOString(); store.save();
+      return [200, { ok: true, status: o.status }];
+    },
+
+    /* 구인 회원: 재능 검색 → 제안 → 보낸 제안 (수락하면 구직자 번호 공개) */
+    'GET /api/talent-search': (req, body, p, url) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY', message: '인재 찾기는 구인 회원만 쓸 수 있어요.' }];
+      const field = str(url.searchParams.get('field') || '', 20), q = str(url.searchParams.get('q') || '', 40);
+      const list = Object.values(db.talents).filter(t => {
+        const m = db.members[t.memberId];
+        return m && m.share && m.id !== a.member.id && (!field || t.field === field) && (!q || (t.text + ' ' + t.title + ' ' + t.field).includes(q));
+      }).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 200).map(t => {
+        const mine = Object.values(db.offers).find(o => o.talentId === t.id && o.recruiterId === a.member.id);
+        return { talentId: t.id, who: whoOf(db.members[t.memberId]), field: t.field, title: t.title, note: t.note, text: t.text, createdAt: t.createdAt, myOffer: mine ? (mine.status || 'sent') : null };
+      });
+      return [200, { talents: list }];
+    },
+    'POST /api/offers': (req, body) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY', message: '제안은 구인 회원만 보낼 수 있어요.' }];
+      const t = db.talents[str(body.talentId, 40)];
+      if (!t || !db.members[t.memberId] || !db.members[t.memberId].share) return [404, { error: 'NOT_FOUND', message: '이 경력은 더 이상 볼 수 없어요.' }];
+      if (Object.values(db.offers).some(o => o.talentId === t.id && o.recruiterId === a.member.id && (o.status || 'sent') === 'sent')) return [409, { error: 'ALREADY_SENT', message: '이미 이 분께 보낸 제안이 있어요. 답을 기다려 주세요.' }];
+      const o = { id: id(), memberId: t.memberId, talentId: t.id, recruiterId: a.member.id, org: a.member.org, title: str(body.title, 80), schedule: str(body.schedule, 60), pay: str(body.pay, 60),
+        message: str(body.message, 300), contact: fmtPhone(a.member.phone), paid: body.paid !== false, status: 'sent', createdAt: new Date(c.now()).toISOString() };
+      if (!o.title) return [400, { error: 'MISSING', message: '어떤 일을 제안하는지 적어 주세요.' }];
+      db.offers[o.id] = o; store.save();
+      return [201, { offer: { id: o.id, status: o.status } }];
+    },
+    'GET /api/offers/sent': (req) => {
+      const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
+      if (roleOf(a.member) !== 'recruiter') return [403, { error: 'RECRUITER_ONLY' }];
+      const list = Object.values(db.offers).filter(o => o.recruiterId === a.member.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).map(o => {
+        const m = db.members[o.memberId], t = db.talents[o.talentId] || {};
+        const accepted = o.status === 'accepted' && m;
+        return { id: o.id, title: o.title, schedule: o.schedule, pay: o.pay, status: o.status || 'sent', createdAt: o.createdAt, respondedAt: o.respondedAt || null,
+          talentTitle: t.title || '(삭제된 경력)', field: t.field || '', who: m ? whoOf(m) : '(탈퇴한 회원)',
+          seekerName: accepted ? m.name : null, seekerPhone: accepted ? fmtPhone(m.phone) : null };
+      });
+      return [200, { offers: list }];
+    },
+
+    /* 노트북 등 다른 곳에서 모은 공고 올리기 (scripts/collect.js --push) */
+    'POST /api/admin/jobs': async (req) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      const body = await readBody(req, 8 * 1024 * 1024);
+      if (!body || !Array.isArray(body.jobs) || body.jobs.length > 5000) return [400, { error: 'BAD_JOBS', message: 'jobs 배열이 필요합니다.' }];
+      const jobs = body.jobs.filter(j => j && typeof j.id === 'string' && typeof j.title === 'string');
+      const snap = await collector.load({ updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : new Date(c.now()).toISOString(), jobs, via: 'upload' });
+      c.log(`공고 업로드 받음: ${jobs.length}건`);
+      return [200, { ok: true, count: snap.jobs.length, updatedAt: snap.updatedAt }];
+    },
+
+    /* 구인 기관용 */
+    'GET /api/admin/talents': (req) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      const list = Object.values(db.talents).filter(t => db.members[t.memberId] && db.members[t.memberId].share).map(t => {
+        const m = db.members[t.memberId];
+        return { talentId: t.id, who: whoOf(m), field: t.field, title: t.title, note: t.note, text: t.text, createdAt: t.createdAt,
+          offers: Object.values(db.offers).filter(o => o.talentId === t.id).length };
+      }).sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+      return [200, { talents: list }];
+    },
+    'POST /api/admin/offers': (req, body) => {
+      if (!adminOk(req)) return [401, { error: 'ADMIN_REQUIRED' }];
+      const t = db.talents[str(body.talentId, 40)];
+      if (!t || !db.members[t.memberId] || !db.members[t.memberId].share) return [404, { error: 'NOT_FOUND', message: '경력을 찾을 수 없어요.' }];
+      const o = { id: id(), memberId: t.memberId, talentId: t.id, org: str(body.org, 60), title: str(body.title, 80), schedule: str(body.schedule, 60), pay: str(body.pay, 60), contact: str(body.contact, 30), paid: body.paid !== false, status: 'sent', createdAt: new Date(c.now()).toISOString() };
+      if (!o.org || !o.title || !o.contact) return [400, { error: 'MISSING', message: '기관명, 제안 내용, 연락처는 꼭 적어 주세요.' }];
+      db.offers[o.id] = o; store.save();
+      return [201, { offer: o }];
+    }
+  };
+  function adminOk(req) {
+    if (!c.adminToken) return false;
+    const m = (req.headers.authorization || '').match(/^Bearer\s+(\S+)$/);
+    if (!m) return false;
+    const a = Buffer.from(sha('a:' + m[1])), b = Buffer.from(sha('a:' + c.adminToken));
+    return crypto.timingSafeEqual(a, b);
+  }
+
+  /* ---------- static ---------- */
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+  function serveStatic(req, res, pathname) {
+    let rel = decodeURIComponent(pathname);
+    if (rel === '/' || rel === '') rel = '/index.html';
+    const file = path.normalize(path.join(c.publicDir, rel));
+    if (!file.startsWith(c.publicDir + path.sep)) return fail(res, 403, 'FORBIDDEN');
+    fs.stat(file, (err, st) => {
+      if (err || !st.isFile()) {
+        // 앱 내부 경로로 직접 들어오면 index.html
+        if (!path.extname(rel)) return serveStatic(req, res, '/index.html');
+        return fail(res, 404, 'NOT_FOUND');
+      }
+      const ext = path.extname(file);
+      const headers = { 'content-type': MIME[ext] || 'application/octet-stream', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin',
+        'cache-control': ext === '.html' || rel === '/sw.js' || ext === '.webmanifest' ? 'no-cache' : 'public, max-age=604800' };
+      if (rel === '/sw.js') headers['service-worker-allowed'] = '/';
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(file).pipe(res);
+    });
+  }
+
+  /* ---------- dispatcher ---------- */
+  const table = Object.entries(routes).map(([k, fn]) => {
+    const [method, pattern] = k.split(' ');
+    const names = [];
+    const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, n) => { names.push(n); return '([^/]+)'; }) + '$');
+    return { method, re, names, fn };
+  });
+
+  async function handler(req, res) {
+    const url = new URL(req.url, 'http://x');
+    if (!url.pathname.startsWith('/api/')) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'METHOD_NOT_ALLOWED');
+      return serveStatic(req, res, url.pathname);
+    }
+    for (const r of table) {
+      const m = url.pathname.match(r.re);
+      if (!m || r.method !== req.method) continue;
+      const params = Object.fromEntries(r.names.map((n, i) => [n, decodeURIComponent(m[i + 1])]));
+      try {
+        const selfRead = url.pathname === '/api/admin/jobs';
+        const body = !selfRead && ['POST', 'PATCH', 'PUT'].includes(req.method) ? await readBody(req) : {};
+        const [status, out] = await r.fn(req, body, params, url);
+        return send(res, status, out);
+      } catch (e) {
+        if (e.status) return fail(res, e.status, 'BAD_REQUEST', '요청을 처리하지 못했어요.');
+        c.log('서버 오류: ' + (e.stack || e.message));
+        return fail(res, 500, 'SERVER_ERROR', '잠시 뒤 다시 해 주세요.');
+      }
+    }
+    return fail(res, 404, 'NOT_FOUND');
+  }
+
+  return { handler, collector, store, sms, storage, ready };
+}
+
+/* ---------- 실행 ---------- */
+if (require.main === module) {
+  loadEnv(path.join(__dirname, '.env'));
+  const env = process.env;
+  const production = env.NODE_ENV === 'production';
+  const authMode = env.AUTH_MODE === 'sms' ? 'sms' : 'pin';
+  if (production && !env.SESSION_SECRET) { console.error('운영 모드에서는 SESSION_SECRET 이 필요합니다 (.env 참고).'); process.exit(1); }
+  const storage = env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY
+    ? supabaseStorage({ url: env.SUPABASE_URL, key: env.SUPABASE_SERVICE_KEY, table: env.SUPABASE_TABLE || 'dasion_kv' })
+    : fileStorage(path.resolve(__dirname, env.DATA_DIR || 'data'));
+  const app = createApp({
+    storage, production, authMode,
+    apiKey: env.DATA_GO_KR_KEY,
+    regionKeyword: env.REGION_KEYWORD || '양산',
+    adminToken: env.ADMIN_TOKEN,
+    secret: env.SESSION_SECRET,
+    smsWebhookUrl: env.SMS_WEBHOOK_URL,
+    smsWebhookToken: env.SMS_WEBHOOK_TOKEN
+  });
+  app.ready.then(() => {
+    const port = Number(env.PORT || 8080);
+    http.createServer(app.handler).listen(port, () => {
+      console.log(`다시 ON 서버: http://localhost:${port}`);
+      console.log(`  저장 장소: ${storage.kind} · 가입 방식: ${authMode === 'pin' ? '번호+4자리 비밀번호' : '문자 인증(' + app.sms.mode + ')'} · 공공데이터 키: ${env.DATA_GO_KR_KEY ? '설정됨' : '없음'} · 기관 페이지: ${env.ADMIN_TOKEN ? '/admin.html' : '꺼짐 (ADMIN_TOKEN 없음)'}`);
+      const snap = app.collector.snapshot();
+      if (snap) console.log(`  저장된 공고 ${snap.jobs.length}건 (${snap.updatedAt} 기준)`);
+    });
+    if (app.collector.hasKey()) {
+      const hours = Number(env.REFRESH_HOURS || 6);
+      app.collector.refresh().catch(() => {});
+      setInterval(() => app.collector.refresh().catch(() => {}), hours * 3600e3).unref();
+    }
+  }).catch(e => { console.error('시작하지 못했습니다: ' + e.message); process.exit(1); });
+}
+
+module.exports = { createApp };

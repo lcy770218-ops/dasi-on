@@ -1,0 +1,993 @@
+/* 다시 ON — 신중년 일자리 앱 (PWA)
+ * 일자리 검색: 가입 없이 (/api/jobs, 연결 전에는 예시 데이터)
+ * 재능연결은행: 쓰고 싶을 때만 휴대폰 인증으로 가입 (/api/auth, /api/talents, /api/offers)
+ */
+(function () {
+'use strict';
+
+/* ---------- icons ---------- */
+const P = {
+  back:'<path d="m15 18-6-6 6-6"/>', next:'<path d="m9 18 6-6-6-6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  dots:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+const ic = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const LOGO = `<span class="logo" aria-label="다시 ON">다시<span class="on"><svg class="pw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M18 6.6a8.4 8.4 0 1 1-12 .04"/></svg>N</span></span>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const telHref = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
+
+/* ---------- storage (this device only) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dasion.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dasion.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('dasion.' + k); } catch (e) {} },
+  clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith('dasion.') && k !== 'dasion.token').forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+};
+
+/* ---------- server API ---------- */
+async function api(method, path, body) {
+  const headers = { 'content-type': 'application/json' };
+  if (S.token) headers.authorization = 'Bearer ' + S.token;
+  let res;
+  try { res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw Object.assign(new Error('인터넷 연결을 확인해 주세요.'), { code: 'OFFLINE' }); }
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (res.status === 401 && S.token && !path.startsWith('/api/admin')) { S.token = null; S.me = null; store.del('token'); }
+  if (!res.ok) throw Object.assign(new Error(data.message || '잠시 뒤 다시 해 주세요.'), { code: data.error, status: res.status });
+  return data;
+}
+
+/* ---------- reference data ---------- */
+const REGIONS = ['강서동', '덕계동', '동면', '물금읍', '삼성동', '상북면', '서창동', '소주동', '양주동', '원동면', '중앙동', '평산동', '하북면'].sort((a, b) => a.localeCompare(b, 'ko'));
+const CATS = [
+  { id: 'env', name: '환경·청소', icon: 'leaf', desc: '공원·하천·거리 정비', titles: ['공원 환경정비', '하천 정화활동', '거리 환경미화', '재활용 분리배출 도우미', '경로당 환경정비'] },
+  { id: 'fac', name: '시설·관리', icon: 'building', desc: '공공시설·주차장 관리', titles: ['공공시설 관리', '공영주차장 관리', '체육시설 관리 보조', '공중화장실 관리'] },
+  { id: 'adm', name: '행정·사무', icon: 'file', desc: '민원 안내·자료 정리', titles: ['행정업무 보조', '주민센터 민원 안내', '작은도서관 정리 보조', '공공 자료 정리'] },
+  { id: 'care', name: '복지·돌봄', icon: 'heart', desc: '급식·안부 확인', titles: ['경로당 급식 도우미', '홀몸어르신 안부 확인', '어린이집 보조교사', '노노케어 활동'] },
+  { id: 'safe', name: '안전·안내', icon: 'shield', desc: '등하교·교통 안내', titles: ['어린이 등하교 안전지킴이', '교통안전 안내', '공공기관 안내', '산불 감시'] },
+  { id: 'etc', name: '기타', icon: 'dots', desc: '문화·텃밭·카페', titles: ['문화해설 보조', '공동텃밭 가꾸기', '시니어 카페 바리스타', '택배 분류 보조'] }
+];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const SLOT_TIME = { '오전': '09:00 ~ 12:00', '오후': '13:00 ~ 16:00', '종일': '09:00 ~ 17:00', '시간 협의': '담당자와 협의' };
+const DAY_SETS = [['월', '수', '금'], ['화', '목'], ['월', '화', '수', '목', '금'], ['월', '화', '수'], ['목', '금'], ['토', '일'], ['월', '수'], ['화', '금'], ['수', '토'], ['월', '금']];
+
+/* 예시 데이터: 공공데이터 키가 연결되기 전, 또는 서버 없이 열었을 때만 쓴다 */
+function sampleJobs() {
+  let seed = 20261127;
+  const r = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(r() * a.length)];
+  const out = [];
+  for (let i = 0; i < 96; i++) {
+    const cat = CATS[i % CATS.length], region = REGIONS[Math.floor(r() * REGIONS.length)];
+    const slot = pick(['오전', '오전', '오후', '오후', '종일', '시간 협의']);
+    const senior = r() < .5, sr = r();
+    out.push({
+      id: 'ex-' + (i + 1), source: 'sample', cat: cat.id, region, slot, timeText: SLOT_TIME[slot],
+      title: pick(cat.titles) + ' 참여자 모집', days: pick(DAY_SETS).slice(),
+      kind: senior ? '노인일자리' : '공공근로',
+      pay: senior ? '월 29만원 (예시)' : '시급 10,320원 (예시)',
+      who: senior ? '만 65세 이상 (예시)' : '만 60세 이상 우대 (예시)',
+      people: 1 + Math.floor(r() * 8),
+      status: sr < .62 ? '모집중' : sr < .84 ? '모집예정' : '모집마감',
+      org: `${region} ${senior ? '노인일자리' : '공공근로'} 담당 (예시)`,
+      period: '기능 확인용 예시 일정 · 실제 모집 아님', apply: '전화 문의 후 방문 접수 (예시)'
+    });
+  }
+  return out;
+}
+const STATUS_ORDER = { '모집중': 0, '모집예정': 1, '모집마감': 2 };
+const sortJobs = list => list.slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || String(a.id).localeCompare(String(b.id)));
+
+const OFFER_EXAMPLES = {
+  '교육·강의': ['방과후 학습 지도 강사', '○○지역아동센터 (예시)', '주 2회 · 오후'],
+  '운전·운송': ['어르신 복지관 차량 운행', '○○복지관 (예시)', '주 3회 · 오전'],
+  '기타': ['마을 행사 진행 도우미', '○○동 주민자치회 (예시)', '월 2회 · 시간 협의']
+};
+
+/* ---------- state ---------- */
+const S = {
+  stack: [{ v: 'splash' }],
+  jobs: sortJobs(sampleJobs()), source: 'sample', reason: 'NO_SERVER', updatedAt: null,
+  scale: store.get('scale', 1),
+  resume: store.get('resume', { name: '', age: '', gender: '', career: '' }),
+  token: store.get('token', null), me: null, talents: null, offers: null, authMode: 'pin',
+  hire: { q: '', field: '', list: null }, sent: null, offerErr: '', login: null,
+  days: new Set(), slot: '전체', allRegions: false,
+  confirm: null, join: null,
+  installEvt: null, installHidden: store.get('installHidden', false)
+};
+document.documentElement.style.setProperty('--scale', S.scale);
+
+const appEl = document.getElementById('app');
+const layer = document.getElementById('layer');
+const cur = () => S.stack[S.stack.length - 1];
+const catOf = id => CATS.find(c => c.id === id) || CATS[5];
+const jobById = id => S.jobs.find(j => String(j.id) === String(id));
+
+/* 뒤로 가기: 안드로이드 뒤로 버튼은 "가드" 기록 한 칸으로 받아서 앱 안 화면을 한 단계씩 되돌린다 */
+let guarded = false;
+function ensureGuard() {
+  if (!guarded && (S.stack.length > 1 || layer.querySelector('.call, .sheet'))) { try { history.pushState({ guard: 1 }, ''); guarded = true; } catch (e) {} }
+}
+function freshen(v) {
+  // 다른 테스터가 바꿨을 수 있는 정보는 화면을 열 때마다 새로 받는다
+  if (v === 'talent') { S.talents = null; S.offers = null; S.hire.list = null; }
+  if (v === 'sent') S.sent = null;
+}
+function go(v, p) { stopListening(); freshen(v); S.stack.push(Object.assign({ v }, p || {})); render(true); ensureGuard(); }
+function popView() { stopListening(); if (S.stack.length > 1) S.stack.pop(); freshen(cur().v); render(true); }
+const back = popView;
+function tab(v) { stopListening(); S.stack = [{ v: 'home' }]; if (v !== 'home') S.stack.push({ v }); render(true); ensureGuard(); }
+window.addEventListener('popstate', () => {
+  guarded = false;
+  if (layer.querySelector('.call, .sheet')) closeLayer();
+  else if (S.stack.length > 1) popView();
+  ensureGuard();
+});
+
+/* ---------- shared pieces ---------- */
+function header(isHome) {
+  if (isHome) return `<header class="top home">${LOGO}</header>`;
+  return `<header class="top"><button class="back" data-act="back" aria-label="뒤로 가기">${ic('back')}</button>${LOGO}<span></span></header>`;
+}
+function tabs(active) {
+  return `<nav class="tabs" aria-label="메뉴">
+    <button data-act="tab" data-v="home" ${active === 'home' ? 'aria-current="page"' : ''}>${ic('home')}홈</button>
+    <button data-act="tab" data-v="my" ${active === 'my' ? 'aria-current="page"' : ''}>${ic('user')}마이페이지</button>
+  </nav>`;
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function notice() {
+  if (S.source === 'live') return `<div class="notice live" role="note"><b>실제 공고</b> · 한국노인인력개발원 노인일자리 정보 (공공데이터포털)<small>${fmtTime(S.updatedAt)} 기준 · 지원 전 담당 기관에 꼭 확인해 주세요.</small></div>`;
+  const why = S.reason === 'LOADING' ? '실제 공고를 불러오는 중이에요. 잠시 뒤 다시 확인해 주세요.' : '실제 모집 공고가 아닙니다.';
+  return `<div class="notice" role="note">현재 표시되는 일자리는 기능 확인을 위한 예시입니다. ${why}</div>`;
+}
+function pill(s) { const c = s === '모집중' ? 'open' : s === '모집예정' ? 'soon' : 'closed'; return `<span class="pill ${c}">${esc(s)}</span>`; }
+const daysText = d => !d ? '공고에서 확인' : d.length === 5 && !d.includes('토') ? '월~금 (주 5일)' : d.join('·') + ` (주 ${d.length}일)`;
+const slotText = j => j.slot ? (j.slot === '종일' ? '종일' : j.slot) : '공고에서 확인';
+const placeText = j => j.region || (j.addr ? j.addr.replace(/^\d{5}\s*/, '').replace(/^(경상남도|경남)\s*/, '').slice(0, 24) : '양산시');
+const exPrefix = j => j.source === 'sample' ? '<span class="ex">예시 ·</span> ' : '';
+
+function jobCard(j) {
+  const closed = j.status === '모집마감';
+  return `<article class="job">
+    <h3>${exPrefix(j)}${esc(j.title)}</h3>
+    <dl class="kv">
+      <dt>지역</dt><dd>${esc(placeText(j))}</dd>
+      <dt>업종</dt><dd>${catOf(j.cat).name}</dd>
+      <dt>근무요일</dt><dd>${daysText(j.days)}</dd>
+      <dt>시간대</dt><dd>${slotText(j)}</dd>
+      <dt>모집상태</dt><dd>${pill(j.status)}</dd>
+      ${j.people ? `<dt>모집인원</dt><dd>${j.people}명</dd>` : j.org ? `<dt>기관</dt><dd>${esc(j.org)}</dd>` : ''}
+    </dl>
+    <div class="row-btns">
+      <button class="btn ghost" data-act="job" data-id="${esc(j.id)}">자세히 보기</button>
+      <button class="btn primary" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled aria-disabled="true"' : ''}>${ic('phone')}${closed ? '모집 마감' : '전화문의하기'}</button>
+    </div>
+  </article>`;
+}
+function jobList(list, title, extraNote) {
+  const s = sortJobs(list);
+  return `<div class="page-h"><h1>${title}</h1><p class="count-line" aria-live="polite"><b>${s.length}</b>개의 ${S.source === 'sample' ? '예시 ' : ''}일자리가 있습니다.</p></div>
+    ${notice()}
+    ${extraNote ? `<p class="hint">${extraNote}</p>` : ''}
+    ${s.length ? s.map(jobCard).join('') : `<div class="empty">${S.source === 'live' ? '지금 접수 중인 공고가 없어요. 다른 조건으로 찾아보세요.' : '조건에 맞는 일자리가 없어요. 조건을 바꿔 보세요.'}</div>`}`;
+}
+
+/* ---------- views ---------- */
+const V = {};
+
+V.splash = () => `
+  <section class="splash">
+    ${LOGO}
+    <p class="tagline">다시 시작하는<br><em>새로운 일</em></p>
+    <p class="sub">당신의 경험은<br>여전히 가치가 있습니다.</p>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 320 200">
+        <rect width="320" height="200" fill="var(--sunk)"/>
+        <circle cx="236" cy="70" r="34" fill="#FFB347"/><circle cx="236" cy="70" r="48" fill="#FFB347" opacity=".18"/>
+        <path d="M0 150 Q80 104 170 140 T320 128 V200 H0Z" fill="#9CCB86"/>
+        <path d="M0 172 Q110 136 210 166 T320 160 V200 H0Z" fill="#6FAE63"/>
+        <rect x="70" y="96" width="44" height="44" rx="4" fill="#F4E1C6"/>
+        <path d="M64 100 L92 76 L120 100Z" fill="#E4621B"/><rect x="86" y="116" width="12" height="24" fill="#B4460C"/>
+        <path d="M168 150 v-22" stroke="#3E7D3A" stroke-width="4" stroke-linecap="round"/>
+        <path d="M168 134 q-14 -4 -16 -18 q14 2 16 18Z M168 130 q12 -6 16 -20 q-14 4 -16 20Z" fill="#3E7D3A"/>
+      </svg>
+    </div>
+    <button class="btn primary big" data-act="start">시작하기 →</button>
+    <p class="foot">회원가입 없이 바로 시작해요 · 신중년을 위한 일자리 연결 서비스</p>
+  </section>`;
+
+function installCard(where) {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return '';
+  if (S.installEvt) return `<div class="install">${ic('download')}<div class="tx"><b>휴대폰에 앱 설치</b><span>홈 화면에서 바로 열 수 있어요.</span></div>
+    <button class="btn primary" data-act="install">설치</button>${where === 'home' ? `<button class="x" data-act="hideInstall" aria-label="설치 안내 닫기">${ic('close')}</button>` : ''}</div>`;
+  if (ios && where === 'my') return `<div class="install">${ic('download')}<div class="tx"><b>아이폰에 앱 설치</b><span>사파리 아래쪽 공유 버튼 → '홈 화면에 추가'를 눌러 주세요.</span></div></div>`;
+  return '';
+}
+
+V.home = () => {
+  const r = S.resume;
+  return `${header(true)}
+  <main class="screen">
+    <div class="hello"><h1>환영합니다!</h1><p>${S.me ? esc(isRecruiter() ? S.me.org + ' ' + S.me.name : S.me.name) + '님, ' : ''}${isRecruiter() ? '좋은 분을 함께 찾아봐요!' : '일자리 함께 찾아봐요!'}</p></div>
+    ${S.installHidden ? '' : installCard('home')}
+    <button class="card" data-act="nav" data-v="near"><div class="tx"><h2><em>내 근처</em> 일자리</h2><p>가까운 지역에서 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
+    <button class="card" data-act="nav" data-v="cats"><div class="tx"><h2><em>업종별</em> 일자리</h2><p>원하는 분야에서 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
+    <button class="card" data-act="nav" data-v="time"><div class="tx"><h2><em>요일 및 시간별</em> 일자리</h2><p>원하는 요일과 시간으로 찾아보세요.</p></div><span class="go">${ic('next')}</span></button>
+    ${isRecruiter()
+      ? `<button class="card feature" data-act="nav" data-v="talent"><div class="tx"><span class="badge-new">구인</span><h2><em>인재</em> 찾기</h2><p>경력을 보고 일자리를 제안하세요.${S.sent && S.sent.some(o => o.status === 'accepted') ? ' <b style="color:var(--ok)">연락 가능한 분이 있어요.</b>' : ''}</p></div><span class="go">${ic('next')}</span></button>`
+      : `<button class="card feature" data-act="nav" data-v="talent"><div class="tx"><span class="badge-new">NEW</span><h2><em>재능연결</em>은행</h2><p>${S.me ? '내 경력과 받은 제안을 확인하세요.' : '경력을 등록하면 일자리 제안이 찾아와요. (가입 필요)'}</p></div><span class="go">${ic('next')}</span></button>`}
+    ${r.name || r.career ? '' : `<button class="list-btn" data-act="nav" data-v="resume">${ic('mic')}<span>말로 쓰는 간편 이력서 만들기</span>${ic('next')}</button>`}
+  </main>${tabs('home')}`;
+};
+
+V.near = () => {
+  const counts = {}; let unknown = 0;
+  S.jobs.forEach(j => { if (j.region) counts[j.region] = (counts[j.region] || 0) + 1; else unknown++; });
+  const shown = S.allRegions ? REGIONS : REGIONS.slice(0, 6);
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>내 근처</em> 일자리</h1><p>어디에서 일하고 싶으세요?</p></div>
+    <button class="wide-pick" data-act="region" data-r="all">${ic('pin', 'pin')}
+      <div style="flex:1;min-width:0"><strong>양산시 전체</strong><span>양산시의 모든 지역 일자리 ${S.jobs.length}개 보기</span></div><span class="go">${ic('next')}</span></button>
+    <h2 class="sec-h">지역을 선택해 보세요</h2>
+    <p class="sec-sub">가나다순으로 정렬되어 있어요.</p>
+    <div class="grid2">${shown.map(r => `<button class="region" data-act="region" data-r="${r}"><span>${r}<small>${counts[r] || 0}개</small></span>${ic('next')}</button>`).join('')}</div>
+    ${S.allRegions ? '' : `<button class="more" data-act="allRegions">다른 지역 전체보기 (${REGIONS.length - 6}개) ${ic('down')}</button>`}
+    ${unknown ? `<p class="hint">주소에 읍·면·동이 없는 공고 ${unknown}개는 '양산시 전체'에서 볼 수 있어요.</p>` : ''}
+  </main>${tabs('home')}`;
+};
+
+V.region = p => `${header()}<main class="screen">${jobList(p.r === 'all' ? S.jobs : S.jobs.filter(j => j.region === p.r), p.r === 'all' ? '양산시 전체 일자리' : `${esc(p.r)} 일자리`)}</main>${tabs('home')}`;
+
+V.cats = () => {
+  const counts = {}; S.jobs.forEach(j => counts[j.cat] = (counts[j.cat] || 0) + 1);
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>업종별</em> 일자리</h1><p>어떤 일을 찾고 계세요?</p></div>
+    <div class="grid2">${CATS.map(c => `<button class="cat" data-act="cat" data-c="${c.id}"><span class="ic">${ic(c.icon)}</span><strong>${c.name}</strong><span>${c.desc} · ${counts[c.id] || 0}개</span></button>`).join('')}</div>
+    ${S.source === 'live' ? '<p class="hint">업종은 공고 제목을 보고 자동으로 나눴어요. 딱 맞지 않을 수 있어요.</p>' : ''}
+  </main>${tabs('home')}`;
+};
+
+V.cat = p => { const c = catOf(p.c); return `${header()}<main class="screen">${jobList(S.jobs.filter(j => j.cat === c.id), `${c.name} 일자리`)}</main>${tabs('home')}`; };
+
+V.time = () => {
+  const dayOn = S.days.size > 0, slotOn = S.slot !== '전체';
+  const list = S.jobs.filter(j => (!dayOn || (j.days && j.days.some(d => S.days.has(d)))) && (!slotOn || j.slot === S.slot));
+  const dropped = S.jobs.filter(j => (dayOn && !j.days) || (slotOn && !j.slot)).length;
+  const dayLabel = dayOn ? DAYS.filter(d => S.days.has(d)).join('·') : '전체 요일';
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>요일 및 시간별</em> 일자리</h1><p>일하고 싶은 요일을 여러 개 고를 수 있어요.</p></div>
+    <section aria-labelledby="h-day"><h2 class="sec-h" id="h-day">근무 요일</h2>
+      <div class="chips" style="margin-top:.6rem">
+        <button class="chip" data-act="day" data-d="전체" aria-pressed="${!dayOn}">전체</button>
+        ${DAYS.map(d => `<button class="chip ${d === '일' ? 'sun' : ''}" data-act="day" data-d="${d}" aria-pressed="${S.days.has(d)}">${d}</button>`).join('')}
+      </div></section>
+    <section aria-labelledby="h-slot"><h2 class="sec-h" id="h-slot">근무 시간</h2>
+      <div class="chips" style="margin-top:.6rem">
+        ${['전체', '오전', '오후', '종일', '시간 협의'].map(s => `<button class="chip" data-act="slot" data-s="${s}" aria-pressed="${S.slot === s}">${s}</button>`).join('')}
+      </div></section>
+    <p class="summary">${dayLabel} / ${slotOn ? S.slot : '전체 시간'}</p>
+    ${jobList(list, '조건에 맞는 일자리', dropped ? `공고에 요일·시간이 적혀 있지 않은 ${dropped}개는 빠졌어요. '전체'로 보면 모두 보여요.` : '')}
+  </main>${tabs('home')}`;
+};
+
+V.job = p => {
+  const j = jobById(p.id);
+  if (!j) return `${header()}<main class="screen"><div class="empty">이 공고는 더 이상 없어요. 마감되었을 수 있어요.</div></main>${tabs('home')}`;
+  const closed = j.status === '모집마감';
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  return `${header()}
+  <main class="screen" style="padding-bottom:calc(12rem + env(safe-area-inset-bottom,0px))">
+    <div class="detail-h">
+      <div>${pill(j.status)} ${j.kind ? `<span class="tag plain">${esc(j.kind)}</span>` : ''}</div>
+      <h1>${j.source === 'sample' ? '예시 · ' : ''}${esc(j.title)}</h1>
+      <p class="meta-line">${ic('pin')}${esc(placeText(j))} · ${catOf(j.cat).name}</p>
+    </div>
+    ${notice()}
+    <section class="box"><h2>근무 조건</h2>
+      <dl class="kv">
+        <dt>근무 요일</dt><dd>${daysText(j.days)}</dd>
+        <dt>근무 시간</dt><dd>${esc(j.timeText || (j.slot ? SLOT_TIME[j.slot] : '공고에서 확인'))}</dd>
+        <dt>급여</dt><dd>${esc(j.pay || '공고에서 확인')}</dd>
+        ${row('근무지', j.addr)}
+      </dl></section>
+    <section class="box"><h2>모집 및 지원</h2>
+      <dl class="kv">
+        ${row('지원 자격', j.who)}
+        ${j.people ? `<dt>모집 인원</dt><dd>${j.people}명</dd>` : ''}
+        <dt>모집 상태</dt><dd>${pill(j.status)}</dd>
+        ${row('접수 기간', j.period)}
+        ${row('접수 방법', j.apply)}
+        ${row('기관', j.org)}
+        ${row('담당', j.clerk)}
+      </dl></section>
+    ${j.note ? `<section class="box"><h2>공고 내용</h2><p class="note-text">${esc(j.note)}</p></section>` : ''}
+  </main>
+  <div class="sticky-cta"><button class="btn primary big" data-act="call" data-id="${esc(j.id)}" ${closed ? 'disabled' : ''}>${ic('phone')}${closed ? '모집이 마감되었어요' : '전화문의하기'}</button></div>
+  ${tabs('home')}`;
+};
+
+/* ---- 재능연결은행 ---- */
+const FIELD_NAMES = ['교육·강의', '운전·운송', '사무·회계', '기술·수리', '요리·조리', '돌봄·상담', '농업·원예', '기타'];
+const isRecruiter = () => S.me && S.me.role === 'recruiter';
+const STATUS_TEXT = { sent: ['답을 기다리는 중', 'soon'], accepted: ['관심 있어요 · 번호 공개', 'open'], declined: ['정중히 거절', 'closed'] };
+const statusPill = st => { const [t, c] = STATUS_TEXT[st] || STATUS_TEXT.sent; return `<span class="pill ${c}">${t}</span>`; };
+const loadingView = title => `${header()}<main class="screen"><div class="page-h"><h1>${title}</h1><p>불러오는 중이에요…</p></div></main>${tabs('home')}`;
+
+V.talent = () => {
+  if (!S.me) return V.talentIntro();
+  if (isRecruiter()) return V.hire();
+  if (S.talents === null || S.offers === null) { loadMine(); return loadingView('<em>재능연결</em>은행'); }
+  const canImport = S.resume.career && !S.talents.some(t => t.text === S.resume.career);
+  const waiting = S.offers.filter(o => o.status === 'sent').length;
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>${esc(S.me.name)}님의 경력을 보고 구인자가 먼저 일자리를 제안해요.</p></div>
+    <h2 class="sec-h">받은 일자리 제안 <span style="color:var(--accent)">${S.offers.length}건</span></h2>
+    ${waiting ? `<p class="hint">답을 기다리는 제안이 ${waiting}건 있어요. '관심 있어요'를 누르면 그 구인자에게만 내 번호가 보여요.</p>` : ''}
+    ${S.offers.length ? S.offers.map(o => `<div class="offer">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.org)}</span>${statusPill(o.status)}</div>
+      <strong>${esc(o.title)}</strong>
+      <div class="tags">${o.paid ? '<span class="tag pay">유급</span>' : ''}${o.schedule ? `<span class="tag">${esc(o.schedule)}</span>` : ''}${o.pay ? `<span class="tag plain">${esc(o.pay)}</span>` : ''}</div>
+      ${o.message ? `<p class="small">“${esc(o.message)}”</p>` : ''}
+      ${o.talentTitle ? `<p class="small">내 경력: ${esc(o.talentTitle)}</p>` : ''}
+      ${o.status === 'sent' ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="respond" data-id="${esc(o.id)}" data-a="declined">괜찮아요</button><button class="btn primary" data-act="respond" data-id="${esc(o.id)}" data-a="accepted">관심 있어요</button></div>` : ''}
+      <button class="btn ${o.status === 'sent' ? 'line' : 'primary'}" data-act="callOffer" data-id="${esc(o.id)}">${ic('phone')}구인자에게 전화하기</button></div>`).join('')
+      : '<div class="empty">아직 받은 제안이 없어요.<br>구인자가 경력을 보고 제안하면 여기에 보여요.</div>'}
+    <button class="switch-row" role="switch" aria-checked="${S.me.share}" data-act="share">
+      <div class="tx"><b>구인자에게 내 경력 보여주기</b><span>${S.me.share ? '켜짐 · 이름 일부와 나이대, 경력만 보여요. 전화번호는 안 보여요.' : '꺼짐 · 새 제안을 받지 않아요.'}</span></div><span class="tog" aria-hidden="true"></span></button>
+    <h2 class="sec-h">내 경력 ${S.talents.length}개</h2>
+    ${S.talents.length ? S.talents.map(t => `<div class="talent">
+      <span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
+      ${S.confirm === 'talent:' + t.id
+        ? `<div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="delTalent" data-id="${esc(t.id)}">지우기</button></div>`
+        : `<button class="btn ghost" style="min-height:2.8rem;font-size:.9rem;margin-top:.3rem" data-act="confirmAsk" data-k="talent:${esc(t.id)}">${ic('trash')}이 경력 지우기</button>`}
+    </div>`).join('') : '<div class="empty">아직 등록한 경력이 없어요. 아래 버튼을 눌러 말로 등록해 보세요.</div>'}
+    ${canImport ? `<button class="btn line" data-act="importResume">${ic('award')}간편 이력서의 경력 가져오기</button>` : ''}
+    <button class="btn primary big" data-act="nav" data-v="talentAdd">${ic('mic')}말로 경력 등록</button>
+    <button class="btn ghost" data-act="refreshMine">새 제안 확인하기</button>
+  </main>${tabs('home')}`;
+};
+
+/* 구인 회원: 인재 찾기 */
+V.hire = () => {
+  const H = S.hire;
+  if (H.list === null) { loadHire(); return loadingView('<em>인재</em> 찾기'); }
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>인재</em> 찾기</h1><p>${esc(S.me.org)} · 경력을 보고 일자리를 제안해 보세요.</p></div>
+    <button class="list-btn" data-act="nav" data-v="sent">${ic('phone')}<span>보낸 제안 ${S.sent ? S.sent.length + '건' : ''}${S.sent && S.sent.some(o => o.status === 'accepted') ? ' · <b style="color:var(--ok)">연락 가능</b>' : ''}</span>${ic('next')}</button>
+    <div class="field"><label for="h-q">검색어 <span class="small">(예: 운전, 교사, 요리)</span></label>
+      <div style="display:flex;gap:.5rem"><input id="h-q" value="${esc(H.q)}" maxlength="40" enterkeyhint="search"><button class="btn primary" style="width:auto;flex:none;white-space:nowrap" data-act="hireSearch">찾기</button></div></div>
+    <div class="chips">
+      <button class="chip" data-act="hireField" data-f="" aria-pressed="${!H.field}">전체</button>
+      ${FIELD_NAMES.map(f => `<button class="chip" data-act="hireField" data-f="${f}" aria-pressed="${H.field === f}">${f}</button>`).join('')}
+    </div>
+    <p class="count" aria-live="polite"><b>${H.list.length}</b>명의 경력</p>
+    ${H.list.length ? H.list.map(t => `<div class="talent">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="tag">${esc(t.field)}</span><span class="small">${esc(t.who)}</span></div>
+      <strong>${esc(t.title)}</strong>${t.note ? `<p>${esc(t.note)}</p>` : ''}
+      ${t.text !== t.title ? `<p class="note-text small">${esc(t.text)}</p>` : ''}
+      ${t.myOffer ? `<p>${statusPill(t.myOffer)}</p>` : ''}
+      ${t.myOffer === 'sent' ? '' : `<button class="btn primary" data-act="offerNew" data-id="${esc(t.talentId)}">${t.myOffer ? '다시 제안하기' : '이 분께 일자리 제안하기'}</button>`}
+    </div>`).join('') : '<div class="empty">조건에 맞는 경력이 없어요.<br>구직 테스터가 경력을 등록하면 여기에 보여요.</div>'}
+  </main>${tabs('home')}`;
+};
+
+V.offerNew = p => {
+  const t = (S.hire.list || []).find(x => x.talentId === p.id);
+  if (!t) return `${header()}<main class="screen"><div class="empty">경력을 찾을 수 없어요.</div></main>${tabs('home')}`;
+  const err = S.offerErr ? `<p class="err" role="alert">${esc(S.offerErr)}</p>` : '';
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>일자리 <em>제안</em></h1><p>${esc(t.who)}님께 보내요.</p></div>
+    <div class="talent"><span class="tag">${esc(t.field)}</span><strong>${esc(t.title)}</strong></div>
+    <div class="field"><label for="o-title">어떤 일인가요? (필수)</label><input id="o-title" maxlength="80" placeholder="예: 복지관 차량 운행"></div>
+    <div class="field"><label for="o-schedule">근무 일정</label><input id="o-schedule" maxlength="60" placeholder="예: 주 3회 · 오전"></div>
+    <div class="field"><label for="o-pay">급여</label><input id="o-pay" maxlength="60" placeholder="예: 시급 12,000원"></div>
+    <div class="field"><label for="o-msg">하고 싶은 말</label><textarea id="o-msg" maxlength="300" placeholder="예: 경력을 보고 연락드립니다. 편하실 때 전화 주세요."></textarea></div>
+    <p class="hint">구직자에게 <b>${esc(S.me.org)}</b>과 내 번호(${esc(S.me.phoneMasked.replace('****', '••••'))})가 보여요. 구직자가 '관심 있어요'를 누르면 그분 번호가 나에게 보여요.</p>
+    ${err}
+    <button class="btn primary big" data-act="offerSend" data-id="${esc(t.talentId)}">제안 보내기</button>
+  </main>${tabs('home')}`;
+};
+
+V.sent = () => {
+  if (S.sent === null) { loadSent(); return loadingView('보낸 <em>제안</em>'); }
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>보낸 <em>제안</em></h1><p>구직자가 '관심 있어요'를 누르면 번호가 보여요.</p></div>
+    ${S.sent.length ? S.sent.map(o => `<div class="offer">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><span class="from">${esc(o.who)} · ${esc(o.field)}</span>${statusPill(o.status)}</div>
+      <strong>${esc(o.title)}</strong>
+      <p class="small">상대 경력: ${esc(o.talentTitle)}</p>
+      ${o.status === 'accepted' && o.seekerPhone ? `<p><b>${esc(o.seekerName)}</b>님 <span class="phone-big" style="font-size:1.3rem;display:block">${esc(o.seekerPhone)}</span></p>
+        <a class="btn primary" href="${telHref(o.seekerPhone)}">${ic('phone')}구직자에게 전화하기</a>` : ''}
+      ${o.status === 'sent' ? '<p class="small">아직 답이 없어요. 구직자가 내 번호로 먼저 전화할 수도 있어요.</p>' : ''}
+    </div>`).join('') : '<div class="empty">아직 보낸 제안이 없어요.</div>'}
+    <button class="btn ghost" data-act="refreshSent">새로고침</button>
+  </main>${tabs('home')}`;
+};
+
+V.talentIntro = () => `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>재능연결</em>은행</h1><p>봉사를 넘어, 경력이 소득이 되는 재취업 연결</p></div>
+    <div class="steps" aria-label="이용 순서">
+      <div><b>1. 경력 등록</b>구직자가 말로 입력</div><div><b>2. 인재 찾기</b>구인자가 검색</div><div><b>3. 제안·연락</b>수락하면 번호 공개</div>
+    </div>
+    <button class="card" data-act="joinStart" data-role="seeker"><div class="tx"><h2><em>일자리</em>를 찾아요</h2><p>내 경력을 등록하고 제안을 받아요.</p></div><span class="go">${ic('next')}</span></button>
+    <button class="card" data-act="joinStart" data-role="recruiter"><div class="tx"><h2><em>사람</em>을 구해요</h2><p>기관·가게에서 경력을 보고 일자리를 제안해요.</p></div><span class="go">${ic('next')}</span></button>
+    ${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">이미 가입했어요 · 로그인</button>` : '<p class="small">이미 가입하셨나요? 같은 휴대폰 번호로 인증하면 바로 들어가져요.</p>'}
+    <section class="box"><h2>개인정보는 이렇게 지켜요</h2>
+      <dl class="kv"><dt>구인자에게</dt><dd>이름 일부(김*수), 나이대, 경력만 보여요.</dd><dt>내 번호는</dt><dd>내가 '관심 있어요'를 누른 구인자에게만 보여요.</dd><dt>그만두기</dt><dd>마이페이지에서 탈퇴하면 모두 지워져요.</dd></dl></section>
+    <button class="btn ghost" data-act="nav" data-v="talentDemo">가입 없이 예시 화면 보기</button>
+  </main>${tabs('home')}`;
+
+V.talentDemo = () => {
+  const o = OFFER_EXAMPLES['교육·강의'];
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>재능연결은행 <em>예시</em></h1><p>가입하면 이런 모습으로 쓰게 돼요.</p></div>
+    <div class="notice">아래는 예시 화면입니다. 실제 경력이나 제안이 아닙니다.</div>
+    <h2 class="sec-h">내 경력</h2>
+    <div class="talent"><span class="tag">교육·강의</span><strong>초등학교 교사 35년 <span class="small">(예시)</span></strong><p>학습 지도 · 독서 지도</p></div>
+    <h2 class="sec-h">받은 일자리 제안</h2>
+    <div class="offer"><span class="from">${o[1]}</span><strong>${o[0]} 제안</strong><div class="tags"><span class="tag pay">유급</span><span class="tag">${o[2]}</span></div></div>
+    <button class="btn primary big" data-act="joinStart" data-role="seeker">가입하고 시작하기</button>
+  </main>${tabs('home')}`;
+};
+
+/* ---- 가입 ---- */
+V.join = () => {
+  const J = S.join, pin = S.authMode === 'pin', total = pin ? 2 : 3, rec = J.role === 'recruiter';
+  const bar = `<div class="join-steps" aria-label="${total}단계 중 ${J.step}단계">${Array.from({ length: total }, (_, i) => `<i class="${i < J.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  const err = J.err ? `<p class="err" role="alert">${esc(J.err)}</p>` : '';
+  if (J.step === 1) return `${header()}
+  <main class="screen">${bar}
+    <div class="page-h"><h1>개인정보 <em>동의</em></h1><p>${rec ? '구인 회원' : '구직 회원'}으로 가입해요. 쓰는 정보와 쓰임새예요.</p></div>
+    <div class="consent">
+      <dl>
+        ${rec ? `<dt>모으는 정보</dt><dd>기관·가게 이름, 담당자 이름, 휴대폰 번호, 보낸 제안</dd>
+        <dt>쓰는 곳</dt><dd>경력을 등록한 구직자에게 일자리를 제안하는 데만 써요.</dd>
+        <dt>구직자에게 보이는 것</dt><dd>기관·가게 이름, 내 휴대폰 번호, 제안 내용</dd>`
+        : `<dt>모으는 정보</dt><dd>이름, 휴대폰 번호, 태어난 해(선택), 직접 등록한 경력</dd>
+        <dt>쓰는 곳</dt><dd>구인자가 경력을 보고 제안을 보내고, 회원님이 제안을 확인하는 데만 써요.</dd>
+        <dt>구인자에게 보이는 것</dt><dd>이름 일부(예: 김*수), 나이대, 경력. 전화번호는 '관심 있어요'를 누른 구인자에게만 보여요.</dd>`}
+        <dt>보관 기간</dt><dd>탈퇴할 때까지. 탈퇴하면 바로 모두 지워요.</dd>
+      </dl>
+      <p class="small">동의하지 않으셔도 일자리 검색은 그대로 쓸 수 있어요.</p>
+    </div>
+    <button class="check" role="checkbox" aria-checked="${!!J.consent}" data-act="consent"><span class="box2">${J.consent ? ic('check') : ''}</span>위 내용을 읽었고 동의합니다 (필수)</button>
+    ${err}
+    <button class="btn primary big" data-act="joinNext1" ${J.consent ? '' : 'disabled'}>다음</button>
+  </main>${tabs('home')}`;
+  if (J.step === 2) return `${header()}
+  <main class="screen">${bar}
+    <div class="page-h"><h1>${rec ? '구인 회원' : '구직 회원'} <em>정보</em></h1><p>${pin ? '휴대폰 번호와 숫자 4자리 비밀번호로 가입해요.' : '문자로 받은 인증번호로 본인을 확인해요.'}</p></div>
+    ${rec ? `<div class="field"><label for="j-org">기관·가게 이름</label><input id="j-org" maxlength="40" placeholder="예: 양산 OO복지관" value="${esc(J.org)}"></div>` : ''}
+    <div class="field"><label for="j-name">${rec ? '담당자 이름' : '이름'}</label><input id="j-name" autocomplete="name" value="${esc(J.name)}" maxlength="20"></div>
+    ${rec ? '' : `<div class="field"><label for="j-birth">태어난 해 <span class="small">(선택)</span></label><input id="j-birth" inputmode="numeric" placeholder="예: 1958" value="${esc(J.birthYear || '')}" maxlength="4"></div>`}
+    <div class="field"><label for="j-phone">휴대폰 번호</label><input id="j-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(J.phone)}" maxlength="13"></div>
+    ${pin ? `<div class="field"><label for="j-pin">비밀번호 (숫자 4자리)</label><input id="j-pin" class="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" value="${esc(J.pin || '')}"></div>
+    <div class="field"><label for="j-pin2">비밀번호 한 번 더</label><input id="j-pin2" class="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" value="${esc(J.pin2 || '')}"></div>` : ''}
+    ${err}
+    ${J.exists ? `<button class="btn line" data-act="nav" data-v="login">로그인하러 가기</button>` : ''}
+    <button class="btn primary big" data-act="${pin ? 'signup' : 'sendCode'}" ${J.busy ? 'disabled' : ''}>${J.busy ? '잠시만요…' : pin ? '가입 완료' : '인증번호 받기'}</button>
+  </main>${tabs('home')}`;
+  return `${header()}
+  <main class="screen">${bar}
+    <div class="page-h"><h1>인증번호 <em>입력</em></h1><p>${esc(J.phone)} 로 보낸 6자리 숫자를 넣어 주세요.</p></div>
+    ${J.devCode ? `<p class="dev">개발 모드라 문자가 실제로 가지 않았어요. 인증번호: <b>${esc(J.devCode)}</b></p>` : ''}
+    <div class="field"><label for="j-code">인증번호</label><input id="j-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(J.code || '')}"></div>
+    ${err}
+    <button class="btn primary big" data-act="verify" ${J.busy ? 'disabled' : ''}>${J.busy ? '확인 중…' : '가입 완료'}</button>
+    <button class="btn ghost" data-act="resend">인증번호 다시 받기</button>
+  </main>${tabs('home')}`;
+};
+
+V.login = () => {
+  const L = S.login || (S.login = { phone: '', err: '' });
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1><em>로그인</em></h1><p>가입할 때 쓴 휴대폰 번호와 비밀번호 4자리를 넣어 주세요.</p></div>
+    <div class="field"><label for="l-phone">휴대폰 번호</label><input id="l-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" value="${esc(L.phone)}" maxlength="13"></div>
+    <div class="field"><label for="l-pin">비밀번호 (숫자 4자리)</label><input id="l-pin" class="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4"></div>
+    ${L.err ? `<p class="err" role="alert">${esc(L.err)}</p>` : ''}
+    <button class="btn primary big" data-act="login" ${L.busy ? 'disabled' : ''}>${L.busy ? '잠시만요…' : '로그인'}</button>
+    <p class="small">비밀번호를 잊으셨다면 시연 담당자에게 말씀해 주세요.</p>
+  </main>${tabs('home')}`;
+};
+
+V.talentAdd = () => `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>말로 <em>경력 등록</em></h1><p>마이크를 누르고 해 오신 일을 편하게 말씀해 주세요.</p></div>
+    <div class="field active"><label for="t-text">어떤 일을 몇 년 하셨나요?</label>
+      <textarea id="t-text" maxlength="1000" placeholder="예: 시내버스 운전을 30년 했어요. 무사고 운전으로 표창을 받았어요."></textarea></div>
+    <div class="mic-wrap">
+      <button class="mic" id="mic" data-act="micTalent" aria-label="말로 입력하기">${ic('mic')}</button>
+      <p class="mic-msg" id="mic-msg" aria-live="polite">마이크를 누르고 말씀해 주세요</p>
+      <p class="interim" id="interim"></p>
+    </div>
+    <button class="btn primary big" data-act="saveTalent">경력 등록하기</button>
+    <p class="small">분야는 말씀하신 내용을 보고 자동으로 정리돼요.</p>
+  </main>${tabs('home')}`;
+
+/* ---- 간편 이력서 (이 기기에만 저장) ---- */
+const RFIELDS = [{ k: 'name', ask: '이름을 말씀해 주세요' }, { k: 'age', ask: '나이를 말씀해 주세요' }, { k: 'gender', ask: '성별을 말씀해 주세요' }, { k: 'career', ask: '해 오신 일을 말씀해 주세요' }];
+V.resume = p => {
+  const r = S.resume, a = p.active || 0, ok = `<span class="ok">${ic('check')}</span>`;
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>간편 <em>이력서</em> 만들기</h1><p>마이크를 누르고 말씀해 주세요. 글자로 고쳐 쓸 수도 있어요.</p></div>
+    <div class="field ${a === 0 ? 'active' : ''}"><label for="r-name">이름 ${r.name ? ok : ''}</label><input id="r-name" data-k="name" value="${esc(r.name)}" autocomplete="name"></div>
+    <div class="field ${a === 1 ? 'active' : ''}"><label for="r-age">나이 ${r.age ? ok : ''}</label><input id="r-age" data-k="age" value="${esc(r.age)}"></div>
+    <div class="field ${a === 2 ? 'active' : ''}"><span style="font-weight:800;display:flex;gap:.4rem;align-items:center">성별 ${r.gender ? ok : ''}</span>
+      <div class="seg" role="group" aria-label="성별">
+        <button class="chip" data-act="gender" data-g="남성" aria-pressed="${r.gender === '남성'}">남성</button>
+        <button class="chip" data-act="gender" data-g="여성" aria-pressed="${r.gender === '여성'}">여성</button></div></div>
+    <div class="field ${a === 3 ? 'active' : ''}"><label for="r-career">경력 소개 ${r.career ? ok : ''}</label><textarea id="r-career" data-k="career">${esc(r.career)}</textarea></div>
+    <div class="mic-wrap">
+      <button class="mic" id="mic" data-act="micResume" aria-label="말로 입력하기">${ic('mic')}</button>
+      <p class="mic-msg" id="mic-msg" aria-live="polite">마이크를 누르고 ${RFIELDS[a].ask}</p>
+      <p class="interim" id="interim"></p>
+    </div>
+    <button class="btn primary big" data-act="saveResume">이력서 저장하기</button>
+    <p class="small">간편 이력서는 이 휴대폰에만 저장돼요.</p>
+  </main>${tabs('my')}`;
+};
+
+V.my = () => {
+  const r = S.resume, has = r.name || r.career;
+  const confirmBox = (key, q, yes) => `<div class="confirm" role="alert"><b>${q}</b><div class="row-btns" style="flex-direction:row"><button class="btn ghost" data-act="confirmNo">취소</button><button class="btn primary" data-act="${yes}">${key}</button></div></div>`;
+  return `${header()}
+  <main class="screen">
+    <div class="page-h"><h1>마이페이지</h1><p>${S.me ? '재능연결은행 회원이에요.' : '일자리 검색은 가입 없이 쓸 수 있어요.'}</p></div>
+    ${installCard('my')}
+    <section class="box"><h2>글자 크기</h2>
+      <div class="seg3" role="group" aria-label="글자 크기">
+        ${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, l]) => `<button class="chip" data-act="scale" data-s="${v}" aria-pressed="${S.scale == v}">${l}</button>`).join('')}
+      </div></section>
+    <section class="box"><h2>재능연결은행 ${S.me ? (isRecruiter() ? '구인 회원' : '구직 회원') : '회원'}</h2>
+      ${S.me ? `<div class="member"><span class="av">${esc(S.me.name.slice(0, 1))}</span><div><b>${esc(S.me.name)}</b>${isRecruiter() ? ` <span class="tag">${esc(S.me.org)}</span>` : ''}<p class="small">${esc(S.me.phoneMasked)}${S.me.birthYear ? ' · ' + S.me.birthYear + '년생' : ''}</p></div></div>
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">
+          ${isRecruiter()
+            ? `<button class="btn line" data-act="nav" data-v="talent">${ic('award')}인재 찾기</button><button class="btn line" data-act="nav" data-v="sent">${ic('phone')}보낸 제안</button>`
+            : `<button class="btn line" data-act="nav" data-v="talent">${ic('award')}내 경력·받은 제안 보기</button>`}
+          <button class="btn ghost" data-act="logout">${ic('logout')}로그아웃</button>
+        </div>`
+      : `<p class="small" style="margin-bottom:.8rem">경력을 등록하거나(구직), 경력을 보고 일자리를 제안하려면(구인) 가입해 주세요.</p>
+         <div style="display:flex;flex-direction:column;gap:.5rem"><button class="btn primary" data-act="nav" data-v="talent">가입하기</button>${S.authMode === 'pin' ? `<button class="btn line" data-act="nav" data-v="login">로그인</button>` : ''}</div>`}
+    </section>
+    <section class="box"><h2>간편 이력서</h2>
+      ${has ? `<dl class="kv"><dt>이름</dt><dd>${esc(r.name || '-')}</dd><dt>나이</dt><dd>${esc(r.age || '-')}</dd><dt>성별</dt><dd>${esc(r.gender || '-')}</dd><dt>경력</dt><dd>${esc(r.career || '-')}</dd></dl>
+        <button class="btn line" style="margin-top:.8rem" data-act="nav" data-v="resume">이력서 고치기</button>`
+      : `<p class="small" style="margin-bottom:.8rem">아직 이력서가 없어요. 말로 쉽게 만들 수 있어요.</p><button class="btn primary" data-act="nav" data-v="resume">${ic('mic')}말로 이력서 만들기</button>`}
+    </section>
+    <button class="list-btn" data-act="start-over">${ic('home')}<span>처음 화면 다시 보기</span>${ic('next')}</button>
+    <section class="box"><h2>안내</h2>
+      <p class="small">· ${S.source === 'live' ? '일자리 정보는 한국노인인력개발원 공공데이터를 자동으로 모은 것이에요. 지원 전 기관에 꼭 확인해 주세요.' : '지금 보이는 일자리는 예시 데이터입니다.'}<br>
+      · 전화문의를 누르면 기관 번호로 전화가 걸려요. 안심번호 서비스가 연결되기 전이라 <b>내 번호가 기관에 보여요.</b><br>
+      · 간편 이력서는 이 휴대폰에만, 재능연결은행 정보는 가입 후 서버에 저장돼요.<br>
+      · 학교 연구 시연용 앱입니다. 실명·실제 번호 대신 가명과 가짜 번호(예: 010-1111-2222)를 쓰셔도 돼요.</p></section>
+    ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 이력서와 설정을 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·설정 지우기</span></button>`}
+    ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 경력과 받은 제안이 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
+  </main>${tabs('my')}`;
+};
+
+/* ---------- render ---------- */
+function render(scrollTop) {
+  const c = cur();
+  appEl.innerHTML = (V[c.v] || V.home)(c);
+  if (scrollTop) window.scrollTo(0, 0);
+  const h = appEl.querySelector('h1');
+  if (scrollTop && h && c.v !== 'splash') { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+}
+function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+window.addEventListener('scroll', () => { const t = appEl.querySelector('.top'); if (t) t.classList.toggle('scrolled', window.scrollY > 4); }, { passive: true });
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(title, sub) {
+  clearTimeout(toastT);
+  layer.querySelectorAll('.toast').forEach(n => n.remove());
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status');
+  d.innerHTML = `<b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+  layer.appendChild(d); toastT = setTimeout(() => d.remove(), 3800);
+}
+function closeLayer() { layer.querySelectorAll('.call, .sheet').forEach(n => n.remove()); }
+
+/* ---------- 전화 ---------- */
+// 실제 공고: 기관 번호로 바로 전화 (안심번호 미연동이라 그 사실을 먼저 알림)
+function openCallSheet({ org, title, phone, clerk, apply, period }) {
+  const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '전화문의');
+  el.innerHTML = `<div class="panel">
+    <h2>전화문의</h2>
+    <div><b>${esc(org || '담당 기관')}</b><p class="small">${esc(title)}</p></div>
+    ${phone ? `<p class="phone-big">${esc(phone)}</p>${clerk ? `<p class="small">담당: ${esc(clerk)}</p>` : ''}
+      <p class="hint">${ic('lock')} 안심번호 서비스가 아직 연결되지 않아, 전화를 걸면 <b>내 번호가 기관에 보여요.</b></p>
+      <a class="btn primary big" href="${telHref(phone)}">${ic('phone')}전화 걸기</a>`
+    : `<p class="hint">공고에 전화번호가 없어요. 아래 접수 방법을 확인하거나, 기관 이름으로 문의해 주세요.</p>
+      <dl class="kv">${apply ? `<dt>접수 방법</dt><dd>${esc(apply)}</dd>` : ''}${period ? `<dt>접수 기간</dt><dd>${esc(period)}</dd>` : ''}</dl>`}
+    <button class="btn ghost" data-c="close">닫기</button></div>`;
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-c="close"]')) el.remove(); });
+  layer.appendChild(el);
+  const f = el.querySelector('a.btn, [data-c="close"]'); if (f) f.focus();
+}
+// 예시 공고: 안심 연결 설계안 시연 (실제로 걸리지 않음)
+function openCallDemo(org, title) {
+  let view = 'me';
+  const el = document.createElement('div'); el.className = 'call'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '전화 연결 시연 화면');
+  const draw = () => {
+    el.innerHTML = view === 'me' ? `
+      <div class="top-tx"><span class="dim">담당자에게 연결 중…</span><span class="who">${esc(org)}</span><span class="dim">'${esc(title)}' 문의</span></div>
+      <div class="ring">${ic('phone')}</div>
+      <div class="safe">${ic('lock')}<div><b>안심 연결 중</b><span>담당자에게 내 전화번호는 표시되지 않습니다.</span></div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.6rem">
+        <button class="end" data-c="end" aria-label="통화 종료">${ic('phone')}</button><span class="dim">통화 종료</span>
+        <button class="switch" data-c="switch">담당자 휴대폰에는 이렇게 보여요</button>
+        <span class="demo">예시 공고의 시연 화면입니다. 실제로 전화가 걸리지 않습니다.</span></div>`
+    : `
+      <div class="top-tx"><span class="lbl">담당자 휴대폰 화면</span><span class="dim" style="margin-top:.6rem">수신 전화</span>
+        <div class="applogo"><span>다시<b>ON</b></span></div><span class="who">다시ON<br>구직자 전화</span><span class="dim">'${esc(title)}' 공고 문의</span></div>
+      <div class="safe">${ic('lock')}<div><b>발신번호 비공개</b><span>구직자 개인정보 보호</span></div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.8rem">
+        <div class="apps"><div><span class="end" style="cursor:default">${ic('phone')}</span>거절</div><div><span class="acc">${ic('phone')}</span>응답</div></div>
+        <button class="switch" data-c="switch">내 화면으로 돌아가기</button>
+        <span class="demo">예시 공고의 시연 화면입니다. 실제로 전화가 걸리지 않습니다.</span></div>`;
+    const f = el.querySelector('[data-c]'); if (f) f.focus();
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    if (b.dataset.c === 'end') { el.remove(); toast('통화를 마쳤어요', '궁금한 점이 더 있으면 다시 눌러 주세요.'); }
+    else { view = view === 'me' ? 'them' : 'me'; draw(); }
+  });
+  layer.appendChild(el); draw();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLayer(); });
+
+/* ---------- 음성 인식 ---------- */
+let rec = null;
+function stopListening() { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } }
+function listen(onFinal) {
+  const msg = document.getElementById('mic-msg'), interim = document.getElementById('interim'), mic = document.getElementById('mic');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const fail = t => { msg.textContent = t; msg.classList.add('warn'); mic.classList.remove('on'); };
+  if (!SR) { fail('이 휴대폰에서는 음성 입력을 쓸 수 없어요. 글자로 입력해 주세요.'); return; }
+  if (rec) { stopListening(); mic.classList.remove('on'); msg.textContent = '듣기를 멈췄어요'; return; }
+  try { rec = new SR(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); return; }
+  rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let got = false;
+  rec.onstart = () => { mic.classList.add('on'); msg.classList.remove('warn'); msg.textContent = '듣고 있어요… 말씀해 주세요'; };
+  rec.onresult = e => {
+    let fin = '', tmp = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; }
+    interim.textContent = tmp;
+    if (fin) { got = true; interim.textContent = ''; onFinal(fin.trim()); }
+  };
+  rec.onerror = e => {
+    const m = { 'not-allowed': '마이크 사용이 허용되지 않았어요. 휴대폰 설정에서 마이크를 허용하거나 글자로 입력해 주세요.', 'service-not-allowed': '마이크 사용이 허용되지 않았어요. 글자로 입력해 주세요.', 'no-speech': '말소리가 들리지 않았어요. 다시 눌러 주세요.', 'network': '인터넷 연결을 확인해 주세요.' };
+    fail(m[e.error] || '음성 입력을 하지 못했어요. 다시 눌러 주세요.'); rec = null;
+  };
+  rec.onend = () => { mic.classList.remove('on'); if (!got && !msg.classList.contains('warn')) msg.textContent = '마이크를 다시 눌러 말씀해 주세요'; rec = null; };
+  try { rec.start(); } catch (e) { fail('음성 입력을 시작하지 못했어요. 글자로 입력해 주세요.'); rec = null; }
+}
+function parseName(t) { return t.replace(/^(제\s*)?(이름은|성함은|이름|성함)\s*/, '').replace(/\s*(입니다|이에요|예요|이요|라고 합니다|이라고 합니다)[.\s!]*$/, '').replace(/[.\s]/g, ''); }
+function parseAge(t) {
+  const d = t.match(/\d{2,3}/); if (d) return d[0] + '세';
+  const tens = [['아흔', 90], ['여든', 80], ['일흔', 70], ['예순', 60], ['쉰', 50], ['마흔', 40]];
+  const units = [['하나', 1], ['한', 1], ['둘', 2], ['두', 2], ['셋', 3], ['넷', 4], ['네', 4], ['다섯', 5], ['여섯', 6], ['일곱', 7], ['여덟', 8], ['아홉', 9], ['세', 3]];
+  const s = t.replace(/\s/g, '');
+  for (const [w, v] of tens) { const i = s.indexOf(w); if (i >= 0) { const rest = s.slice(i + w.length); const u = units.find(([uw]) => rest.startsWith(uw)); return (v + (u ? u[1] : 0)) + '세'; } }
+  const sino = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+  const m = s.match(/([이삼사오육칠팔구])십([일이삼사오육칠팔구])?/);
+  if (m) return (sino[m[1]] * 10 + (m[2] ? sino[m[2]] : 0)) + '세';
+  return t.trim();
+}
+function parseGender(t) { if (/여자|여성|여/.test(t)) return '여성'; if (/남자|남성|남/.test(t)) return '남성'; return ''; }
+function syncResumeInputs() { appEl.querySelectorAll('[data-k]').forEach(el => { S.resume[el.dataset.k] = el.value.trim(); }); }
+
+/* ---------- 회원 데이터 ---------- */
+const busy = {};
+async function once(key, fn) { if (busy[key]) return; busy[key] = true; try { await fn(); } catch (e) { toast(e.message); } finally { busy[key] = false; } }
+function loadMine() {
+  return once('mine', async () => {
+    try {
+      const [t, o] = await Promise.all([api('GET', '/api/talents'), api('GET', '/api/offers')]);
+      S.talents = t.talents; S.offers = o.offers;
+    } catch (e) { S.talents = S.talents || []; S.offers = S.offers || []; if (!S.me) { S.talents = null; S.offers = null; } throw e; }
+    finally { if (cur().v === 'talent') rerenderKeepScroll(); }
+  });
+}
+function loadHire() {
+  return once('hire', async () => {
+    const q = new URLSearchParams(); if (S.hire.field) q.set('field', S.hire.field); if (S.hire.q) q.set('q', S.hire.q);
+    try {
+      const [r, sent] = await Promise.all([api('GET', '/api/talent-search?' + q), api('GET', '/api/offers/sent')]);
+      S.hire.list = r.talents; S.sent = sent.offers;
+    } catch (e) { S.hire.list = S.hire.list || []; throw e; }
+    finally { if (['talent', 'hire'].includes(cur().v)) rerenderKeepScroll(); }
+  });
+}
+function loadSent() {
+  return once('sent', async () => {
+    try { S.sent = (await api('GET', '/api/offers/sent')).offers; }
+    catch (e) { S.sent = S.sent || []; throw e; }
+    finally { if (cur().v === 'sent') rerenderKeepScroll(); }
+  });
+}
+function signedOut() { S.token = null; S.me = null; S.talents = null; S.offers = null; S.hire.list = null; S.sent = null; store.del('token'); }
+function signedIn(r) {
+  S.token = r.token; store.set('token', r.token); S.me = r.member;
+  S.talents = null; S.offers = null; S.hire = { q: '', field: '', list: null }; S.sent = null; S.join = null; S.login = null;
+  toast(r.isNew ? '가입을 마쳤어요' : '다시 오셨네요', r.isNew ? (r.member.role === 'recruiter' ? '이제 인재를 찾아보세요.' : '이제 경력을 등록해 보세요.') : '로그인했어요.');
+  S.stack = S.stack.filter(x => !['join', 'login', 'talentDemo', 'talentIntro', 'talent'].includes(x.v));
+  S.stack.push({ v: 'talent' });
+  render(true); ensureGuard();
+}
+async function addTalent(text) {
+  const r = await api('POST', '/api/talents', { text });
+  if (S.talents) S.talents.push(r.talent);
+  return r.talent;
+}
+function readJoinInputs() {
+  const J = S.join; if (!J) return;
+  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
+  for (const [id, k] of [['j-org', 'org'], ['j-name', 'name'], ['j-birth', 'birthYear'], ['j-phone', 'phone'], ['j-code', 'code'], ['j-pin', 'pin'], ['j-pin2', 'pin2']]) if (v(id) !== null) J[k] = v(id);
+}
+function checkJoinInputs() {
+  const J = S.join;
+  if (J.role === 'recruiter' && !J.org) return '기관이나 가게 이름을 입력해 주세요.';
+  if (!J.name) return '이름을 입력해 주세요.';
+  if (J.birthYear && !/^(19|20)\d{2}$/.test(J.birthYear)) return '태어난 해는 4자리로 적어 주세요. 예: 1958';
+  if (!/^01[016789]\d{7,8}$/.test(String(J.phone).replace(/\D/g, ''))) return '휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678';
+  return '';
+}
+async function signup() {
+  const J = S.join; readJoinInputs(); J.exists = false;
+  J.err = checkJoinInputs();
+  if (!J.err && !/^\d{4}$/.test(J.pin || '')) J.err = '비밀번호는 숫자 4자리로 정해 주세요.';
+  if (!J.err && J.pin !== J.pin2) J.err = '비밀번호 두 개가 서로 달라요. 다시 넣어 주세요.';
+  if (J.err) return rerenderKeepScroll();
+  J.busy = true; rerenderKeepScroll();
+  try {
+    signedIn(await api('POST', '/api/auth/signup', { role: J.role, org: J.org, name: J.name, phone: J.phone, pin: J.pin, birthYear: J.birthYear ? Number(J.birthYear) : null, consent: J.consent === true }));
+  } catch (e) { J.busy = false; J.err = e.message; J.exists = e.code === 'ALREADY_MEMBER'; if (e.code === 'ALREADY_MEMBER' || e.code === 'WEAK_PIN') { J.pin = ''; J.pin2 = ''; } rerenderKeepScroll(); }
+}
+async function doLogin() {
+  const L = S.login;
+  L.phone = document.getElementById('l-phone').value.trim();
+  const pin = document.getElementById('l-pin').value.trim();
+  if (!/^\d{4}$/.test(pin)) { L.err = '비밀번호 숫자 4자리를 넣어 주세요.'; return rerenderKeepScroll(); }
+  L.busy = true; L.err = ''; rerenderKeepScroll();
+  try { signedIn(await api('POST', '/api/auth/login', { phone: L.phone, pin })); }
+  catch (e) { L.busy = false; L.err = e.message; rerenderKeepScroll(); }
+}
+async function sendCode() {
+  const J = S.join;
+  readJoinInputs();
+  J.err = checkJoinInputs(); if (J.err) return rerenderKeepScroll();
+  J.busy = true; rerenderKeepScroll();
+  try {
+    const r = await api('POST', '/api/auth/request-code', { phone: J.phone });
+    J.devCode = r.devCode || ''; J.step = 3; J.code = '';
+    toast('인증번호를 보냈어요', '문자를 확인해 주세요.');
+  } catch (e) { J.err = e.message; }
+  J.busy = false; render(true);
+}
+
+/* ---------- events ---------- */
+appEl.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (k) S.resume[k] = e.target.value; });
+appEl.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, c = cur();
+  switch (a) {
+    case 'start': S.stack = [{ v: 'home' }]; render(true); break;
+    case 'start-over': S.stack = [{ v: 'splash' }]; render(true); break;
+    case 'back': back(); break;
+    case 'tab': tab(b.dataset.v); break;
+    case 'nav': S.confirm = null; go(b.dataset.v); break;
+    case 'region': go('region', { r: b.dataset.r }); break;
+    case 'allRegions': S.allRegions = true; rerenderKeepScroll(); break;
+    case 'cat': go('cat', { c: b.dataset.c }); break;
+    case 'job': go('job', { id: b.dataset.id }); break;
+    case 'call': {
+      const j = jobById(b.dataset.id); if (!j) break;
+      if (j.source === 'sample') openCallDemo(j.org.replace(' (예시)', ''), '예시 · ' + j.title);
+      else openCallSheet(j);
+      ensureGuard();
+      break; }
+    case 'callOffer': {
+      const o = (S.offers || []).find(x => x.id === b.dataset.id); if (!o) break;
+      openCallSheet({ org: o.org, title: o.title + ' 제안', phone: o.contact });
+      ensureGuard();
+      break; }
+    case 'day': {
+      const d = b.dataset.d;
+      if (d === '전체') S.days.clear(); else { S.days.has(d) ? S.days.delete(d) : S.days.add(d); if (S.days.size === 7) S.days.clear(); }
+      rerenderKeepScroll(); break; }
+    case 'slot': S.slot = b.dataset.s; rerenderKeepScroll(); break;
+    case 'scale': S.scale = +b.dataset.s; store.set('scale', S.scale); document.documentElement.style.setProperty('--scale', S.scale); render(); break;
+    case 'install':
+      if (S.installEvt) { S.installEvt.prompt(); try { const ch = await S.installEvt.userChoice; if (ch.outcome === 'accepted') toast('홈 화면에 설치했어요'); } catch (err) {} S.installEvt = null; render(); }
+      break;
+    case 'hideInstall': S.installHidden = true; store.set('installHidden', true); render(); break;
+
+    /* 이력서 */
+    case 'gender': syncResumeInputs(); S.resume.gender = b.dataset.g; c.active = 3; rerenderKeepScroll(); break;
+    case 'micResume': {
+      syncResumeInputs();
+      const idx = c.active || 0, f = RFIELDS[idx];
+      listen(text => {
+        let v = text;
+        if (f.k === 'name') v = parseName(text);
+        else if (f.k === 'age') v = parseAge(text);
+        else if (f.k === 'gender') { v = parseGender(text); if (!v) { document.getElementById('mic-msg').textContent = '"남자" 또는 "여자"라고 말씀해 주세요'; return; } }
+        else if (f.k === 'career') v = (S.resume.career ? S.resume.career + ' ' : '') + text;
+        S.resume[f.k] = v;
+        const nextIdx = RFIELDS.findIndex((x, i) => i > idx && !S.resume[x.k]);
+        c.active = nextIdx >= 0 ? nextIdx : idx;
+        rerenderKeepScroll();
+        const m = document.getElementById('mic-msg');
+        if (m) m.textContent = nextIdx >= 0 ? `잘 들었어요. 이제 ${RFIELDS[nextIdx].ask}` : '모두 입력했어요. 저장하기를 눌러 주세요';
+      });
+      break; }
+    case 'saveResume':
+      syncResumeInputs();
+      if (!S.resume.name && !S.resume.career) { toast('이름이나 경력을 먼저 입력해 주세요'); break; }
+      store.set('resume', S.resume);
+      toast('간편 이력서가 완성되었어요', S.me ? '재능연결은행에서 경력을 가져올 수 있어요' : '재능연결은행에 가입하면 경력을 바로 등록할 수 있어요');
+      back(); break;
+
+    /* 재능연결은행 */
+    case 'joinStart':
+      S.join = { step: 1, role: b.dataset.role === 'recruiter' ? 'recruiter' : 'seeker', consent: false, org: '', name: S.resume.name || '', birthYear: '', phone: '', code: '', pin: '', pin2: '', err: '', devCode: '' };
+      go('join'); break;
+    case 'consent': S.join.consent = !S.join.consent; S.join.err = ''; rerenderKeepScroll(); break;
+    case 'joinNext1': S.join.step = 2; render(true); break;
+    case 'signup': await signup(); break;
+    case 'login': await doLogin(); break;
+    case 'sendCode': await sendCode(); break;
+    case 'resend': S.join.step = 2; S.join.err = ''; render(true); break;
+    case 'verify': {
+      const J = S.join; readJoinInputs();
+      if (!/^\d{6}$/.test(J.code || '')) { J.err = '문자로 받은 6자리 숫자를 넣어 주세요.'; rerenderKeepScroll(); break; }
+      J.busy = true; J.err = ''; rerenderKeepScroll();
+      try { signedIn(await api('POST', '/api/auth/verify', { phone: J.phone, code: J.code, name: J.name, birthYear: J.birthYear ? Number(J.birthYear) : null, consent: J.consent === true })); }
+      catch (err) { J.busy = false; J.err = err.message; rerenderKeepScroll(); }
+      break; }
+    case 'respond': {
+      const ans = b.dataset.a; b.disabled = true;
+      try {
+        await api('POST', `/api/offers/${encodeURIComponent(b.dataset.id)}/respond`, { answer: ans });
+        const o = S.offers.find(x => x.id === b.dataset.id); if (o) o.status = ans;
+        rerenderKeepScroll();
+        toast(ans === 'accepted' ? '관심 있다고 알렸어요' : '제안을 거절했어요', ans === 'accepted' ? '이제 구인자가 내 번호로 연락할 수 있어요.' : '구인자에게 번호는 보이지 않아요.');
+      } catch (err) { b.disabled = false; toast(err.message); }
+      break; }
+    case 'refreshMine': S.talents = null; S.offers = null; render(); break;
+    case 'hireField': S.hire.field = b.dataset.f; S.hire.list = null; render(); break;
+    case 'hireSearch': S.hire.q = (document.getElementById('h-q').value || '').trim(); S.hire.list = null; render(); break;
+    case 'offerNew': S.offerErr = ''; go('offerNew', { id: b.dataset.id }); break;
+    case 'offerSend': {
+      const g = id => (document.getElementById(id).value || '').trim();
+      const body = { talentId: b.dataset.id, title: g('o-title'), schedule: g('o-schedule'), pay: g('o-pay'), message: g('o-msg') };
+      if (!body.title) { S.offerErr = '어떤 일을 제안하는지 적어 주세요.'; rerenderKeepScroll(); document.getElementById('o-title').focus(); break; }
+      b.disabled = true;
+      try {
+        await api('POST', '/api/offers', body);
+        S.hire.list = null; S.sent = null; S.offerErr = '';
+        back(); toast('제안을 보냈어요', "구직자가 '관심 있어요'를 누르면 '보낸 제안'에서 번호를 볼 수 있어요.");
+      } catch (err) { b.disabled = false; S.offerErr = err.message; rerenderKeepScroll(); }
+      break; }
+    case 'refreshSent': S.sent = null; render(); break;
+    case 'share':
+      try { const r = await api('PATCH', '/api/me', { share: !S.me.share }); S.me = r.member; rerenderKeepScroll(); toast(S.me.share ? '구인자에게 경력을 보여줘요' : '구인자에게 경력을 숨겼어요'); }
+      catch (err) { toast(err.message); }
+      break;
+    case 'importResume':
+      try { const t = await addTalent(S.resume.career); rerenderKeepScroll(); toast('경력을 등록했어요', `'${t.field}' 분야로 정리했어요`); } catch (err) { toast(err.message); }
+      break;
+    case 'micTalent': {
+      const ta = document.getElementById('t-text');
+      listen(text => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + text; document.getElementById('mic-msg').textContent = '잘 들었어요. 더 말씀하시거나 등록하기를 눌러 주세요'; });
+      break; }
+    case 'saveTalent': {
+      const t = (document.getElementById('t-text').value || '').trim();
+      if (t.length < 2) { toast('해 오신 일을 먼저 말씀하거나 적어 주세요'); break; }
+      if (!S.me) { toast('먼저 가입해 주세요'); break; }
+      b.disabled = true;
+      try { const r = await addTalent(t); stopListening(); back(); toast('경력을 등록했어요', `'${r.field}' 분야로 정리했어요`); }
+      catch (err) { b.disabled = false; toast(err.message); }
+      break; }
+    case 'delTalent':
+      try { await api('DELETE', '/api/talents/' + encodeURIComponent(b.dataset.id)); S.talents = S.talents.filter(t => t.id !== b.dataset.id); S.confirm = null; rerenderKeepScroll(); toast('경력을 지웠어요'); }
+      catch (err) { toast(err.message); }
+      break;
+    case 'confirmAsk': S.confirm = b.dataset.k; rerenderKeepScroll(); break;
+    case 'confirmNo': S.confirm = null; rerenderKeepScroll(); break;
+    case 'logout':
+      try { await api('POST', '/api/auth/logout'); } catch (err) {}
+      signedOut(); render(); toast('로그아웃했어요'); break;
+    case 'withdrawYes':
+      try { await api('DELETE', '/api/me'); signedOut(); S.confirm = null; render(); toast('탈퇴했어요', '재능연결은행 정보를 모두 지웠어요.'); }
+      catch (err) { toast(err.message); }
+      break;
+    case 'clearLocalYes':
+      store.clearLocal(); S.resume = { name: '', age: '', gender: '', career: '' }; S.scale = 1; document.documentElement.style.setProperty('--scale', 1); S.confirm = null; render(); toast('이 휴대폰의 이력서와 설정을 지웠어요'); break;
+  }
+});
+appEl.addEventListener('focusin', e => {
+  const k = e.target.dataset && e.target.dataset.k, c = cur();
+  if (k && c.v === 'resume') {
+    const idx = RFIELDS.findIndex(f => f.k === k);
+    if (idx !== c.active) { c.active = idx; appEl.querySelectorAll('.field').forEach((f, i) => f.classList.toggle('active', i === idx)); const m = document.getElementById('mic-msg'); if (m) { m.classList.remove('warn'); m.textContent = '마이크를 누르고 ' + RFIELDS[idx].ask; } }
+  }
+});
+appEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const id = e.target.id;
+  const click = act => { e.preventDefault(); const el = appEl.querySelector(`[data-act="${act}"]`); if (el) el.click(); };
+  if (id === 'h-q') click('hireSearch');
+  else if (id === 'l-pin' || id === 'l-phone') click('login');
+  else if (S.join && (id === 'j-pin2' || (id === 'j-phone' && S.authMode !== 'pin'))) click(S.authMode === 'pin' ? 'signup' : 'sendCode');
+  else if (id === 'j-code') click('verify');
+});
+
+/* ---------- PWA ---------- */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (['home', 'my'].includes(cur().v)) rerenderKeepScroll(); });
+window.addEventListener('appinstalled', () => { S.installEvt = null; if (['home', 'my'].includes(cur().v)) rerenderKeepScroll(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
+/* ---------- 시작 ---------- */
+async function loadJobs() {
+  try {
+    const r = await fetch('/api/jobs', { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    if (d.source === 'live') { S.jobs = sortJobs(d.jobs); S.source = 'live'; S.updatedAt = d.updatedAt; }
+    else { S.reason = d.reason; if (d.reason === 'LOADING') setTimeout(loadJobs, 20000); }
+  } catch (e) { /* 서버가 없거나 오프라인: 예시 데이터 유지 */ }
+  if (!['splash', 'join', 'resume', 'talentAdd'].includes(cur().v)) rerenderKeepScroll();
+}
+async function loadConfig() {
+  try { const r = await fetch('/api/config'); if (r.ok) { const d = await r.json(); S.authMode = d.authMode || 'pin'; } } catch (e) {}
+}
+async function loadMe() {
+  if (!S.token) return;
+  try { S.me = (await api('GET', '/api/me')).member; } catch (e) { if (e.status === 401) signedOut(); }
+  if (['home', 'my', 'talent'].includes(cur().v)) rerenderKeepScroll();
+  if (S.me && S.me.role === 'recruiter') loadSent().catch(() => {});
+}
+render();
+loadConfig();
+loadJobs();
+loadMe();
+})();

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>다시 ON 기관용</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  .wrap{max-width:760px;margin:0 auto;padding:1.2rem max(16px,env(safe-area-inset-left,0px)) 3rem max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:1rem}
+  html{font-size:16px}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}
+  .row .field{flex:1;min-width:12rem}
+  form.offer-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+  form.offer-form .full{grid-column:1/-1}
+  @media (max-width:520px){form.offer-form{grid-template-columns:1fr}}
+  .t-text{white-space:pre-wrap;color:var(--ink);font-size:.95rem}
+  .who{font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-h"><h1>다시 ON <em>기관용</em></h1><p>재능연결은행에 경력을 공개한 신중년에게 일자리를 제안합니다.</p></div>
+  <p class="hint">회원의 전화번호는 보이지 않아요. 제안에 기관 연락처를 적으면, 회원이 직접 전화합니다.</p>
+  <div class="row">
+    <div class="field"><label for="tok">관리 토큰</label><input id="tok" type="password" autocomplete="off"></div>
+    <button class="btn primary" style="width:auto" id="load">목록 불러오기</button>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+  <div id="list" style="display:flex;flex-direction:column;gap:.8rem"></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let token = '';
+  try { token = sessionStorage.getItem('dasion.admin') || ''; } catch (e) {}
+  $('#tok').value = token;
+  async function call(method, path, body){
+    const r = await fetch(path, {method, headers:{'content-type':'application/json', authorization:'Bearer ' + token}, body: body ? JSON.stringify(body) : undefined});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 401 ? '관리 토큰이 맞지 않아요.' : (d.message || '오류가 났어요.'));
+    return d;
+  }
+  async function load(){
+    token = $('#tok').value.trim(); $('#err').textContent = '';
+    try { sessionStorage.setItem('dasion.admin', token); } catch (e) {}
+    try {
+      const { talents } = await call('GET', '/api/admin/talents');
+      $('#list').innerHTML = talents.length ? talents.map(t => `
+        <section class="box">
+          <div class="row" style="justify-content:space-between;align-items:center"><span class="tag">${esc(t.field)}</span><span class="small">${esc(t.who)} · 보낸 제안 ${t.offers}건</span></div>
+          <h2 style="margin:.5rem 0 .3rem">${esc(t.title)}</h2>
+          ${t.note ? `<p class="small">${esc(t.note)}</p>` : ''}
+          <p class="t-text">${esc(t.text)}</p>
+          <form class="offer-form" data-id="${esc(t.talentId)}">
+            <div class="field"><label>기관명 *</label><input name="org" required maxlength="60" placeholder="예: 양산 ○○복지관"></div>
+            <div class="field"><label>기관 연락처 *</label><input name="contact" required maxlength="30" placeholder="예: 055-000-0000"></div>
+            <div class="field full"><label>제안 내용 *</label><input name="title" required maxlength="80" placeholder="예: 복지관 차량 운행"></div>
+            <div class="field"><label>근무 일정</label><input name="schedule" maxlength="60" placeholder="예: 주 3회 · 오전"></div>
+            <div class="field"><label>급여</label><input name="pay" maxlength="60" placeholder="예: 시급 12,000원"></div>
+            <button class="btn primary full" type="submit">이 분께 제안 보내기</button>
+          </form>
+        </section>`).join('') : '<div class="empty">아직 공개된 경력이 없어요.</div>';
+    } catch (e) { $('#err').textContent = e.message; $('#list').innerHTML = ''; }
+  }
+  $('#load').addEventListener('click', load);
+  $('#tok').addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
+  $('#list').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, data = Object.fromEntries(new FormData(f));
+    data.talentId = f.dataset.id;
+    const btn = f.querySelector('button'); btn.disabled = true;
+    try { await call('POST', '/api/admin/offers', data); btn.textContent = '제안을 보냈어요'; f.querySelectorAll('input').forEach(i => i.disabled = true); }
+    catch (err) { btn.disabled = false; $('#err').textContent = err.message; }
+  });
+  if (token) load();
+})();
+</script>
+</body>
+</html>

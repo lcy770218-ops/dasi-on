@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.10.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.11.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -664,78 +664,107 @@ function openResumeWizard(start, single, mode) {
   // 팝업이 열리면 바로 듣는다. 질문 읽어 주기는 기본 꺼짐 (켜면 다 읽은 뒤 듣기 — 읽는 소리를 마이크가 받아 적지 않게)
   let tts = false; try { tts = localStorage.getItem('tts') === '1'; } catch (e) {}
   const el = document.createElement('div'); el.className = 'ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '간편 이력서 질문');
-  W = { el, mode: mode || 'resume', reg: null, phase: 'q', fromSum: false, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
+  W = { el, mode: mode || 'resume', phase: 'q', fromSum: false, idx: start || 0, single: !!single, tts, draft: null, orig: '', fresh: true, typing: false, listening: false, msg: '', pol: null };
   el.addEventListener('click', wClick);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-txt') { e.preventDefault(); const b = el.querySelector('[data-w="typed"]'); if (b) b.click(); } });
-  el.addEventListener('input', e => { if (!W) return; if (e.target.id === 'w-reg' && W.reg) { W.reg.text = e.target.value; return; } const q = RQ[W.idx]; if (e.target.id === 'w-in') { const v = e.target.value; if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v; } });
+  el.addEventListener('input', e => {
+    if (!W || e.target.id !== 'w-in') return;
+    const q = RQ[W.idx], v = e.target.value;
+    if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v;
+    W.fresh = false; W.msg = ''; W.msgWarn = false; if (q.k === 'career') W.pol = null;
+    wDock(); // 글자를 칠 때마다 전체를 다시 그리면 입력칸이 깜빡이므로 아래 버튼만 바꾼다
+  });
   layer.appendChild(el);
   if (start === 'sum') { W.idx = 0; wSummary(); } else wShow(); // 다 답한 이력서는 요약 카드부터
 }
+const wVals = (q, d) => JSON.stringify(q.keys.map(k => d[k] || ''));
 function wShow() {
   const q = RQ[W.idx], r = S.resume;
   W.draft = {}; q.keys.forEach(k => { W.draft[k] = Array.isArray(r[k]) ? r[k].slice() : (r[k] || ''); });
-  W.phase = 'q'; W.heard = false; W.typing = false; W.msg = ''; W.interim = '';
+  W.orig = wVals(q, W.draft); // '원래 답으로 되돌리기'와 '바뀌었는지' 판단에 쓴다
+  W.fresh = true;             // 이 질문에서 아직 아무것도 바꾸지 않았다 → 처음 말한 답이 예전 답을 '대신'한다
+  W.phase = 'q'; W.typing = false; W.msg = ''; W.msgWarn = false; W.pol = null;
   wDraw();
   const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
   const myIdx = W.idx;
   wSpeak(q.ask, () => { if (W && W.phase === 'q' && W.idx === myIdx && !W.typing) wListen(); });
 }
+const wHasVal = (q, d) => q.keys.some(k => filled(d[k]));
+const wChanged = () => wVals(RQ[W.idx], W.draft) !== W.orig;
+const isTextQ = q => q.type === 'text' || q.type === 'long';
+/* 답 카드: 지금 답(또는 새로 들은 답)을 크게. 말하는 중인 글은 카드 안에 회색으로 보인다 */
+function wAnswer(q, d) {
+  const v = q.k === 'age' ? (d.age ? d.age + (d.birthYear ? ` (${d.birthYear}년생)` : '') : '') : d[q.k];
+  const head = !v ? '' : W.pol && !W.pol.busy ? '다듬은 글' : wChanged() ? '새로 들은 답' : '지금 저장된 답';
+  if (W.typing) {
+    const field = q.type === 'long'
+      ? `<textarea id="w-in" class="w-in" placeholder="${esc(q.ph || '')}">${esc(d.career)}</textarea>`
+      : `<input id="w-in" class="w-in" ${q.mode ? `inputmode="${q.mode}"` : ''} placeholder="${esc(q.ph || '')}" value="${esc(q.k === 'age' ? d.age : d[q.k])}">`;
+    return `<div class="w-ans typing"><div class="w-ans-h"><span>글자로 쓰기</span>${v ? `<button class="w-clear" data-w="clear">${ic('close')}모두 지우기</button>` : ''}</div>${field}</div>`;
+  }
+  return `<div class="w-ans${v ? '' : ' none'}">
+    ${v ? `<div class="w-ans-h"><span data-t="${head}">${head}</span><button class="w-clear" data-w="clear" aria-label="답 지우기">${ic('close')}지우기</button></div>` : ''}
+    <p class="w-ans-v" aria-live="polite"><span class="w-ans-t">${v ? esc(v) : ''}</span><span class="w-live"></span>${v ? '' : `<span class="w-ph">${W.listening ? '말씀하시면 여기에 적혀요' : '아직 답이 없어요'}</span>`}</p>
+  </div>`;
+}
+/* 경력 다듬기 — 경력 질문 안에서 바로 (재능연결은행에 올릴 글과 이력서의 경력이 같은 글이 되게) */
+function wPolBox(q, d) {
+  if (q.k !== 'career' || !S.me || W.typing || W.listening || !d.career.trim()) return '';
+  const P = W.pol;
+  if (P && P.busy) return `<button class="btn line" disabled>${ic('sparkle')}다듬는 중이에요…</button>`;
+  if (P) return `<div class="w-pol"><span class="lbl">${ic('check')}${esc(P.label)}</span>
+    ${P.fixes.length ? `<div class="fixes" aria-label="고친 낱말">${P.fixes.slice(0, 8).map(f => `<span class="fix"><s>${esc(f.from)}</s> → <b>${esc(f.to)}</b></span>`).join('')}</div>` : ''}
+    <button class="btn ghost" data-w="unpolish">다듬기 전 글로 되돌리기</button></div>`;
+  return `<button class="btn line" data-w="polish">${ic('sparkle')}문장 다듬기 (맞춤법·띄어쓰기)</button>`;
+}
+function wDockHtml() {
+  const q = RQ[W.idx], d = W.draft, n = RQ.length, has = wHasVal(q, d), changed = wChanged();
+  const okLabel = !changed ? (W.single ? '그대로 두기' : '그대로 두고 다음') : W.single ? '맞아요, 저장' : W.idx === n - 1 ? '맞아요, 끝내기' : '맞아요, 다음';
+  const msg = W.msg || (W.listening ? (has ? '듣고 있어요… 새로 말씀하시면 바뀌어요' : isTextQ(q) ? '듣고 있어요… 말씀하시면 위 칸에 적혀요' : '듣고 있어요… 말씀하시면 알아듣고 골라 드려요') : W.typing ? '다 쓰셨으면 아래 버튼을 눌러 주세요' : has ? (changed ? '맞으면 아래 버튼을 눌러 주세요' : '고치려면 마이크를 누르고 새로 말씀해 주세요') : isTextQ(q) ? '마이크를 누르고 말씀해 주세요' : '버튼을 누르거나, 마이크를 누르고 말씀해 주세요');
+  const micLbl = W.listening ? '멈추기' : (q.type === 'long' || q.type === 'many') && !W.fresh ? '이어 말하기' : '새로 말하기';
+  const act = has
+    ? `<button class="mic sm${W.listening ? ' on' : ''}" data-w="mic">${ic('mic')}<span>${micLbl}</span></button><button class="btn primary" data-w="next">${ic('check')}${okLabel}</button>`
+    : `<button class="btn mic-wide${W.listening ? ' on' : ''}" data-w="mic">${ic('mic')}${W.listening ? '듣고 있어요 · 누르면 멈춤' : '말로 답하기'}</button>`;
+  const typeBtn = W.typing ? `<button class="btn line" data-w="voice">${ic('mic')}말로 하기</button>` : `<button class="btn line" data-w="type">${ic('file')}${has && isTextQ(q) ? '글자로 고치기' : '글자로 쓰기'}</button>`;
+  return `<p class="w-msg${W.msgWarn ? ' warn' : ''}" aria-live="polite">${esc(msg)}</p>
+    <div class="w-act">${act}</div>
+    <div class="w-sec"><button class="btn line" data-w="skip">${W.single ? '고치지 않기' : '건너뛰기 ›'}</button>${typeBtn}</div>`;
+}
+function wDock() { const el = W && W.el.querySelector('.w-dock'); if (el) el.innerHTML = wDockHtml(); }
 function wDraw() {
   if (!W || W.phase !== 'q') return; // 요약 카드가 떠 있으면 늦게 온 음성 이벤트가 질문 화면으로 덮어쓰지 않게
-  const q = RQ[W.idx], d = W.draft, n = RQ.length, isText = q.type === 'text' || q.type === 'long';
+  const q = RQ[W.idx], d = W.draft, n = RQ.length;
   const chip = (val, on, act, extra = '') => `<button class="chip big-chip" data-w="${act}" data-v="${esc(val)}" aria-pressed="${on}" ${extra}>${esc(val)}</button>`;
   let body = '';
-  if (isText) {
-    const v = q.k === 'age' ? (d.age ? d.age + (d.birthYear ? ` (${d.birthYear}년생)` : '') : '') : d[q.k];
-    body = W.typing
-      ? (q.type === 'long' ? `<textarea id="w-in" class="w-in" placeholder="${esc(q.ph || '')}">${esc(d.career)}</textarea>` : `<input id="w-in" class="w-in" ${q.mode ? `inputmode="${q.mode}"` : ''} placeholder="${esc(q.ph || '')}" value="${esc(q.k === 'age' ? d.age : d[q.k])}">`)
-      : `<div class="heard${v ? '' : ' empty'}" aria-live="polite">${v ? esc(v) : '마이크에 대고 말씀해 주세요'}</div>`;
-  } else if (q.type === 'one') {
-    body = `<div class="w-grid${q.opts.length > 4 ? ' three' : ''}">${q.opts.map(o => chip(o, d[q.k] === o, 'pick')).join('')}</div>`;
-  } else if (q.type === 'many') {
-    body = `<div class="w-grid${q.opts.length > 4 ? ' two' : ''}">${q.opts.map(o => chip(o, d[q.k].includes(o), 'toggle')).join('')}</div>
-      ${d[q.k].some(x => !q.opts.includes(x)) ? `<div class="w-tags">${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : ''}
-`;
-  } else if (q.type === 'when') {
-    body = `<p class="w-lbl">요일</p><div class="w-days">${DAYS.map(x => chip(x, d.days.includes(x), 'day', x === '일' ? 'class="chip big-chip sun"' : '')).join('')}</div>
+  if (isTextQ(q)) body = wAnswer(q, d) + wPolBox(q, d);
+  else if (q.type === 'one') body = `<div class="w-grid${q.opts.length > 4 ? ' three' : ''}">${q.opts.map(o => chip(o, d[q.k] === o, 'pick')).join('')}</div>`;
+  else if (q.type === 'many') body = `<div class="w-grid${q.opts.length > 4 ? ' two' : ''}">${q.opts.map(o => chip(o, d[q.k].includes(o), 'toggle')).join('')}</div>
+      ${d[q.k].some(x => !q.opts.includes(x)) ? `<div class="w-tags">${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : ''}`;
+  else if (q.type === 'when') body = `<p class="w-lbl">요일</p><div class="w-days">${DAYS.map(x => chip(x, d.days.includes(x), 'day', x === '일' ? 'class="chip big-chip sun"' : '')).join('')}</div>
       <div class="w-quick"><button class="btn ghost" data-w="days" data-v="평일">평일 (월~금)</button><button class="btn ghost" data-w="days" data-v="주말">주말</button><button class="btn ghost" data-w="days" data-v="매일">매일</button></div>
       <p class="w-lbl">시간</p><div class="w-grid two">${SLOTS.map(x => chip(x, d.slot === x, 'slot')).join('')}</div>`;
-  }
   // 고르는 질문의 [글자로 쓰기]: 적은 글을 말로 답한 것과 똑같이 알아듣는다 ("물금" → 물금읍, "평일 오전", "미용사")
-  if (!isText) body += W.typing
-    ? `<div class="w-add"><input id="w-txt" class="w-in" placeholder="${esc(q.tph || '')}" maxlength="40" aria-label="${esc(q.label)} 글자로 쓰기"><button class="btn primary" data-w="typed">확인</button></div>`
-    : `<button class="btn ghost" data-w="type">${ic('file')}글자로 쓰기</button>`;
-  const hasVal = q.keys.some(k => filled(d[k]));
-  const nextLabel = W.single ? '맞아요, 저장' : W.idx === n - 1 ? '맞아요, 끝내기' : '맞아요, 다음';
-  const foot = (isText && !W.typing && !W.heard)
-    ? `<button class="btn ghost" data-w="type">${ic('file')}글자로 쓰기</button>${hasVal ? `<button class="btn primary" data-w="next">${ic('check')}${W.single ? '그대로 두기' : '그대로 두고 다음'}</button>` : ''}`
-    : (isText && W.heard)
-      ? `<div class="row2"><button class="btn line" data-w="again">${ic('mic')}다시 말하기</button><button class="btn primary" data-w="next">${ic('check')}${nextLabel}</button></div><button class="btn ghost" data-w="type">${ic('file')}글자로 고치기</button>`
-      : q.type === 'one' && !W.heard ? (hasVal ? `<button class="btn line" data-w="next">${ic('check')}${W.single ? '그대로 두기' : '그대로 두고 다음'}</button>` : '') // 하나 고르는 질문은 누르면 바로 넘어간다
-      : `<button class="btn primary" data-w="next">${ic('check')}${hasVal ? nextLabel : '없음으로 두고 다음'}</button>`;
+  if (!isTextQ(q) && W.typing) body = `<div class="w-add"><input id="w-txt" class="w-in" placeholder="${esc(q.tph || '')}" maxlength="40" aria-label="${esc(q.label)} 글자로 쓰기"><button class="btn primary" data-w="typed">넣기</button></div>` + body;
+  if (!isTextQ(q) && !W.typing && W.listening) body += `<p class="w-heard-live" aria-hidden="true"><span class="w-live"></span></p>`;
+  const revert = JSON.parse(W.orig).some(filled) && wChanged() ? `<button class="w-revert" data-w="revert">${ic('back')}원래 답으로 되돌리기</button>` : '';
   W.el.innerHTML = `<div class="ask-in">
     <div class="ask-top">
       ${!W.single && W.idx > 0 ? `<button class="w-nav" data-w="prev" aria-label="이전 질문">${ic('back')}이전</button>` : '<span></span>'}
-      <span class="w-step">${W.single ? RQ[W.idx].label : `${W.idx + 1} / ${n}`}</span>
+      <span class="w-step">${W.single ? q.label : `${W.idx + 1} / ${n}`}</span>
       <button class="w-nav" data-w="close" aria-label="닫기">닫기 ✕</button>
     </div>
     ${W.single ? '' : `<div class="w-bar" aria-hidden="true"><i style="width:${Math.round((W.idx + 1) / n * 100)}%"></i></div>`}
     <h2 class="q" tabindex="-1">${esc(q.ask)}</h2>${q.sub ? `<p class="w-sub">${esc(q.sub)}</p>` : ''}
-    <div class="w-body">${body}</div>
-    <div class="w-mic">
-      <button class="mic${W.listening ? ' on' : ''}" data-w="mic" aria-label="${W.listening ? '듣기 멈추기' : '말로 답하기'}">${ic('mic')}</button>
-      <p class="mic-msg${W.msgWarn ? ' warn' : ''}" aria-live="polite">${esc(W.msg || (W.listening ? '듣고 있어요… 말씀해 주세요' : isText ? '마이크를 누르고 말씀해 주세요' : '버튼을 누르거나, 마이크를 누르고 말씀해 주세요'))}</p>
-      <p class="interim">${esc(W.interim)}</p>
-    </div>
-    <div class="w-foot">${foot}<button class="w-skip" data-w="skip">${W.single ? '고치지 않고 돌아가기' : '이 질문 건너뛰기'}</button></div>
+    <div class="w-body">${body}${revert}</div>
     <button class="w-tts" data-w="tts" aria-pressed="${W.tts}">${ic(W.tts ? 'volume' : 'volumeOff')}질문 읽어 주기 ${W.tts ? '켬' : '끔'}</button>
+    <div class="w-dock">${wDockHtml()}</div>
   </div>`;
-  if (W.typing) { const i = W.el.querySelector('#w-in, #w-txt'); if (i) i.focus(); }
+  if (W.typing) { const i = W.el.querySelector('#w-in, #w-txt'); if (i) { i.focus(); if (i.id === 'w-in' && i.setSelectionRange) { const L = i.value.length; try { i.setSelectionRange(L, L); } catch (e) {} } } }
 }
 function wListen() {
   if (!W) return;
   const why = voiceProblem();
-  if (why) { W.msg = RQ[W.idx].type === 'text' || RQ[W.idx].type === 'long' ? '이 화면에서는 음성 입력이 안 돼요. "글자로 쓰기"를 눌러 주세요.' : '버튼을 눌러 골라 주세요.'; W.msgWarn = false; wDraw(); return; }
+  if (why) { W.msg = isTextQ(RQ[W.idx]) ? '이 화면에서는 음성 입력이 안 돼요. "글자로 쓰기"를 눌러 주세요.' : '버튼을 눌러 골라 주세요.'; W.msgWarn = false; wDraw(); return; }
   if (wrec) return;
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {}
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -743,30 +772,40 @@ function wListen() {
   wrec = r; micTip();
   const myIdx = W.idx, q = RQ[myIdx];
   r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = q.type === 'long';
-  let got = false, longText = '';
-  r.onstart = () => { if (!W || wrec !== r) return; W.listening = true; W.msg = ''; W.msgWarn = false; wDraw(); };
+  let got = false;
+  r.onstart = () => { if (!W || wrec !== r) return; W.listening = true; W.typing = false; W.msg = ''; W.msgWarn = false; wDraw(); };
   r.onresult = e => {
     if (!W || W.phase !== 'q' || W.idx !== myIdx) return;
     let fin = '', tmp = '';
     for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; }
-    const it = W.el.querySelector('.interim'); if (it) it.textContent = tmp;
+    // 말하는 중인 글: 예전 답을 대신할 때는 예전 답을 감추고 들리는 글만, 이어 붙일 때는 뒤에 회색으로
+    const it = W.el.querySelector('.w-live'), box = W.el.querySelector('.w-ans');
+    if (it) { const add = q.type === 'long' && !W.fresh && W.draft.career; it.textContent = tmp ? (add ? ' ' : '') + tmp : ''; if (box) { box.classList.toggle('replacing', !!tmp && !add); const h = box.querySelector('.w-ans-h span'); if (h) h.textContent = tmp ? '듣는 중…' : h.dataset.t; } const ph = W.el.querySelector('.w-ph'); if (ph) ph.hidden = !!tmp; }
     if (!fin) return;
     got = true;
-    if (q.type === 'long') { longText = (longText + ' ' + fin).trim(); W.draft.career = (W.heardBase + ' ' + longText).trim(); W.heard = true; W.msg = '이어서 더 말씀하셔도 돼요. 다 하셨으면 아래 버튼을 눌러 주세요.'; W.interim = ''; wDraw(); return; }
+    if (q.type === 'long') {
+      // 이 질문에서 처음 말한 내용은 예전 경력을 '대신'하고, 그 뒤로 이어 말한 내용은 덧붙인다
+      W.draft.career = ((W.fresh ? '' : W.draft.career) + ' ' + fin.trim()).trim();
+      W.fresh = false; W.pol = null;
+      W.msg = '더 말씀하셔도 이어서 적어요. 다 하셨으면 아래 버튼을 눌러 주세요.'; W.msgWarn = false; wDraw(); return;
+    }
     wApply(q, fin.trim());
   };
   r.onerror = e => { if (!W || wrec !== r) return; if (e.error !== 'aborted') { W.msg = VOICE_ERR[e.error] || '잘 듣지 못했어요. 마이크를 다시 눌러 주세요.'; W.msgWarn = e.error !== 'no-speech'; } };
   r.onend = () => { if (wrec === r) wrec = null; if (!W) return; W.listening = false; if (!got && !W.msg) W.msg = '마이크를 눌러 말씀해 주세요'; wDraw(); };
-  if (q.type === 'long') W.heardBase = W.draft.career || ''; // 이미 적힌 경력 뒤에 이어 붙인다 ('다시 말하기'는 이번에 말한 것만 지운다)
   try { r.start(); } catch (e) { wrec = null; }
 }
 function wApply(q, text, typed) {
   const patch = q.parse(text);
-  if (!patch) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 다시 말씀하시거나 ${q.type === 'text' ? '글자로 써' : '버튼을 눌러'} 주세요.`; W.msgWarn = true; W.interim = ''; wDraw(); return; }
-  if (q.type === 'many') patch[q.k] = mergeMany(W.draft[q.k], patch[q.k]);
+  if (!patch) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 다시 말씀하시거나 ${isTextQ(q) ? '글자로 써' : '버튼을 눌러'} 주세요.`; W.msgWarn = true; wDraw(); return; }
+  // 고르는 질문: 이 질문에서 처음 말한 답은 예전 선택을 '대신'하고, 이어서 말하거나 누른 것은 더한다
+  if (q.type === 'many') patch[q.k] = W.fresh ? patch[q.k] : mergeMany(W.draft[q.k], patch[q.k]);
   if (q.type === 'when') { if (!patch.days.length) delete patch.days; if (!patch.slot) delete patch.slot; }
-  Object.assign(W.draft, patch);
-  W.heard = true; W.msg = typed ? '이렇게 골랐어요. 맞으면 아래 버튼을 눌러 주세요.' : '이렇게 들었어요. 맞으면 아래 버튼을 눌러 주세요.'; W.msgWarn = false; W.interim = '';
+  Object.assign(W.draft, patch); W.fresh = false;
+  const said = `"${text}"`;
+  W.msg = isTextQ(q) ? (typed ? '맞으면 아래 버튼을 눌러 주세요.' : `${said}라고 들었어요. 맞으면 아래 버튼을 눌러 주세요.`)
+    : `${said} → ${resumeValue(q, W.draft)}${typed ? '' : ' (들은 대로 골랐어요)'}`;
+  W.msgWarn = false;
   wDraw();
 }
 const mergeMany = (old, add) => add.includes('없음') ? ['없음'] : [...new Set([...old.filter(x => x !== '없음'), ...add])];
@@ -783,6 +822,7 @@ function wSummary() {
   wStopAll();
   W.phase = 'sum'; W.single = false; W.fromSum = false;
   const done = RQ.filter(q => resumeValue(q)).length, ok = `<span class="ok">${ic('check')}</span>`;
+  const wantReg = W.mode === 'talent' && S.me && S.resume.career && !isRegistered();
   W.el.innerHTML = `<div class="ask-in">
     <div class="ask-top"><span></span><span class="w-step">다 됐어요</span><button class="w-nav" data-w="close" aria-label="닫기">닫기 ✕</button></div>
     <div class="w-bar" aria-hidden="true"><i style="width:100%"></i></div>
@@ -792,7 +832,7 @@ function wSummary() {
       <button class="rq-row" data-w="edit" data-i="${i}" aria-label="${q.label} 고치기">
         <span class="lb">${q.label} ${v ? ok : ''}</span><span class="vl${v ? '' : ' none'}">${esc(v || '건너뜀')}</span><span class="fix">${v ? '고치기' : '답하기'}</span></button>`; }).join('')}</div></div>
     ${wRegBox()}
-    <div class="w-foot"><button class="btn ${W.mode === 'talent' && S.me && !isRegistered() ? 'line' : 'primary'} big" data-w="done">${ic('check')}${W.mode === 'talent' && S.me && !isRegistered() ? '등록하지 않고 이력서만 저장' : '이대로 저장하기'}</button></div>
+    <div class="w-foot"><button class="btn ${wantReg ? 'line' : 'primary'} big" data-w="done">${ic('check')}${wantReg ? '등록하지 않고 이력서만 저장' : '이대로 저장하기'}</button></div>
     <p class="small" style="text-align:center">이력서는 이 휴대폰에만 저장돼요. 재능연결은행에 등록한 경력만 다른 분들에게 보여요.</p>
   </div>`;
   const h = W.el.querySelector('.q'); if (h) h.focus({ preventScroll: true });
@@ -806,31 +846,34 @@ function wClose(finished) {
 function wClick(e) {
   const b = e.target.closest('[data-w]'); if (!b || !W) return;
   const q = RQ[W.idx], d = W.draft, v = b.dataset.v;
+  const touch = () => { W.fresh = false; W.msg = ''; W.msgWarn = false; };
   switch (b.dataset.w) {
     case 'close': wClose(false); break;
     case 'prev': wStopAll(); W.idx = Math.max(0, W.idx - 1); wShow(); break;
     case 'skip': wNext(false); break;
     case 'next': wNext(true); break;
-    case 'again': wStopAll(); if (q.type === 'long') d.career = W.heardBase || ''; W.heard = false; W.msg = ''; wDraw(); wListen(); break;
-    case 'type': wStopAll(); W.typing = true; W.heard = q.type === 'text' || q.type === 'long'; W.msg = ''; wDraw(); if (q.k === 'certs') { const i = W.el.querySelector('#w-add'); if (i) i.focus(); } break;
+    case 'clear': { wStopAll(); q.keys.forEach(k => { d[k] = Array.isArray(d[k]) ? [] : ''; }); touch(); W.pol = null; const typing = W.typing; wDraw(); if (!typing) wListen(); break; } // 지우면 바로 새로 듣는다
+    case 'revert': wStopAll(); JSON.parse(W.orig).forEach((x, i) => { d[q.keys[i]] = Array.isArray(x) ? x.slice() : x; }); W.fresh = true; W.pol = null; W.typing = false; W.msg = '원래 답으로 되돌렸어요'; W.msgWarn = false; wDraw(); break;
+    case 'type': wStopAll(); W.typing = true; W.msg = ''; W.msgWarn = false; wDraw(); break;
+    case 'voice': W.typing = false; W.msg = ''; wDraw(); wListen(); break;
     case 'typed': { const i = W.el.querySelector('#w-txt'), t = i ? i.value.trim() : ''; if (!t) { i && i.focus(); break; } W.typing = false; wApply(q, t, true); break; }
-    case 'edit': W.idx = +b.dataset.i; W.single = true; W.fromSum = true; if (RQ[W.idx].k === 'career') W.reg = null; wShow(); break;
+    case 'edit': W.idx = +b.dataset.i; W.single = true; W.fromSum = true; wShow(); break;
     case 'done': wClose(true); break;
     case 'polish': wPolish(); break;
-    case 'unpolish': W.reg = { text: S.resume.career, label: '다듬기 전 글이에요', fixes: [] }; wSummary(); break;
+    case 'unpolish': if (W.pol) { d.career = W.pol.before; W.pol = null; W.msg = '다듬기 전 글로 되돌렸어요'; wDraw(); } break;
     case 'register': wRegister(b); break;
     case 'join': wClose(false); S.authNext = { v: 'talent' }; startJoin(); break;
-    case 'mic': if (wrec || W.listening) { wStopAll(); W.msg = '듣기를 멈췄어요'; wDraw(); } else wListen(); break;
+    case 'mic': if (wrec || W.listening) { wStopAll(); W.msg = '듣기를 멈췄어요'; W.msgWarn = false; wDraw(); } else wListen(); break;
     case 'tts': W.tts = !W.tts; try { localStorage.setItem('tts', W.tts ? '1' : '0'); } catch (err) {} if (!W.tts && canSpeak()) speechSynthesis.cancel(); wDraw(); if (W.tts) wSpeak(q.ask); break;
-    case 'pick': wStopAll(); d[q.k] = v; wDraw(); setTimeout(() => { if (W && RQ[W.idx] === q && d[q.k] === v) wNext(true); }, 450); break; // 하나 고르는 질문은 누르면 바로 다음
-    case 'toggle': { wStopAll(); const a = d[q.k]; d[q.k] = v === '없음' ? (a.includes('없음') ? [] : ['없음']) : a.includes(v) ? a.filter(x => x !== v) : [...a.filter(x => x !== '없음'), v]; wDraw(); break; }
-    case 'day': wStopAll(); d.days = d.days.includes(v) ? d.days.filter(x => x !== v) : DAYS.filter(x => x === v || d.days.includes(x)); wDraw(); break;
-    case 'days': wStopAll(); d.days = v === '평일' ? DAYS.slice(0, 5) : v === '주말' ? ['토', '일'] : DAYS.slice(); wDraw(); break;
-    case 'slot': wStopAll(); d.slot = d.slot === v ? '' : v; wDraw(); break;
+    case 'pick': wStopAll(); d[q.k] = v; touch(); wDraw(); setTimeout(() => { if (W && RQ[W.idx] === q && d[q.k] === v) wNext(true); }, 450); break; // 하나 고르는 질문은 누르면 바로 다음
+    case 'toggle': { wStopAll(); const a = d[q.k]; d[q.k] = v === '없음' ? (a.includes('없음') ? [] : ['없음']) : a.includes(v) ? a.filter(x => x !== v) : [...a.filter(x => x !== '없음'), v]; touch(); wDraw(); break; }
+    case 'day': wStopAll(); d.days = d.days.includes(v) ? d.days.filter(x => x !== v) : DAYS.filter(x => x === v || d.days.includes(x)); touch(); wDraw(); break;
+    case 'days': wStopAll(); d.days = v === '평일' ? DAYS.slice(0, 5) : v === '주말' ? ['토', '일'] : DAYS.slice(); touch(); wDraw(); break;
+    case 'slot': wStopAll(); d.slot = d.slot === v ? '' : v; touch(); wDraw(); break;
   }
 }
 
-/* 요약 카드의 '재능연결은행에 경력 등록': 경력 문장을 자동으로 다듬어 → 확인·고치기 → 등록 */
+/* 요약 카드의 '재능연결은행에 경력 등록': 이력서의 경력 글을 그대로 올린다 (다듬기·고치기는 경력 질문 한 곳에서) */
 const isRegistered = () => !!(S.resume.regId && S.resume.regCareer === S.resume.career && (!S.talents || S.talents.some(t => t.id === S.resume.regId)));
 const polishLabel = m => m === 'ai' ? 'AI가 다듬었어요' : m === 'gemini' ? 'AI(Gemini)가 다듬었어요' : m === 'local-ai' ? '내 컴퓨터 AI가 다듬었어요' : '무료 자동 교정으로 다듬었어요';
 function talentTextOf(career) {
@@ -839,36 +882,36 @@ function talentTextOf(career) {
 }
 function wRegBox() {
   if (W.mode !== 'talent' && !S.me) return '';
-  const R = W.reg, career = S.resume.career;
+  const career = S.resume.career, ci = RQ.findIndex(q => q.k === 'career');
   let inner;
   if (!S.me) inner = `<p class="small">가입하면 기관이 내 경력을 보고 일자리를 제안할 수 있어요.</p><button class="btn primary big" data-w="join">${ic('award')}가입하고 경력 등록하기</button>`;
-  else if (!career) inner = `<p class="small">경력 질문에 먼저 답해 주세요.</p><button class="btn line" data-w="edit" data-i="${RQ.findIndex(q => q.k === 'career')}">${ic('mic')}경력 답하기</button>`;
-  else if (isRegistered()) inner = `<p class="w-done">${ic('check')}이 경력은 재능연결은행에 등록했어요</p>`;
-  else if (!R) inner = `<p class="small">경력 문장을 자동으로 다듬은 뒤, 확인하고 등록해요.</p><button class="btn primary big" data-w="polish">${ic('sparkle')}다듬어서 등록하기</button>`;
-  else if (R.busy) inner = `<button class="btn primary big" disabled>${ic('sparkle')}다듬는 중이에요…</button>`;
-  else inner = `<span class="lbl">${ic('check')}${esc(R.label)}</span>
-      ${R.fixes && R.fixes.length ? `<div class="fixes" aria-label="고친 낱말">${R.fixes.slice(0, 8).map(f => `<span class="fix"><s>${esc(f.from)}</s> → <b>${esc(f.to)}</b></span>`).join('')}</div>` : ''}
-      <textarea id="w-reg" class="w-in" maxlength="1000" aria-label="등록할 경력">${esc(R.text)}</textarea>
-      <p class="small">맞는지 확인하고, 틀린 곳은 바로 고쳐 주세요. 분야는 내용을 보고 자동으로 정리돼요.</p>
+  else if (!career) inner = `<p class="small">경력 질문에 먼저 답해 주세요.</p><button class="btn line" data-w="edit" data-i="${ci}">${ic('mic')}경력 답하기</button>`;
+  else if (isRegistered()) inner = `<p class="w-done">${ic('check')}이 경력은 재능연결은행에 등록했어요</p><p class="small">경력 질문에서 새로 말씀하시면 다른 경력도 더 등록할 수 있어요.</p>`;
+  else inner = `<p class="small">아래 글이 그대로 올라가요. 분야는 내용을 보고 자동으로 정리돼요.</p>
+      <blockquote class="w-quote">${esc(talentTextOf(career))}</blockquote>
       <button class="btn primary big" data-w="register">${ic('check')}재능연결은행에 등록하기</button>
-      <button class="btn ghost" data-w="unpolish">다듬기 전 글로 되돌리기</button>`;
-  return `<section class="box w-reg polished" aria-live="polite"><h3 class="w-reg-h">재능연결은행에 경력 등록</h3>${inner}</section>`;
+      <button class="btn line" data-w="edit" data-i="${ci}">${ic('sparkle')}경력 고치기·다듬기</button>`;
+  return `<section class="box w-reg" aria-live="polite"><h3 class="w-reg-h">재능연결은행에 경력 등록</h3>${inner}</section>`;
 }
 async function wPolish() {
-  W.reg = { busy: true }; wSummary();
-  try { const r = await api('POST', '/api/polish', { text: S.resume.career }); if (!W) return; W.reg = { text: r.text, label: polishLabel(r.method), fixes: r.fixes || [] }; }
-  catch (err) { if (!W) return; W.reg = { text: S.resume.career, label: '다듬지 못해 말씀하신 그대로예요', fixes: [] }; toast(err.message); }
-  wSummary();
-  const t = W && W.el.querySelector('#w-reg'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const d = W.draft, before = d.career, myIdx = W.idx;
+  wStopAll(); W.pol = { busy: true }; wDraw();
+  try {
+    const r = await api('POST', '/api/polish', { text: before });
+    if (!W || W.phase !== 'q' || W.idx !== myIdx) return;
+    d.career = r.text; W.fresh = false; W.pol = { label: polishLabel(r.method), fixes: r.fixes || [], before };
+    W.msg = r.text === before ? '고칠 곳이 없었어요' : '다듬은 글이에요. 맞으면 아래 버튼을 눌러 주세요.'; W.msgWarn = false;
+  } catch (err) { if (!W) return; W.pol = null; W.msg = err.message; W.msgWarn = true; }
+  wDraw();
 }
 async function wRegister(btn) {
-  const text = ((W.reg && W.reg.text) || S.resume.career || '').trim();
+  const text = (S.resume.career || '').trim();
   if (text.length < 2) { toast('등록할 경력이 비어 있어요'); return; }
   btn.disabled = true;
   try {
     const t = await addTalent(talentTextOf(text));
     S.resume.regId = t.id; S.resume.regCareer = S.resume.career; store.set('resume', S.resume);
-    if (!W) return; W.reg = null; wSummary();
+    if (!W) return; wSummary();
     toast('경력을 등록했어요', `'${t.field}' 분야로 정리했어요`);
   } catch (err) { btn.disabled = false; toast(err.message); }
 }

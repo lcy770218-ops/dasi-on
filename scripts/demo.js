@@ -14,12 +14,17 @@ const port = Number(process.env.PORT || 8080);
 
 const server = spawn(process.execPath, [path.join(root, 'server.js')], { cwd: root, stdio: 'inherit', env: process.env });
 const bin = process.env.CLOUDFLARED || 'cloudflared';
-let tunnel;
-setTimeout(() => {
-  tunnel = spawn(bin, ['tunnel', '--no-autoupdate', '--url', `http://localhost:${port}`], { cwd: root });
+let tunnel, tries = 0;
+// 첫 시도는 기본(QUIC), 실패하면 학교·회사 와이파이에서 막히기 쉬운 QUIC 대신 http2 로 한 번 더
+function openTunnel() {
+  const extra = tries++ === 0 ? [] : ['--protocol', 'http2'];
+  const tail = [];
   let shown = false;
+  tunnel = spawn(bin, ['tunnel', '--no-autoupdate', ...extra, '--url', `http://localhost:${port}`], { cwd: root });
   const watch = buf => {
-    const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+    const s = String(buf);
+    for (const line of s.split(/\r?\n/)) if (line.trim()) { tail.push(line); if (tail.length > 15) tail.shift(); }
+    const m = s.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
     if (m && !shown) {
       shown = true;
       console.log('\n' + '='.repeat(64));
@@ -39,9 +44,17 @@ setTimeout(() => {
     console.log('  맥:      brew install cloudflared');
     console.log(`지금은 서버만 켜져 있습니다: http://localhost:${port} (같은 와이파이 휴대폰은 화면만 되고 음성 입력은 안 됨)\n`);
   });
-  tunnel.on('exit', code => { if (code) console.log(`터널이 닫혔습니다 (코드 ${code}). 인터넷 연결을 확인하고 다시 npm run demo`); });
-}, 1500);
+  tunnel.on('exit', code => {
+    if (!code || stopping) return;
+    console.log(`\n터널이 닫혔습니다 (코드 ${code}). cloudflared 가 남긴 마지막 기록:`);
+    tail.forEach(l => console.log('  | ' + l));
+    if (tries < 2) { console.log('→ 다른 방식(http2)으로 한 번 더 열어 봅니다…\n'); setTimeout(openTunnel, 1000); }
+    else console.log('\n위 기록(| 로 시작하는 줄)을 캡처해서 보내 주세요. 서버는 계속 켜져 있습니다: http://localhost:' + port);
+  });
+}
+let stopping = false;
+setTimeout(openTunnel, 1500);
 
-const stop = () => { try { tunnel && tunnel.kill(); } catch {} try { server.kill(); } catch {} process.exit(0); };
+const stop = () => { stopping = true; try { tunnel && tunnel.kill(); } catch {} try { server.kill(); } catch {} process.exit(0); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);
 server.on('exit', code => { console.log('서버가 멈췄습니다' + (code ? ` (코드 ${code})` : '')); try { tunnel && tunnel.kill(); } catch {} process.exit(code || 0); });

@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.5.1'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.5.2'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {

@@ -23,7 +23,7 @@ const CONSENT_VERSION = '2026-11-v1';
 const { classifyName: classifyTalent, LEGACY: LEGACY_FIELDS, NAME: CAT_NAME } = require('./lib/categories');
 
 function createApp(cfg) {
-  const c = Object.assign({ publicDir: path.join(__dirname, 'public'), production: false, log: console.log, now: () => Date.now(), authMode: 'pin', allowSelfOffer: true }, cfg);
+  const c = Object.assign({ publicDir: path.join(__dirname, 'public'), production: false, log: console.log, now: () => Date.now(), authMode: 'pin', allowSelfOffer: false }, cfg);
   const storage = c.storage || (c.dataDir ? fileStorage(c.dataDir) : memoryStorage());
   const store = createStore(storage, c.log);
   const db = store.db;
@@ -301,8 +301,8 @@ function createApp(cfg) {
       const a = auth(req); if (!a) return [401, { error: 'LOGIN_REQUIRED' }];
       const t = db.talents[str(body.talentId, 40)];
       if (!t || !db.members[t.memberId] || !db.members[t.memberId].share) return [404, { error: 'NOT_FOUND', message: '이 경력은 더 이상 볼 수 없어요.' }];
-      // 시연용: 혼자서도 제안 흐름을 보여 줄 수 있게 내 경력에도 제안 허용. 실제 서비스에서는 allowSelfOffer: false (ALLOW_SELF_OFFER=0)
-      if (t.memberId === a.member.id && !c.allowSelfOffer) return [400, { error: 'OWN_TALENT', message: '내 경력에는 제안할 수 없어요.' }];
+      // 본인 경력에는 제안할 수 없다 (ALLOW_SELF_OFFER=1 일 때만 예외)
+      if (t.memberId === a.member.id && !c.allowSelfOffer) return [400, { error: 'OWN_TALENT', message: '본인 경력에는 구인 제안을 할 수 없어요. 다른 분의 경력에 제안해 주세요.' }];
       const org = str(body.org, 40) || a.member.org;
       if (!org) return [400, { error: 'ORG_REQUIRED', message: '기관이나 가게 이름을 적어 주세요.' }];
       a.member.org = org;
@@ -476,7 +476,7 @@ if (require.main === module) {
     anthropicKey: env.ANTHROPIC_API_KEY,
     polishModel: env.POLISH_MODEL,
     polishEffort: env.POLISH_EFFORT,
-    allowSelfOffer: env.ALLOW_SELF_OFFER !== '0',
+    allowSelfOffer: env.ALLOW_SELF_OFFER === '1',
     geminiKey: env.GEMINI_API_KEY,
     geminiModels: (env.GEMINI_MODEL || '').split(',').map(x => x.trim()).filter(Boolean),
     ollamaUrl: env.OLLAMA_URL,

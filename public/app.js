@@ -1035,7 +1035,10 @@ appEl.addEventListener('click', async e => {
     case 'refreshContact': S.offers = null; S.sent = null; render(); break;
     case 'hireField': S.hire.field = b.dataset.f; S.hire.list = null; render(); break;
     case 'hireSearch': S.hire.q = (document.getElementById('h-q').value || '').trim(); S.hire.list = null; render(); break;
-    case 'offerNew': S.offerErr = ''; go('offerNew', { id: b.dataset.id }); break;
+    case 'offerNew': {
+      const t = (S.hire.list || []).find(x => x.talentId === b.dataset.id);
+      if (t && t.mine) { toast('본인 경력에는 구인 제안을 할 수 없어요', '다른 분의 경력에 제안해 주세요.'); break; }
+      S.offerErr = ''; go('offerNew', { id: b.dataset.id }); break; }
     case 'offerSend': {
       const g = id => (document.getElementById(id).value || '').trim();
       const body = { talentId: b.dataset.id, org: g('o-org'), title: g('o-title'), schedule: g('o-schedule'), pay: g('o-pay'), message: g('o-msg') };

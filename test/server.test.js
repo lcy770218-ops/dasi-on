@@ -164,8 +164,9 @@ test('테스터 2명: 경력 등록 → (가입 없이) 인재 둘러보기 → 
   assert.equal((await s.call('GET', '/api/me', null, hirer)).body.member.org, '양산 OO복지관');
   assert.equal((await s.call('POST', '/api/offers', { talentId: found[0].talentId, title: '또' }, hirer)).status, 409);
   const own = (await s.call('GET', '/api/talents', null, hirer)).body.talents[0];
-  // 시연용 기본값: 내 경력에도 제안 가능 (혼자 시연). 실제 서비스 설정에서는 막힘
-  assert.equal((await s.call('POST', '/api/offers', { talentId: own.id, title: '셀프', org: 'x' }, hirer)).status, 201);
+  // 본인 경력에는 제안 불가
+  const self = await s.call('POST', '/api/offers', { talentId: own.id, title: '셀프', org: 'x' }, hirer);
+  assert.equal(self.body.error, 'OWN_TALENT'); assert.match(self.body.message, /본인 경력/);
   // 수락 전: 번호 모름
   const pick = list => list.find(o => o.title === '복지관 차량 운행');
   let sent = (await s.call('GET', '/api/offers/sent', null, hirer)).body.offers;
@@ -238,10 +239,10 @@ test('개발자 관리: 예시 공고 연락처, 시연용 공고 추가·수정
   await s2.close();
 });
 
-test('실제 서비스 설정(allowSelfOffer: false)에서는 내 경력에 제안 불가', async () => {
-  const s = await start({ allowSelfOffer: false });
+test('ALLOW_SELF_OFFER=1 로 켜면 본인 경력에도 제안 가능 (기본은 불가)', async () => {
+  const s = await start({ allowSelfOffer: true });
   const tok = (await s.call('POST', '/api/auth/signup', { name: '김', phone: '010-1212-3434', pin: '5827', consent: true })).body.token;
   const t = (await s.call('POST', '/api/talents', { text: '버스 운전 10년' }, tok)).body.talent;
-  assert.equal((await s.call('POST', '/api/offers', { talentId: t.id, title: 'x', org: 'y' }, tok)).body.error, 'OWN_TALENT');
+  assert.equal((await s.call('POST', '/api/offers', { talentId: t.id, title: 'x', org: 'y' }, tok)).status, 201);
   await s.close();
 });

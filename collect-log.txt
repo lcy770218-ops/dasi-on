@@ -1,12 +1,25 @@
-지난 결과 10건에서 이어서 모읍니다 (2026-12-03T10:23:19.811Z)
+지난 결과 8건에서 이어서 모읍니다 (2026-12-03T10:24:37.198Z)
 수집 출처: 노인일자리 (한국노인인력개발원)(키 없음), 양산시청, 양산노인일자리창출지원센터, 양산시청 구인정보, 고용24(키 없음)
 공고를 모으는 중… (처음에는 몇 분 걸릴 수 있어요)
-수집 완료 - 양산시청: 0건 (4초)
-수집 완료 - 양산노인일자리창출지원센터: 10건 (4초)
-양산시청 구인정보: 상세 실패 fetch failed
-수집 완료 - 양산시청 구인정보: 0건 (19초)
-  ✓ 양산시청: 0건
+양산시청: 첨부 2027 문화예술단 지도강사 채용 공고문.hwpx 를 읽지 못했습니다 - fetch failed
+양산시청: 첨부 2027년 도시통합관제센터 기간제근로자 채용공고(안).hwpx 를 읽지 못했습니다 - fetch failed
+양산시청: 첨부 2027년 국가결핵예방사업 기간제 근로자 채용 공고.hwpx 를 읽지 못했습니다 - fetch failed
+양산시청: 첨부 2027_ICT_인공지능_통합돌봄사업_모집공고 (1).hwpx 를 읽지 못했습니다 - fetch failed
+수집 완료 - 양산시청: 30건 (86초)
+수집 완료 - 양산노인일자리창출지원센터: 10건 (5초)
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1027878
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029556
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029528
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029514
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029507
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029473
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029437
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029425
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029423
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000&pIdx=1029417
+수집 완료 - 양산시청 구인정보: 2건 (7초)
+  ✓ 양산시청: 30건
   ✓ 양산노인일자리창출지원센터: 10건
-  ✓ 양산시청 구인정보: 0건
-결과를 /tmp/out/jobs.json 에 저장했습니다: 8건
-완료: 8건.
+  ✓ 양산시청 구인정보: 2건
+결과를 /tmp/out/jobs.json 에 저장했습니다: 40건
+완료: 40건.

@@ -389,7 +389,9 @@ textarea.w-in{min-height:9rem;font-size:1.15rem;font-weight:500;line-height:1.5;
 .w-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
 .w-quick .btn{min-height:3rem;font-size:.95rem;padding:0 .3rem}
 .w-lbl{font-weight:800;margin-bottom:-.4rem}
-.ask .tag .x{margin-left:.2rem;font-weight:800;min-width:1.6rem;min-height:1.6rem}
+.w-tags{display:flex;flex-wrap:wrap;gap:.5rem}
+.w-tag{display:inline-flex;align-items:center;gap:.2rem;white-space:nowrap;background:var(--tint);color:var(--accent-ink);border:2px solid var(--accent);border-radius:14px;padding:0 .2rem 0 .9rem;font-weight:800;font-size:1.1rem;min-height:3.2rem}
+.w-tag .x{font-weight:800;min-width:2.6rem;min-height:2.6rem;color:var(--accent-ink)}
 .w-mic{display:flex;flex-direction:column;align-items:center;gap:.4rem;margin-top:auto;padding-top:.4rem}
 .w-mic .interim{min-height:1.2em;color:var(--ink-2)}
 .w-foot{display:flex;flex-direction:column;gap:.55rem}
@@ -402,3 +404,5 @@ textarea.w-in{min-height:9rem;font-size:1.15rem;font-weight:500;line-height:1.5;
 .w-tts svg{width:1.15rem;height:1.15rem}
 .w-tts[aria-pressed="true"]{color:var(--accent-ink);border-color:var(--accent)}
 @media (max-width:360px){.w-grid.three{grid-template-columns:1fr 1fr}}
+.w-add{display:grid;grid-template-columns:1fr auto;gap:.5rem}
+.w-add .btn{min-height:4rem;padding:0 1.2rem}

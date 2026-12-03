@@ -3,7 +3,7 @@
  * - 일자리 목록(/api/jobs): 인터넷 먼저, 끊기면 마지막으로 받은 목록
  * - 가입·경력 등 나머지 /api: 캐시하지 않음 (개인정보)
  */
-const VERSION = 'dasion-2.9.0';
+const VERSION = 'dasion-2.9.1';
 const SHELL = ['/', '/index.html', '/app.css', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

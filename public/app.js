@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.9.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.9.1'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -695,6 +695,7 @@ function openResumeWizard(start, single) {
   const el = document.createElement('div'); el.className = 'ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '간편 이력서 질문');
   W = { el, idx: start || 0, single: !!single, tts, draft: null, heard: false, typing: false, listening: false, msg: '', interim: '' };
   el.addEventListener('click', wClick);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-add') { e.preventDefault(); const b = el.querySelector('[data-w="addCert"]'); if (b) b.click(); } });
   el.addEventListener('input', e => { if (!W) return; const q = RQ[W.idx]; if (e.target.id === 'w-in') { const v = e.target.value; if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v; } });
   layer.appendChild(el);
   wShow();
@@ -721,7 +722,9 @@ function wDraw() {
     body = `<div class="w-grid${q.opts.length > 4 ? ' three' : ''}">${q.opts.map(o => chip(o, d[q.k] === o, 'pick')).join('')}</div>`;
   } else if (q.type === 'many') {
     body = `<div class="w-grid${q.opts.length > 4 ? ' two' : ''}">${q.opts.map(o => chip(o, d[q.k].includes(o), 'toggle')).join('')}</div>
-      ${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="tag">${esc(x)} <button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join(' ')}`;
+      ${d[q.k].some(x => !q.opts.includes(x)) ? `<div class="w-tags">${d[q.k].filter(x => !q.opts.includes(x)).map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="toggle" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : ''}
+      ${q.k === 'certs' ? (W.typing ? `<div class="w-add"><input id="w-add" class="w-in" placeholder="예: 미용사" maxlength="20" aria-label="목록에 없는 자격증"><button class="btn primary" data-w="addCert">추가</button></div>`
+        : `<button class="btn ghost" data-w="type">${ic('file')}목록에 없으면 글자로 쓰기</button>`) : ''}`;
   } else if (q.type === 'when') {
     body = `<p class="w-lbl">요일</p><div class="w-days">${DAYS.map(x => chip(x, d.days.includes(x), 'day', x === '일' ? 'class="chip big-chip sun"' : '')).join('')}</div>
       <div class="w-quick"><button class="btn ghost" data-w="days" data-v="평일">평일 (월~금)</button><button class="btn ghost" data-w="days" data-v="주말">주말</button><button class="btn ghost" data-w="days" data-v="매일">매일</button></div>
@@ -752,7 +755,7 @@ function wDraw() {
     <div class="w-foot">${foot}${W.single ? '' : `<button class="w-skip" data-w="skip">이 질문 건너뛰기</button>`}</div>
     <button class="w-tts" data-w="tts" aria-pressed="${W.tts}">${ic(W.tts ? 'volume' : 'volumeOff')}질문 읽어 주기 ${W.tts ? '켬' : '끔'}</button>
   </div>`;
-  if (W.typing) { const i = W.el.querySelector('#w-in'); if (i) i.focus(); }
+  if (W.typing) { const i = W.el.querySelector('#w-in, #w-add'); if (i) i.focus(); }
 }
 function wListen() {
   if (!W) return;
@@ -814,7 +817,8 @@ function wClick(e) {
     case 'skip': wNext(false); break;
     case 'next': wNext(true); break;
     case 'again': wStopAll(); if (q.type === 'long') d.career = W.heardBase || ''; W.heard = false; W.msg = ''; wDraw(); wListen(); break;
-    case 'type': wStopAll(); W.typing = true; W.heard = true; W.msg = ''; wDraw(); break;
+    case 'type': wStopAll(); W.typing = true; W.heard = q.type === 'text' || q.type === 'long'; W.msg = ''; wDraw(); if (q.k === 'certs') { const i = W.el.querySelector('#w-add'); if (i) i.focus(); } break;
+    case 'addCert': { const i = W.el.querySelector('#w-add'), t = i ? i.value.trim().slice(0, 20) : ''; if (t) d.certs = mergeMany(d.certs, [t]); W.typing = false; wDraw(); break; }
     case 'mic': if (wrec || W.listening) { wStopAll(); W.msg = '듣기를 멈췄어요'; wDraw(); } else wListen(); break;
     case 'tts': W.tts = !W.tts; try { localStorage.setItem('tts', W.tts ? '1' : '0'); } catch (err) {} if (!W.tts && canSpeak()) speechSynthesis.cancel(); wDraw(); if (W.tts) wSpeak(q.ask); break;
     case 'pick': wStopAll(); d[q.k] = v; wDraw(); setTimeout(() => { if (W && RQ[W.idx] === q && d[q.k] === v) wNext(true); }, 450); break; // 하나 고르는 질문은 누르면 바로 다음

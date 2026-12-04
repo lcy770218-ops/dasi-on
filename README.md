@@ -72,11 +72,12 @@ Render 무료 서버는 재시작·배포 때마다 파일이 지워지므로, �
      updated_at timestamptz default now()
    );
    alter table dasion_kv enable row level security;
+   grant select, insert, update, delete on table dasion_kv to service_role;
    ```
-   (보안 규칙을 켜고 아무 규칙도 만들지 않으므로, 서버 전용 키로만 읽고 쓸 수 있습니다.)
-3. **Project Settings → API** 에서 두 값을 복사
-   - Project URL → `SUPABASE_URL`
-   - `service_role` 키 → `SUPABASE_SERVICE_KEY` (**절대 앱 화면·GitHub에 넣지 말 것**, Render 환경변수에만)
+   (보안 규칙을 켜고 아무 규칙도 만들지 않으므로, 서버 전용 키로만 읽고 쓸 수 있습니다. 2026년 5월 30일부터 새 프로젝트는 표를 API에 자동으로 열지 않으므로 `grant` 줄이 꼭 필요합니다.)
+3. 두 값을 복사 (화면을 하나하나 따라가는 설명은 [docs/시연서버-따라하기.md](docs/시연서버-따라하기.md))
+   - Project URL (`https://xxxx.supabase.co`) → `SUPABASE_URL`
+   - **Project Settings → API Keys** 의 secret 키(`sb_secret_…`) 또는 Legacy 탭의 `service_role` 키(`eyJ…`) → `SUPABASE_SERVICE_KEY` (**절대 앱 화면·GitHub에 넣지 말 것**, Render 환경변수에만). 두 종류 다 됩니다.
 
 ### 2. 공공데이터 인증키
 

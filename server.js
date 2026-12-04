@@ -421,6 +421,8 @@ if (require.main === module) {
   const envInfo = loadEnv(__dirname);
   if (!envInfo.exists) console.log(`설정 파일(.env)이 없습니다: ${envInfo.file}${envInfo.nearby.length ? '  (비슷한 파일: ' + envInfo.nearby.join(', ') + ')' : ''}`);
   const env = process.env;
+  // Render 화면에서 빈칸을 못 두어 'none'·'-' 로 적은 키는 없는 것으로 본다
+  for (const k of Object.keys(env)) if (/_(KEY|URL)$/.test(k) && /^\s*(none|-|없음)\s*$/i.test(env[k])) delete env[k];
   const production = env.NODE_ENV === 'production';
   const authMode = env.AUTH_MODE === 'sms' ? 'sms' : 'pin';
   if (production && !env.SESSION_SECRET) { console.error('운영 모드에서는 SESSION_SECRET 이 필요합니다 (.env 참고).'); process.exit(1); }

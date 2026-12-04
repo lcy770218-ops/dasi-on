@@ -104,3 +104,13 @@ test('수집기: 저장소에 결과를 남기고 다시 켜면 읽어 온다', 
   assert.ok(det.J1.plDetAddr);            // 양산 공고는 상세 유지
   assert.equal(det.J3, undefined);         // 목록에서 이미 부산으로 나온 공고는 상세를 부르지 않음 (호출량 절약)
 });
+
+test('Supabase 저장소: 새 비밀 키(sb_secret_)는 apikey 에만, 예전 키(eyJ)는 Authorization 에도', async () => {
+  const { supabaseStorage } = require('../lib/storage');
+  const got = [];
+  const fetchImpl = async (url, init) => { got.push(init.headers); return { ok: true, json: async () => [] }; };
+  await supabaseStorage({ url: 'https://x.supabase.co', key: 'sb_secret_abc', fetchImpl }).read('db');
+  await supabaseStorage({ url: 'https://x.supabase.co', key: 'eyJhbGci.x.y', fetchImpl }).read('db');
+  assert.equal(got[0].apikey, 'sb_secret_abc'); assert.equal(got[0].authorization, undefined);
+  assert.equal(got[1].authorization, 'Bearer eyJhbGci.x.y');
+});

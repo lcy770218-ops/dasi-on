@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다시 ON 체험 안내</title>
+<meta name="robots" content="noindex">
+<style>
+  /* 시연용 안내지: 화면으로 보여 주거나 A4로 인쇄한다. QR은 지금 열린 주소로 자동으로 만든다. */
+  :root{--bg:#FFF7EC;--surface:#FFFFFF;--line:#F0DFC8;--ink:#13254A;--ink-2:#56627A;--accent:#E4621B;--accent-ink:#B4460C;--tint:#FFE7D3}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17130F;--surface:#231D17;--line:#3B3128;--ink:#F7EEE2;--ink-2:#BFB3A4;--accent:#FF8B45;--accent-ink:#FFA36B;--tint:#3A2717}}
+  :root[data-theme="dark"]{--bg:#17130F;--surface:#231D17;--line:#3B3128;--ink:#F7EEE2;--ink-2:#BFB3A4;--accent:#FF8B45;--accent-ink:#FFA36B;--tint:#3A2717}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5;padding:16px}
+  .page{max-width:720px;margin:0 auto;background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+  .brand{font-size:1.1rem;font-weight:800;color:var(--accent-ink)}
+  h1{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.25}
+  h1 em{font-style:normal;color:var(--accent)}
+  .qr{background:#fff;border-radius:18px;padding:14px;border:3px solid var(--accent);width:min(78vw,340px);aspect-ratio:1}
+  .qr svg{width:100%;height:100%;display:block}
+  .steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;width:100%;text-align:left}
+  .steps li{display:flex;gap:14px;align-items:flex-start;font-size:clamp(1.2rem,4.4vw,1.55rem);font-weight:800;line-height:1.4}
+  .steps b{flex:none;width:2.2em;height:2.2em;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.9em}
+  .steps small{display:block;font-size:.7em;font-weight:600;color:var(--ink-2)}
+  .addr{width:100%;background:var(--tint);border-radius:16px;padding:14px}
+  .addr p{font-size:1.05rem;font-weight:700;color:var(--ink-2)}
+  .addr a{font-size:clamp(1.3rem,5vw,1.9rem);font-weight:800;color:var(--ink);word-break:break-all;text-decoration:none}
+  .staff{max-width:720px;margin:18px auto 0;background:var(--surface);border:2px dashed var(--line);border-radius:20px;padding:20px 22px;font-size:1rem}
+  .staff h2{font-size:1.2rem;margin-bottom:8px}
+  .staff li{margin:0 0 6px 1.1rem}
+  .bar{max-width:720px;margin:0 auto 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .bar button,.bar a{font:inherit;font-weight:800;font-size:1rem;border-radius:14px;padding:.7rem 1.1rem;border:2px solid var(--accent);background:var(--surface);color:var(--accent-ink);text-decoration:none;cursor:pointer}
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .bar{display:none}
+    .page{border:0;max-width:none;padding:10mm 8mm}
+    .qr{width:95mm}
+    .staff{break-before:page;border:0}
+  }
+</style>
+</head>
+<body>
+  <div class="bar"><button type="button" onclick="print()">인쇄하기 (A4)</button><a href="/">앱으로 가기</a></div>
+  <main class="page">
+    <p class="brand">다시 ON · 양산 신중년 일자리 앱</p>
+    <h1>휴대폰 <em>카메라</em>를<br>아래 그림에 대 보세요</h1>
+    <div class="qr" id="qr" role="img" aria-label="앱 주소 QR 코드"></div>
+    <ol class="steps">
+      <li><b>1</b><span>휴대폰 <u>카메라</u>를 켜고 위 네모 그림에 대세요<small>사진은 찍지 않아도 돼요. 대고만 있으면 돼요.</small></span></li>
+      <li><b>2</b><span>화면에 뜨는 <u>주소(링크)</u>를 누르세요<small>안 뜨면 카메라를 조금 멀리 해 보세요.</small></span></li>
+      <li><b>3</b><span><u>시작하기</u>를 누르면 끝이에요<small>"마이크를 허용할까요?" 하고 물으면 "허용"을 눌러 주세요.</small></span></li>
+    </ol>
+    <div class="addr"><p>그림이 안 되면 인터넷 주소 칸에 이렇게 적어 주세요</p><a id="addr" href="/"></a></div>
+  </main>
+
+  <section class="staff" aria-labelledby="st">
+    <h2 id="st">진행자 확인 사항 (2쪽)</h2>
+    <ul>
+      <li><b>시작 2~3분 전에 이 주소를 한 번 열어 두세요.</b> 무료 서버는 15분 동안 아무도 안 쓰면 잠들고, 깨는 데 1분쯤 걸려요.</li>
+      <li>마이크(말로 입력)는 안드로이드 <b>크롬</b>, 아이폰 <b>사파리</b>에서 확인하세요. 삼성 인터넷은 기기마다 다를 수 있어, 안 되면 크롬으로 열어 주세요. 카카오톡으로 주소를 보내면 카톡 안에서 열려 마이크가 잘 안 될 수 있어요. 오른쪽 위 ⋮ 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.</li>
+      <li>마이크를 처음 누르면 허용 창이 떠요. <b>"사이트 방문 시 허용"</b>(또는 "허용")을 누르게 도와 주세요.</li>
+      <li>이 주소는 누구나 열 수 있어요. 체험하는 분께 실제 주민번호·주소는 넣지 말라고 안내해 주세요. 이 앱은 원래 그런 걸 묻지 않아요.</li>
+      <li>체험이 끝나면 각 휴대폰의 <b>내 수첩 → "이 휴대폰의 이력서·찜 지우기"</b>로 정리할 수 있어요.</li>
+    </ul>
+  </section>
+<script src="/vendor/qrcode.js"></script>
+<script>
+  (function () {
+    var url = location.origin + '/';
+    var a = document.getElementById('addr'); a.textContent = location.host; a.href = url;
+    try {
+      var q = qrcode(0, 'M'); q.addData(url); q.make();
+      document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    } catch (e) { document.getElementById('qr').textContent = url; }
+  })();
+</script>
+</body>
+</html>

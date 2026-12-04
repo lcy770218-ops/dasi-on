@@ -4,7 +4,7 @@
  */
 (function () {
 'use strict';
-const APP_VERSION = '2.12.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
+const APP_VERSION = '2.13.0'; // package.json 의 version 과 같아야 함 (테스트로 확인)
 
 /* ---------- icons ---------- */
 const P = {
@@ -667,6 +667,12 @@ function openResumeWizard(start, single, mode) {
   el.addEventListener('click', wClick);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'w-txt') { e.preventDefault(); const b = el.querySelector('[data-w="typed"]'); if (b) b.click(); } });
   el.addEventListener('input', e => {
+    if (W && e.target.id === 'w-txt' && RQ[W.idx].type === 'cert') { // 자격증은 적는 동안 바로 비슷한 자격증을 보여 준다
+      const t = e.target.value.trim(), r = t.length >= 2 ? window.DasiCerts.searchCerts(t) : null;
+      W.cand = r && (r.add.length || r.cands.length) ? { list: [...r.add.map(v => ({ v, sub: '' })), ...r.cands], notes: r.notes, title: '이 중에 있나요? 눌러서 넣어 주세요', best: true } : null;
+      const slot = W.el.querySelector('#w-cand-slot'); if (slot) slot.innerHTML = wCandHtml(W.draft);
+      return;
+    }
     if (!W || e.target.id !== 'w-in') return;
     const q = RQ[W.idx], v = e.target.value;
     if (q.k === 'age') Object.assign(W.draft, parseAgeAnswer(v) || { age: v.trim(), birthYear: '' }); else W.draft[q.k] = v;
@@ -816,20 +822,27 @@ function certFind(text, fromChip) {
   if (r.none) { d.certs = ['없음']; W.cand = null; W.msg = '"없음"으로 했어요'; wDraw(); return; }
   if (!r.add.length && !r.cands.length) { W.msg = `"${text}" — 잘 알아듣지 못했어요. 자격증 이름을 다시 말씀해 주세요.`; W.msgWarn = true; wDraw(); return; }
   if (r.add.length) d.certs = [...new Set([...d.certs.filter(x => x !== '없음'), ...r.add])];
-  W.cand = r.cands.length ? { list: r.cands, notes: r.notes, title: r.add.length ? '이것도 찾았어요. 가지고 계신 것을 눌러 주세요' : fromChip ? '어느 것인가요? 눌러서 골라 주세요' : '찾은 자격증이에요. 가지고 계신 것을 눌러 주세요' } : null;
+  W.cand = r.cands.length ? { list: r.cands, notes: r.notes, best: !r.add.length && r.cands.length > 1, title: r.add.length ? '이것도 찾았어요. 가지고 계신 것을 눌러 주세요' : fromChip ? '어느 것인가요? 눌러서 골라 주세요' : '찾은 자격증이에요. 가지고 계신 것을 눌러 주세요' } : null;
   const said = fromChip ? '' : `"${text.length > 18 ? text.slice(0, 17) + '…' : text}" → `;
   W.msg = r.add.length ? `${said}${r.add.join(', ')} 넣었어요${r.cands.length ? ' · 위에서 더 골라 주세요' : ''}` : `${said}위에서 맞는 것을 눌러 주세요`;
   wDraw();
   const c = W.el.querySelector('.w-cand'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
+// 급수·종류가 있는 자격증을 급수 없이 고르면 → 급수를 고르게 한 번 더 묻는다 ('급수 모름'은 그대로)
+const certHasGrades = c => !/모름/.test(c.sub || '') && !/\d급$|특급$|종 |원동기$/.test(c.v) && [...window.DasiCerts.HAND, ...window.DasiCerts.GEN].some(x => x.n === c.v && x.g && !x.weak);
+function wCandHtml(d) {
+  if (!W.cand) return '';
+  const has = v => d.certs.includes(v);
+  return `<section class="w-cand" aria-live="polite">
+      <div class="w-cand-h"><b>${esc(W.cand.title)}</b><button class="w-clear" data-w="cclose">닫기</button></div>
+      ${W.cand.notes.map(n => `<p class="w-note">${ic('info')}${esc(n)}</p>`).join('')}
+      <div class="w-cand-list">${W.cand.list.map((c, i) => `<button class="w-cand-b" data-w="cpick" data-v="${esc(c.v)}" ${certHasGrades(c) ? 'data-x="1"' : ''} aria-pressed="${has(c.v)}"><span class="nm">${i === 0 && W.cand.best && !/그대로 넣기/.test(c.sub) ? '<em class="best">가장 비슷해요</em>' : ''}${esc(c.v)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span><span class="ck">${has(c.v) ? `${ic('check')}넣음` : '+ 넣기'}</span></button>`).join('')}</div>
+    </section>`;
+}
 function wCertBody(d) {
   const C = window.DasiCerts, mine = d.certs.filter(x => x !== '없음'), has = v => d.certs.includes(v);
   const chip = (val, on, act) => `<button class="chip big-chip" data-w="${act}" data-v="${esc(val)}" aria-pressed="${on}">${esc(val)}</button>`;
-  const cand = W.cand ? `<section class="w-cand" aria-live="polite">
-      <div class="w-cand-h"><b>${esc(W.cand.title)}</b><button class="w-clear" data-w="cclose">닫기</button></div>
-      ${W.cand.notes.map(n => `<p class="w-note">${ic('info')}${esc(n)}</p>`).join('')}
-      <div class="w-cand-list">${W.cand.list.map(c => `<button class="w-cand-b" data-w="cpick" data-v="${esc(c.v)}" aria-pressed="${has(c.v)}"><span class="nm">${esc(c.v)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span><span class="ck">${has(c.v) ? `${ic('check')}넣음` : '+ 넣기'}</span></button>`).join('')}</div>
-    </section>` : '';
+  const cand = `<div id="w-cand-slot">${wCandHtml(d)}</div>`;
   const tags = mine.length ? `<p class="w-lbl">고른 자격증 ${mine.length}개</p><div class="w-tags">${mine.map(x => `<span class="w-tag">${esc(x)}<button class="x" data-w="cdel" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}</div>` : '';
   return `${cand}${tags}
     <p class="w-lbl">자주 있는 자격증</p>
@@ -898,7 +911,7 @@ function wClick(e) {
     case 'day': wStopAll(); d.days = d.days.includes(v) ? d.days.filter(x => x !== v) : DAYS.filter(x => x === v || d.days.includes(x)); touch(); wDraw(); break;
     case 'days': wStopAll(); d.days = v === '평일' ? DAYS.slice(0, 5) : v === '주말' ? ['토', '일'] : DAYS.slice(); touch(); wDraw(); break;
     case 'cchip': wStopAll(); if (d.certs.some(x => x === v || x.startsWith(v + ' '))) { d.certs = d.certs.filter(x => !(x === v || x.startsWith(v + ' '))); touch(); wDraw(); } else certFind(v, true); break;
-    case 'cpick': wStopAll(); d.certs = d.certs.includes(v) ? d.certs.filter(x => x !== v) : [...d.certs.filter(x => x !== '없음'), v]; touch(); W.msg = d.certs.includes(v) ? `'${v}'을(를) 넣었어요` : `'${v}'을(를) 뺐어요`; wDraw(); break;
+    case 'cpick': wStopAll(); if (b.dataset.x && !d.certs.includes(v)) { certFind(v, true); break; } d.certs = d.certs.includes(v) ? d.certs.filter(x => x !== v) : [...d.certs.filter(x => x !== '없음'), v]; touch(); W.msg = d.certs.includes(v) ? `'${v}'을(를) 넣었어요` : `'${v}'을(를) 뺐어요`; wDraw(); break;
     case 'cdel': wStopAll(); d.certs = d.certs.filter(x => x !== v); touch(); wDraw(); break;
     case 'cclose': W.cand = null; wDraw(); break;
     case 'slot': wStopAll(); d.slot = d.slot === v ? '' : v; touch(); wDraw(); break;
@@ -1021,6 +1034,7 @@ V.my = () => {
       <div class="seg3" role="group" aria-label="글자 크기">
         ${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, l]) => `<button class="chip" data-act="scale" data-s="${v}" aria-pressed="${S.scale == v}">${l}</button>`).join('')}
       </div></section>
+    <a class="list-btn" href="/qr" target="_blank" rel="noopener">${ic('download')}<span>다른 분께 이 앱 알려 주기 (QR 코드)</span></a>
     ${S.confirm === 'clearLocal' ? confirmBox('지우기', '이 휴대폰에 저장한 간편 이력서와 찜한 일자리를 지울까요?', 'clearLocalYes') : `<button class="list-btn" data-act="confirmAsk" data-k="clearLocal">${ic('trash')}<span>이 휴대폰의 이력서·찜 지우기</span></button>`}
     ${S.me ? (S.confirm === 'withdraw' ? confirmBox('탈퇴하기', '탈퇴하면 재능연결은행 정보가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?', 'withdrawYes') : `<button class="list-btn" data-act="confirmAsk" data-k="withdraw">${ic('logout')}<span>재능연결은행 탈퇴</span></button>`) : ''}
     <p class="small" style="text-align:center">다시 ON 버전 ${APP_VERSION}${S.newVersion ? ` · <b style="color:var(--accent)">새 버전 ${esc(S.newVersion)} 있음 (새로고침)</b>` : ''}</p>

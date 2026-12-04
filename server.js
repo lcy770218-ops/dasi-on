@@ -363,6 +363,7 @@ function createApp(cfg) {
   function serveStatic(req, res, pathname) {
     let rel = decodeURIComponent(pathname);
     if (rel === '/' || rel === '') rel = '/index.html';
+    if (rel === '/qr' || rel === '/qr/') rel = '/demo.html'; // 시연 안내지 (QR 코드)
     const file = path.normalize(path.join(c.publicDir, rel));
     if (!file.startsWith(c.publicDir + path.sep)) return fail(res, 403, 'FORBIDDEN');
     fs.stat(file, (err, st) => {

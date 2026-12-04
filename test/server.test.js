@@ -247,3 +247,14 @@ test('말로 인재 찾기: 조건 정리(성별 제외 안내) → 키워드·�
   assert.equal(multi.length, 3); assert.ok(!multi[2].includes('버스'));
   await s.close();
 });
+
+test('시연 안내지: /qr 에 QR 코드 페이지, 앱 화면에 자격증 찾기 파일', async () => {
+  const s = await start();
+  const q = await s.call('GET', '/qr');
+  assert.equal(q.status, 200);
+  assert.match(q.body, /휴대폰 <em>카메라<\/em>/);
+  assert.match(q.body, /\/vendor\/qrcode\.js/);
+  assert.equal((await s.call('GET', '/vendor/qrcode.js')).status, 200);
+  assert.match((await s.call('GET', '/')).body, /<script src="\/certs\.js"><\/script>\s*<script src="\/app\.js">/);
+  await s.close();
+});

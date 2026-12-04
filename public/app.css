@@ -456,3 +456,4 @@ textarea.w-in{min-height:9rem;font-size:1.15rem;font-weight:500;line-height:1.5;
 .w-cand-b[aria-pressed="true"]{border-color:var(--accent);background:var(--tint)}
 .w-cand-b[aria-pressed="true"] .ck{background:var(--accent);color:#fff}
 .w-hint{color:var(--ink-2);font-size:1rem;line-height:1.5}
+.w-cand-b .best{font-style:normal;font-size:.8rem;font-weight:800;color:#fff;background:var(--accent);border-radius:8px;padding:.1rem .45rem;align-self:flex-start;margin-bottom:.15rem}

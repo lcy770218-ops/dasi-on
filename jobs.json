@@ -1,41 +1,6 @@
 {
- "updatedAt": "2026-12-08T04:17:05.033Z",
+ "updatedAt": "2026-12-08T10:22:29.018Z",
  "jobs": [
-  {
-   "id": "ys-80797",
-   "sourceId": "80797",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 웅상보건소 모자보건사업 기간제근로자 채용 공고",
-   "org": "양산시 웅상보건소",
-   "cat": "fac",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": 1,
-   "status": "모집중",
-   "period": "2026.12.08 ~ 2026.12.15",
-   "deadline": "20261215",
-   "apply": "",
-   "phone": "055-392-6962",
-   "clerk": "웅상보건소 김언주",
-   "workPeriod": "2027. 1. 1.(금) ~ 2027. 8. 25.(수)",
-   "postedAt": "20261208",
-   "note": "1. 채용분야 : 웅상보건소 모자보건사업 기간제근로자\n2. 모집인원 : 1명\n3. 채용방법 : 서류 및 면접심사에 의한 공개채용\n4. 접수기간 : 2026. 12. 8.(화) ~ 2026. 12. 15.(화)\n5. 채용기간 : 2027. 1. 1.(금) ~ 2027. 8. 25.(수)\n6. 접 수 처 : 웅상보건소 2층 건강관리팀(개별 방문 접수)\n7. 응시자격 및 제출서류 : 붙임 공고문 참조",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80797&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 양산시 웅상보건소 모자보건사업 기간제근로자 채용 공고(안).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%9B%85%EC%83%81%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EB%AA%A8%EC%9E%90%EB%B3%B4%EA%B1%B4%EC%82%AC%EC%97%85%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(%EC%95%88).hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%9B%85%EC%83%81%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EB%AA%A8%EC%9E%90%EB%B3%B4%EA%B1%B4%EC%82%AC%EC%97%85%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(%EC%95%88)_ofr_ofr_na_8oKg5TsUsdAE6_20261207133114548_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261207"
-    }
-   ],
-   "textFrom": "page",
-   "statusGuessed": false
-  },
   {
    "id": "ys-80806",
    "sourceId": "80806",
@@ -72,39 +37,35 @@
    "statusGuessed": false
   },
   {
-   "id": "ys-80755",
-   "sourceId": "80755",
+   "id": "ys-80797",
+   "sourceId": "80797",
    "source": "yangsan",
    "sourceName": "양산시청 고시·공고",
-   "title": "2027년 전화 교환 및 업무 보조원 기간제근로자 채용",
-   "org": "양산시 정보통신과",
-   "cat": "adm",
+   "title": "2027년 웅상보건소 모자보건사업 기간제근로자 채용 공고",
+   "org": "양산시 웅상보건소",
+   "cat": "fac",
    "region": null,
    "addr": "",
-   "days": [
-    "화",
-    "수",
-    "목"
-   ],
-   "slot": "오후",
-   "timeText": "내 (12:00~13:00 제외)",
-   "pay": "일급 85,600원",
-   "who": "만 20세 이상",
+   "days": null,
+   "slot": "종일",
+   "timeText": "09:00 ~ 18:00",
+   "pay": "일급 101,008원",
+   "who": "",
    "people": 1,
    "status": "모집중",
-   "period": "2026.12.07 ~ 2026.12.14",
-   "deadline": "20261214",
-   "apply": "양산시청 별관 2층 정보통신과 방문접수(☏055-392-2373)",
-   "phone": "055-392-2373",
-   "clerk": "정보통신과 김민성",
-   "workPeriod": "2027. 1. 3.(월) ~ 2027. 9. 2.(목)",
-   "postedAt": "20261207",
-   "note": "2027년 전화 교환 및 업무 보조원 기간제근로자 채용계획을 다음과 같이 공고하고자 합니다.\n1.채용분야 : 전화 교환 및 업무 보조원 기간제근로자\n2.채용기간 : 2027. 1. 3.(월) ~ 2027. 9. 2.(목)\n3.채용인원 : 1명\n4.접수기간 : 2026. 12. 7.(월) ~ 2026. 12. 14.(월)\n6.접수방법 : 양산시청 별관 2층 정보통신과 방문접수(☏055-392-2373)\n※ 근무시간(09~18시) 내 (12:00~13:00 제외)\n7.응시자격 및 제출서류 : 붙임 공고문\n\n양산시 공고 제2026-942호\n전화 교환 및 업무 보조원 기간제 근로자 채용 공고\n2027년 전화 교환 및 업무 보조원 기간제 근로자 채용계획을 다음과 같이 공고합니다.\n2026년  12월  7일\n양  산  시  장\n1. 모집인원 및 근무조건\n채용분야\n모집\n인원\n계약기간\n근무조건\n업무내용\n급여기준\n전화 교환 및\n업무 보조원\n기간제\n근로자\n1명\n2027.1.3.\n~\n2027.9.2.\nㆍ근무일\n- 주5일(토, 일요일 제외)\nㆍ근무시간\n- 09:00~18:00(휴게시간 1시간 포함)\nㆍ양산시청 교환실 교환보조    (시청 대표전화 응대)\nㆍ시청 청내방송 운영\nㆍ통신 업무 보조\n․ 일급  85,600원\nㆍ소정근로시간\n개근 시,\n주휴수당 지급\nㆍ1개월 만근 시\n연차유급휴일\nㆍ4대보험 가입\n* 합격 후 포기 또는 채용 후 결원 시에는 차 순위자를 공고 없이 채용\n* 교환실 운영 여건 등에 따라 계약기간 및 근무조건은 조정될 수 있음\n2. 응시자격\n가. 공고일 이후 주민등록상 양산시 거주자(만 20세 이상)\n나. 해당 계",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80755&mid=0102010000",
+   "period": "2026.12.08 ~ 2026.12.15",
+   "deadline": "20261215",
+   "apply": "접수처 직접 방문 접수 ※ 우편, 인터넷 접수 불가",
+   "phone": "055-392-6962",
+   "clerk": "웅상보건소 김언주",
+   "workPeriod": "2027. 1. 1.(금) ~ 2027. 8. 25.(수)",
+   "postedAt": "20261208",
+   "note": "1. 채용분야 : 웅상보건소 모자보건사업 기간제근로자\n2. 모집인원 : 1명\n3. 채용방법 : 서류 및 면접심사에 의한 공개채용\n4. 접수기간 : 2026. 12. 8.(화) ~ 2026. 12. 15.(화)\n5. 채용기간 : 2027. 1. 1.(금) ~ 2027. 8. 25.(수)\n6. 접 수 처 : 웅상보건소 2층 건강관리팀(개별 방문 접수)\n7. 응시자격 및 제출서류 : 붙임 공고문 참조\n\n양산시 공고 제 2026-3454호\n양산시 웅상보건소 기간제근로자(모자보건사업) 채용 공고\n양산시 웅상보건소 모자보건사업 기간제 근로자를 다음과 같이 공개 모집합니다.\n2026년   12월   8일\n양    산    시    장\n1. 채용분야 및 신청자격\n채용분야\n근무지\n모집\n인원\n주요업무\n보수수준\n계약기간\n기간제근로자\n(모자보건사업)\n웅  상\n보건소\n1명\n- 모자보건사업\n- 의료비 지원사업\n- 건강관리팀 업무 보조 등\n일급 101,008원\n(간식비, 주휴수당 등 별도 지급)\n※ 4대 보험 가입\n2027. 1. 1. ~\n2027. 8. 25.\n※ 통합건강증진사업 지침 보수 기준에 의거 보수 변동 가능\n※ 합격 후 포기 또는 채용 후 결원 시에는 차 순위자를 공고 없이 채용\n2. 채용근거\n가. 「기간제 및 단시간근로자보호 등에 관한 법률」\n나. 「근로기준법」 등 노동관례 법령, 관련 자치법규 및 지침\n다. 「양산시 기간제근로자 관리규정」 등\n3. 응시자격\n가. 응시자격\n- 보건의료 관련 전공자 (의료인, 의료기사, 영양사 등)\n- 지방공무원법 제31조 규정에 의한 결격사유가 없는 자\n- 아동·청소년의 성보호에 관한 법",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80797&mid=0102010000",
    "attachments": [
     {
-     "name": "공고문(전화 교환 및 업무 보조원 기간제근로자).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%84%ED%99%94%20%EA%B5%90%ED%99%98%20%EB%B0%8F%20%EC%97%85%EB%AC%B4%20%EB%B3%B4%EC%A1%B0%EC%9B%90%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90).hwpx&sys_file_nm=%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%84%ED%99%94%20%EA%B5%90%ED%99%98%20%EB%B0%8F%20%EC%97%85%EB%AC%B4%20%EB%B3%B4%EC%A1%B0%EC%9B%90%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)_ofr_ofr_na_8oKg5P41yEQBi_20261204143604113_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261204"
+     "name": "2027년 양산시 웅상보건소 모자보건사업 기간제근로자 채용 공고(안).hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%9B%85%EC%83%81%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EB%AA%A8%EC%9E%90%EB%B3%B4%EA%B1%B4%EC%82%AC%EC%97%85%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(%EC%95%88).hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EC%9B%85%EC%83%81%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EB%AA%A8%EC%9E%90%EB%B3%B4%EA%B1%B4%EC%82%AC%EC%97%85%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(%EC%95%88)_ofr_ofr_na_8oKg5TsUsdAE6_20261207133114548_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261207"
     }
    ],
    "textFrom": "hwpx",
@@ -378,6 +339,45 @@
     {
      "name": "2027년 양산시보건소 청사미화 기간제근로자 채용 공고.hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EC%B2%AD%EC%82%AC%EB%AF%B8%ED%99%94%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0.hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EC%B2%AD%EC%82%AC%EB%AF%B8%ED%99%94%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0_ofr_ofr_04Ce8OWkP6VHUwA%40_20261204150206035_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261204"
+    }
+   ],
+   "textFrom": "hwpx",
+   "statusGuessed": false
+  },
+  {
+   "id": "ys-80755",
+   "sourceId": "80755",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 전화 교환 및 업무 보조원 기간제근로자 채용",
+   "org": "양산시 정보통신과",
+   "cat": "adm",
+   "region": null,
+   "addr": "",
+   "days": [
+    "화",
+    "수",
+    "목"
+   ],
+   "slot": "오후",
+   "timeText": "내 (12:00~13:00 제외)",
+   "pay": "일급 85,600원",
+   "who": "만 20세 이상",
+   "people": 1,
+   "status": "모집중",
+   "period": "2026.12.07 ~ 2026.12.14",
+   "deadline": "20261214",
+   "apply": "양산시청 별관 2층 정보통신과 방문접수(☏055-392-2373)",
+   "phone": "055-392-2373",
+   "clerk": "정보통신과 김민성",
+   "workPeriod": "2027. 1. 3.(월) ~ 2027. 9. 2.(목)",
+   "postedAt": "20261207",
+   "note": "2027년 전화 교환 및 업무 보조원 기간제근로자 채용계획을 다음과 같이 공고하고자 합니다.\n1.채용분야 : 전화 교환 및 업무 보조원 기간제근로자\n2.채용기간 : 2027. 1. 3.(월) ~ 2027. 9. 2.(목)\n3.채용인원 : 1명\n4.접수기간 : 2026. 12. 7.(월) ~ 2026. 12. 14.(월)\n6.접수방법 : 양산시청 별관 2층 정보통신과 방문접수(☏055-392-2373)\n※ 근무시간(09~18시) 내 (12:00~13:00 제외)\n7.응시자격 및 제출서류 : 붙임 공고문\n\n양산시 공고 제2026-942호\n전화 교환 및 업무 보조원 기간제 근로자 채용 공고\n2027년 전화 교환 및 업무 보조원 기간제 근로자 채용계획을 다음과 같이 공고합니다.\n2026년  12월  7일\n양  산  시  장\n1. 모집인원 및 근무조건\n채용분야\n모집\n인원\n계약기간\n근무조건\n업무내용\n급여기준\n전화 교환 및\n업무 보조원\n기간제\n근로자\n1명\n2027.1.3.\n~\n2027.9.2.\nㆍ근무일\n- 주5일(토, 일요일 제외)\nㆍ근무시간\n- 09:00~18:00(휴게시간 1시간 포함)\nㆍ양산시청 교환실 교환보조    (시청 대표전화 응대)\nㆍ시청 청내방송 운영\nㆍ통신 업무 보조\n․ 일급  85,600원\nㆍ소정근로시간\n개근 시,\n주휴수당 지급\nㆍ1개월 만근 시\n연차유급휴일\nㆍ4대보험 가입\n* 합격 후 포기 또는 채용 후 결원 시에는 차 순위자를 공고 없이 채용\n* 교환실 운영 여건 등에 따라 계약기간 및 근무조건은 조정될 수 있음\n2. 응시자격\n가. 공고일 이후 주민등록상 양산시 거주자(만 20세 이상)\n나. 해당 계",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80755&mid=0102010000",
+   "attachments": [
+    {
+     "name": "공고문(전화 교환 및 업무 보조원 기간제근로자).hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%84%ED%99%94%20%EA%B5%90%ED%99%98%20%EB%B0%8F%20%EC%97%85%EB%AC%B4%20%EB%B3%B4%EC%A1%B0%EC%9B%90%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90).hwpx&sys_file_nm=%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%84%ED%99%94%20%EA%B5%90%ED%99%98%20%EB%B0%8F%20%EC%97%85%EB%AC%B4%20%EB%B3%B4%EC%A1%B0%EC%9B%90%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)_ofr_ofr_na_8oKg5P41yEQBi_20261204143604113_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261204"
     }
    ],
    "textFrom": "hwpx",
@@ -1452,6 +1452,62 @@
    "statusGuessed": false
   },
   {
+   "id": "ysjob-1029709",
+   "sourceId": "1029709",
+   "source": "ysjob",
+   "sourceName": "양산시청 구인정보",
+   "title": "웅상시니어클럽 노인일자리사업 안전전담인력(계약직) 채용(2027년) 공고",
+   "org": "양산 지역 업체",
+   "cat": "safe",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "",
+   "people": null,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "",
+   "phone": "",
+   "clerk": "",
+   "postedAt": "20261208",
+   "note": "",
+   "url": "https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000",
+   "attachments": [],
+   "statusGuessed": true
+  },
+  {
+   "id": "ysjob-1029708",
+   "sourceId": "1029708",
+   "source": "ysjob",
+   "sourceName": "양산시청 구인정보",
+   "title": "웅상시니어클럽 노인일자리사업 담당(계약직) 채용(2027년) 공고",
+   "org": "양산 지역 업체",
+   "cat": "etc",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "",
+   "people": null,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "",
+   "phone": "",
+   "clerk": "",
+   "postedAt": "20261208",
+   "note": "",
+   "url": "https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000",
+   "attachments": [],
+   "statusGuessed": true
+  },
+  {
    "id": "yscsc-280",
    "sourceId": "280",
    "source": "yscsc",
@@ -1584,12 +1640,12 @@
    "name": "양산시청",
    "ok": true,
    "count": 30,
-   "at": "2026-12-08T04:15:55.446Z",
-   "seconds": 41,
+   "at": "2026-12-08T10:21:22.377Z",
+   "seconds": 16,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 73,
+     "rows": 76,
      "jobRows": 30,
      "detailOk": 30
     }
@@ -1599,8 +1655,8 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-08T04:16:01.439Z",
-   "seconds": 6,
+   "at": "2026-12-08T10:21:26.290Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
@@ -1614,14 +1670,14 @@
   "ysjob": {
    "name": "양산시청 구인정보",
    "ok": true,
-   "count": 0,
-   "at": "2026-12-08T04:16:08.467Z",
-   "seconds": 7,
+   "count": 2,
+   "at": "2026-12-08T10:21:32.488Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
-     "jobRows": 0,
+     "jobRows": 2,
      "newest": "20261208",
      "stale": false
     }
@@ -1631,8 +1687,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-08T04:16:19.104Z",
-   "seconds": 11,
+   "at": "2026-12-08T10:21:41.413Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -1647,14 +1703,14 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-08T04:16:40.392Z",
-   "seconds": 21,
+   "at": "2026-12-08T10:22:07.313Z",
+   "seconds": 26,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
      "rows": 16,
      "jobRows": 1,
-     "newest": "20261204",
+     "newest": "20261208",
      "stale": false
     },
     {
@@ -1670,8 +1726,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-08T04:16:54.398Z",
-   "seconds": 14,
+   "at": "2026-12-08T10:22:19.046Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1693,8 +1749,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-08T04:17:05.033Z",
-   "seconds": 11,
+   "at": "2026-12-08T10:22:29.018Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

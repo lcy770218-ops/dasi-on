@@ -114,3 +114,12 @@ test('Supabase 저장소: 새 비밀 키(sb_secret_)는 apikey 에만, 예전 �
   assert.equal(got[0].apikey, 'sb_secret_abc'); assert.equal(got[0].authorization, undefined);
   assert.equal(got[1].authorization, 'Bearer eyJhbGci.x.y');
 });
+
+test('Supabase 저장소: 주소에 /rest/v1/ 까지 붙여 넣어도 한 번만 붙인다', async () => {
+  const { supabaseStorage } = require('../lib/storage');
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(url); return { ok: true, json: async () => [] }; };
+  await supabaseStorage({ url: 'https://abc.supabase.co/rest/v1/', key: 'sb_secret_x', fetchImpl }).read('db');
+  await supabaseStorage({ url: ' https://abc.supabase.co ', key: 'sb_secret_x', fetchImpl }).read('db');
+  for (const u of urls) assert.ok(u.startsWith('https://abc.supabase.co/rest/v1/dasion_kv?'), u);
+});

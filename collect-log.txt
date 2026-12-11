@@ -1,10 +1,10 @@
-지난 결과 46건에서 이어서 모읍니다 (2026-12-10T22:28:02.284Z)
+지난 결과 47건에서 이어서 모읍니다 (2026-12-11T04:48:31.031Z)
 수집 출처: 노인일자리 (한국노인인력개발원)(키 없음), 양산시청, 양산노인일자리창출지원센터, 양산시청 구인정보, 양산시니어클럽, 양산시노인복지관, 웅상종합사회복지관, 양산시복지재단, 고용24(키 없음)
 공고를 모으는 중… (처음에는 몇 분 걸릴 수 있어요)
 양산시청: 첨부 2027년 보건복지센터 청사미화 기간제근로자 채용계획 공고.hwpx 를 읽지 못했습니다 - hwpx·pdf 형식이 아닙니다
 양산시청: 첨부 2027년 양산시 웅상보건소 민원실 기간제근로자 채용공고.hwpx 를 읽지 못했습니다 - hwpx·pdf 형식이 아닙니다
-양산시청: 첨부 기간제 제출서류(서식).hwpx 를 읽지 못했습니다 - hwpx·pdf 형식이 아닙니다
-수집 완료 - 양산시청: 30건 (23초)
+양산시청: 첨부 기간제 제출서류(서식).hwpx 를 읽지 못했습니다 - HTTP 400 https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98(%EC%84%9C%EC%8B%9D).hwpx&sys_file_nm=%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98(%EC%84%9C%EC%8B%9D)_ofr_ofr_04Ce8OWkPvHTUAAm_20261204114605392_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261204
+수집 완료 - 양산시청: 30건 (16초)
 수집 완료 - 양산노인일자리창출지원센터: 10건 (4초)
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
@@ -15,11 +15,11 @@
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
 양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
-수집 완료 - 양산시청 구인정보: 4건 (6초)
-수집 완료 - 양산시니어클럽: 3건 (9초)
-수집 완료 - 양산시노인복지관: 1건 (14초)
-수집 완료 - 웅상종합사회복지관: 0건 (14초)
-수집 완료 - 양산시복지재단: 0건 (11초)
+수집 완료 - 양산시청 구인정보: 4건 (7초)
+수집 완료 - 양산시니어클럽: 3건 (11초)
+수집 완료 - 양산시노인복지관: 1건 (6초)
+수집 완료 - 웅상종합사회복지관: 0건 (12초)
+수집 완료 - 양산시복지재단: 0건 (4초)
   ✓ 양산시청: 30건
   ✓ 양산노인일자리창출지원센터: 10건
   ✓ 양산시청 구인정보: 4건

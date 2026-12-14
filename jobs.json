@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T22:21:47.136Z",
+ "updatedAt": "2026-12-14T04:58:33.556Z",
  "jobs": [
   {
    "id": "ys-80882",
@@ -966,6 +966,108 @@
    "statusGuessed": false
   },
   {
+   "id": "yangsansj-1583",
+   "sourceId": "1583",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "생산직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "etc",
+   "region": null,
+   "addr": "산막공단",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주5일/ 1일 8시간(06:00~15:00(휴게 1시간)",
+   "pay": "시급 10,320원",
+   "who": "만 60~62세",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261214",
+   "note": "힘을 많이 쓰는 일(15kg 제품 이동)이라 체력이 좋으신분 희망",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1583",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1582",
+   "sourceId": "1582",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "외곽미화직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "env",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주6일/월~금09시~15시30분(휴게1시간).토09시~12시",
+   "pay": "월 1,620,240원(26년 기준)",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261214",
+   "note": "아파트 외곽미화직",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1582",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1581",
+   "sourceId": "1581",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "야간 미화원 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "env",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": null,
+   "timeText": "주5일/월~금. 저녁7시~새벽4시(휴게1.5시간)/토.일 중 하루는 특근형태로 근무가능",
+   "pay": "월 2,527,200원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261214",
+   "note": "물류센터 남녀화장실,사무실,복도,휴게실 등 공용부 청소/쓰레기수거,바닥청소,물기제거,유리세정 등 통근버스도 운행하나 자차출근 가능",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1581",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
    "id": "yangsansj-1580",
    "sourceId": "1580",
    "source": "yangsansj",
@@ -1090,40 +1192,6 @@
    "statusGuessed": false
   },
   {
-   "id": "yangsansj-1575",
-   "sourceId": "1575",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "야간 미화원 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": "물금읍",
-   "addr": "물금읍",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": null,
-   "timeText": "주5일/월~금. 저녁7시~새벽4시(휴게1.5시간)/토.일 중 하루는 특근형태로 근무가능",
-   "pay": "월 2,500,000원",
-   "who": "만 50~63세",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261208",
-   "note": "물류센터 야간 여자 미화원",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1575",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
    "id": "yangsansj-1574",
    "sourceId": "1574",
    "source": "yangsansj",
@@ -1152,7 +1220,7 @@
    "phone": "055-392-5651",
    "clerk": "",
    "postedAt": "20261208",
-   "note": "단순노무직(핸드리프트를 이용하여 물근얼 타 공정으로 옮기는 일 등 단순노무업무) 2종보통+운전가능자 필수(하루에 한번 5분거리 거래처에 물건 납품 업무 있음)",
+   "note": "단순노무직(핸드리프트를 이용하여 물건을 타 공정으로 옮기는 일 등 단순노무업무) 2종보통+운전가능자 필수(하루에 한번 5분거리 거래처에 물건 납품 업무 있음)",
    "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1574",
    "attachments": [],
    "statusGuessed": false
@@ -1189,75 +1257,6 @@
    "postedAt": "20261207",
    "note": "식당에서 현장으로 식사 배송 업무 식당차량이 있으나 여러군데 현장에 음식배송을 해야해서 자차 있어야 함. 주유비와 보험은 업체에서 부담",
    "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1573",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1571",
-   "sourceId": "1571",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "외곽미화직 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": null,
-   "addr": "사송",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "종일",
-   "timeText": "주6일/월~금09시~16시(휴게1시간). 토09시~12시",
-   "pay": "월 1,754,400원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261204",
-   "note": "아파트 외곽미화직",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1571",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1567",
-   "sourceId": "1567",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "요양보호사 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "care",
-   "region": "동면",
-   "addr": "동면",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금",
-    "토"
-   ],
-   "slot": "종일",
-   "timeText": "로테이션 근무(월~토)/토요일 근무시 평일 대체 휴무/아침조: 08:00~17:00. 석식조: 10:00~19:00",
-   "pay": "월 2,150,000원 ( 기본급 기준, 상여금 별도)",
-   "who": "만 55~63세",
-   "people": 2,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261203",
-   "note": "재활주간보호센터 남자요양보호사 - 어르신 송영. 활동보조. 어르신케어. 어르신 돌봄에 있어 필요한 전반적인 업무",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1567",
    "attachments": [],
    "statusGuessed": false
   },
@@ -1506,8 +1505,8 @@
    "name": "양산시청",
    "ok": true,
    "count": 25,
-   "at": "2026-12-13T22:20:39.122Z",
-   "seconds": 40,
+   "at": "2026-12-14T04:57:06.288Z",
+   "seconds": 42,
    "report": [
     {
      "list": "양산시청 고시·공고",
@@ -1521,14 +1520,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-13T22:20:43.305Z",
-   "seconds": 4,
+   "at": "2026-12-14T04:57:11.628Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 10,
-     "newest": "20261211",
+     "newest": "20261214",
      "stale": false
     }
    ]
@@ -1537,14 +1536,14 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 4,
-   "at": "2026-12-13T22:20:49.403Z",
-   "seconds": 6,
+   "at": "2026-12-14T04:57:19.986Z",
+   "seconds": 8,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
      "jobRows": 4,
-     "newest": "20261211",
+     "newest": "20261214",
      "stale": false
     }
    ]
@@ -1553,8 +1552,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-13T22:20:58.462Z",
-   "seconds": 9,
+   "at": "2026-12-14T04:57:30.338Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -1569,8 +1568,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-13T22:21:24.330Z",
-   "seconds": 26,
+   "at": "2026-12-14T04:57:57.495Z",
+   "seconds": 27,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -1583,7 +1582,7 @@
      "list": "양산시노인복지관 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261210",
+     "newest": "20261214",
      "stale": false
     }
    ]
@@ -1592,8 +1591,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-13T22:21:35.019Z",
-   "seconds": 11,
+   "at": "2026-12-14T04:58:09.389Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1615,14 +1614,14 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-13T22:21:47.135Z",
-   "seconds": 12,
+   "at": "2026-12-14T04:58:33.556Z",
+   "seconds": 24,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261211",
+     "newest": "20261214",
      "stale": false
     }
    ]

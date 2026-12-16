@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T22:26:47.613Z",
+ "updatedAt": "2026-12-16T03:51:22.425Z",
  "jobs": [
   {
    "id": "ys-80982",
@@ -1304,62 +1304,6 @@
    "statusGuessed": true
   },
   {
-   "id": "ysjob-1029755",
-   "sourceId": "1029755",
-   "source": "ysjob",
-   "sourceName": "양산시청 구인정보",
-   "title": "성요셉노인요양원 간호(조무)사 2교대 모집 공고",
-   "org": "양산 지역 업체",
-   "cat": "care",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": null,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "",
-   "phone": "",
-   "clerk": "",
-   "postedAt": "20261210",
-   "note": "",
-   "url": "https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000",
-   "attachments": [],
-   "statusGuessed": true
-  },
-  {
-   "id": "ysjob-1029753",
-   "sourceId": "1029753",
-   "source": "ysjob",
-   "sourceName": "양산시청 구인정보",
-   "title": "성요셉노인전문요양원 간호(조무)사 2교대 모집 공고",
-   "org": "양산 지역 업체",
-   "cat": "care",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": null,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "",
-   "phone": "",
-   "clerk": "",
-   "postedAt": "20261210",
-   "note": "",
-   "url": "https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000",
-   "attachments": [],
-   "statusGuessed": true
-  },
-  {
    "id": "yscsc-280",
    "sourceId": "280",
    "source": "yscsc",
@@ -1492,8 +1436,8 @@
    "name": "양산시청",
    "ok": true,
    "count": 26,
-   "at": "2026-12-15T22:26:07.022Z",
-   "seconds": 25,
+   "at": "2026-12-16T03:50:14.802Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시청 고시·공고",
@@ -1507,8 +1451,8 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-15T22:26:10.300Z",
-   "seconds": 3,
+   "at": "2026-12-16T03:50:18.809Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
@@ -1522,15 +1466,15 @@
   "ysjob": {
    "name": "양산시청 구인정보",
    "ok": true,
-   "count": 3,
-   "at": "2026-12-15T22:26:16.292Z",
+   "count": 1,
+   "at": "2026-12-16T03:50:24.885Z",
    "seconds": 6,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
-     "jobRows": 3,
-     "newest": "20261215",
+     "jobRows": 1,
+     "newest": "20261216",
      "stale": false
     }
    ]
@@ -1539,8 +1483,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-15T22:26:26.470Z",
-   "seconds": 10,
+   "at": "2026-12-16T03:50:33.820Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -1555,14 +1499,14 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-15T22:26:31.697Z",
-   "seconds": 5,
+   "at": "2026-12-16T03:50:47.121Z",
+   "seconds": 13,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
      "rows": 16,
      "jobRows": 1,
-     "newest": "20261208",
+     "newest": "20261216",
      "stale": false
     },
     {
@@ -1578,8 +1522,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-15T22:26:43.102Z",
-   "seconds": 11,
+   "at": "2026-12-16T03:51:18.742Z",
+   "seconds": 32,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1601,14 +1545,14 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-15T22:26:47.612Z",
-   "seconds": 5,
+   "at": "2026-12-16T03:51:22.424Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261215",
+     "newest": "20261216",
      "stale": false
     }
    ]

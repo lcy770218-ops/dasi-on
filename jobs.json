@@ -1,6 +1,41 @@
 {
- "updatedAt": "2026-12-16T21:48:17.151Z",
+ "updatedAt": "2026-12-17T03:48:08.362Z",
  "jobs": [
+  {
+   "id": "ys-81002",
+   "sourceId": "81002",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 양산시 물가조사모니터요원 모집 공고",
+   "org": "양산시 민생경제과",
+   "cat": "shop",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "",
+   "people": null,
+   "status": "모집중",
+   "period": "2026.12.16 ~ 2026.12.23",
+   "deadline": "20261223",
+   "apply": "",
+   "phone": "055-392-2303",
+   "clerk": "민생경제과 변지원",
+   "workPeriod": "",
+   "postedAt": "20261216",
+   "note": "2027년 양산시 물가조사모니터요원 모집을 다음과 같이 공고합니다.\n\n1. 사 업 명 : 2027년 양산시 물가조사모니터요원 운영\n2. 모집분야 및 인원 : 시 및 도 물가조사모니터요원 8명(시 6, 도 2) [웅상지역 포함]\n3. 모집기간 : 2026. 12. 16.(수) ~ 12. 23.(수)\n4. 접 수 처 : 양산시청 비즈니스센터 2층 민생경제과 지역경제팀\n5. 신청자격 및 제출서류 : 붙임 공고문 참조\n6. 문 의 처 : 양산시청 민생경제과 민생경제팀(☎055-392-2303)\n\n붙임 2027년 양산시 물가조사모니터요원 모집 공고문. 끝.",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81002&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 양산시 물가조사모니터요원 모집 공고문.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_vx8bzSxyfJzuIAIj_20261216110949088_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261216"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
   {
    "id": "ys-80982",
    "sourceId": "80982",
@@ -34,47 +69,6 @@
     {
      "name": "261216 2027년 농작업안전관리자(기간제근로자) 선발 모집 공고_게시 (1).hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=261216%202027%EB%85%84%20%EB%86%8D%EC%9E%91%EC%97%85%EC%95%88%EC%A0%84%EA%B4%80%EB%A6%AC%EC%9E%90(%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)%20%EC%84%A0%EB%B0%9C%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0_%EA%B2%8C%EC%8B%9C%20(1).hwpx&sys_file_nm=261216%202027%EB%85%84%20%EB%86%8D%EC%9E%91%EC%97%85%EC%95%88%EC%A0%84%EA%B4%80%EB%A6%AC%EC%9E%90(%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)%20%EC%84%A0%EB%B0%9C%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0_%EA%B2%8C%EC%8B%9C%20(1)_ofr_ofr_PVprlwiveBCmvQHS_20261215135806909_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
-   "id": "ys-80979",
-   "sourceId": "80979",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 상반기 일자리센터 직업상담사 기간제근로자 채용 공고",
-   "org": "양산시 민생경제과",
-   "cat": "shop",
-   "region": null,
-   "addr": "",
-   "days": [
-    "수",
-    "목",
-    "금",
-    "토",
-    "일"
-   ],
-   "slot": "오후",
-   "timeText": "12:00~13:00",
-   "pay": "일급 101,008원",
-   "who": "만 18세 이상",
-   "people": 3,
-   "status": "모집중",
-   "period": "2026.12.15 ~ 2026.12.24",
-   "deadline": "20261224",
-   "apply": "방문접수 : 양산시 민생경제과(양산시청 비즈니스센터 2층, 민생경제과 일자리창출팀)",
-   "phone": "055-392-3113",
-   "clerk": "민생경제과 이선경",
-   "workPeriod": "2027. 1. 11.(월) ~ 6. 30.(수)",
-   "postedAt": "20261215",
-   "note": "양산시 민생경제과에서 일자리센터 직업상담사 기간제근로자를 다음과 같이 채용하고자 합니다.\n\n1. 채용분야 : 일자리센터 직업상담사 기간제근로자\n2. 채용기간 : 2027. 1. 11.(월) ~ 6. 30.(수)\n※ 시청 민원실 : 2027. 1. 11.(월) ~ 3. 31.(수)\n3. 채용인원 : 3명\n4. 채용방법 : 서류 및 면접심사에 의한 공개채용\n5. 접수기간 : 2026. 12. 15.(화) ~ 12. 24.(목), 09:00~18:00\n※ 주말 및 공휴일, 점심시간 12:00~13:00 제외\n6. 접수방법\n- 방문접수 : 양산시 민생경제과(양산시청 비즈니스센터 2층, 민생경제과 일자리창출팀)\n- 전자우편 : lsk10160@korea.kr (12. 24.(금) 18:00 도착분까지 접수)\n7. 응시자격 및 제출서류 : 붙임 공고문 참조\n8. 문 의: 양산시 민생경제과 일자리창출팀(☎055-392-3113~4)\n\n* 자세한 내용은 붙임 공고문 참조 바랍니다.\n\n양산시 공고 제2026–3558호\n2027년 상반기 일자리센터 직업상담사\n기간제근로자 채용 공고\n양산시 민생경제과에서 일자리센터 직업상담사 기간제근로자를 다음과 같이 채용 공고합니다.\n2026년 12월 15일\n양   산   시   장\n1. 모집기간 : 2026. 12. 15. (화) ~ 12. 24. (목)  ※ 근무시간(09:00~18:00)내 접수\n2. 모집분야 및 내용\n채용\n분야\n근무기간\n업무내용\n모집\n인원\n임금 등 근로조건\n직업\n상담사\n2027. 1. 11.(월)\n~ 6. 30.(수)\n*시청 민원실  2027. 1. 11.(월) ~ 3.",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80979&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 상반기 일자리센터 직업상담사 기간제근로자 채용공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_PVprlwivd%40_bIQHM_20261215133929825_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
     }
    ],
    "textFrom": "hwpx",
@@ -195,6 +189,47 @@
     {
      "name": "2027년 웅상청소년방과후아카데미 강사모집 공고문.hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%9B%85%EC%83%81%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%9B%85%EC%83%81%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_PVprlwivd1YD4gGu_20261215103415522_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
+    }
+   ],
+   "textFrom": "hwpx",
+   "statusGuessed": false
+  },
+  {
+   "id": "ys-80979",
+   "sourceId": "80979",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 상반기 일자리센터 직업상담사 기간제근로자 채용 공고",
+   "org": "양산시 민생경제과",
+   "cat": "shop",
+   "region": null,
+   "addr": "",
+   "days": [
+    "수",
+    "목",
+    "금",
+    "토",
+    "일"
+   ],
+   "slot": "오후",
+   "timeText": "12:00~13:00",
+   "pay": "일급 101,008원",
+   "who": "만 18세 이상",
+   "people": 3,
+   "status": "모집중",
+   "period": "2026.12.15 ~ 2026.12.24",
+   "deadline": "20261224",
+   "apply": "방문접수 : 양산시 민생경제과(양산시청 비즈니스센터 2층, 민생경제과 일자리창출팀)",
+   "phone": "055-392-3113",
+   "clerk": "민생경제과 이선경",
+   "workPeriod": "2027. 1. 11.(월) ~ 6. 30.(수)",
+   "postedAt": "20261215",
+   "note": "양산시 민생경제과에서 일자리센터 직업상담사 기간제근로자를 다음과 같이 채용하고자 합니다.\n\n1. 채용분야 : 일자리센터 직업상담사 기간제근로자\n2. 채용기간 : 2027. 1. 11.(월) ~ 6. 30.(수)\n※ 시청 민원실 : 2027. 1. 11.(월) ~ 3. 31.(수)\n3. 채용인원 : 3명\n4. 채용방법 : 서류 및 면접심사에 의한 공개채용\n5. 접수기간 : 2026. 12. 15.(화) ~ 12. 24.(목), 09:00~18:00\n※ 주말 및 공휴일, 점심시간 12:00~13:00 제외\n6. 접수방법\n- 방문접수 : 양산시 민생경제과(양산시청 비즈니스센터 2층, 민생경제과 일자리창출팀)\n- 전자우편 : lsk10160@korea.kr (12. 24.(금) 18:00 도착분까지 접수)\n7. 응시자격 및 제출서류 : 붙임 공고문 참조\n8. 문 의: 양산시 민생경제과 일자리창출팀(☎055-392-3113~4)\n\n* 자세한 내용은 붙임 공고문 참조 바랍니다.\n\n양산시 공고 제2026–3558호\n2027년 상반기 일자리센터 직업상담사\n기간제근로자 채용 공고\n양산시 민생경제과에서 일자리센터 직업상담사 기간제근로자를 다음과 같이 채용 공고합니다.\n2026년 12월 15일\n양   산   시   장\n1. 모집기간 : 2026. 12. 15. (화) ~ 12. 24. (목)  ※ 근무시간(09:00~18:00)내 접수\n2. 모집분야 및 내용\n채용\n분야\n근무기간\n업무내용\n모집\n인원\n임금 등 근로조건\n직업\n상담사\n2027. 1. 11.(월)\n~ 6. 30.(수)\n*시청 민원실  2027. 1. 11.(월) ~ 3.",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80979&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 상반기 일자리센터 직업상담사 기간제근로자 채용공고문.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_PVprlwivd%40_bIQHM_20261215133929825_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
     }
    ],
    "textFrom": "hwpx",
@@ -866,6 +901,40 @@
    "statusGuessed": true
   },
   {
+   "id": "yangsansj-1589",
+   "sourceId": "1589",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "운전원 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "drive",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "오후",
+   "timeText": "주5일/월~금13시30분~18시30분",
+   "pay": "시급 10,320원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261217",
+   "note": "학원 차량 운전 기사",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1589",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
    "id": "yangsansj-1588",
    "sourceId": "1588",
    "source": "yangsansj",
@@ -1086,40 +1155,6 @@
    "statusGuessed": false
   },
   {
-   "id": "yangsansj-1578",
-   "sourceId": "1578",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "운전원 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "drive",
-   "region": "물금읍",
-   "addr": "물금읍",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "오전",
-   "timeText": "주5일/ 8시~10시, 16시~18시",
-   "pay": "월 140만원 이상(26년기준)",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261210",
-   "note": "유치원 운전기사",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1578",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
    "id": "ysjob-1029859",
    "sourceId": "1029859",
    "source": "ysjob",
@@ -1279,15 +1314,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 22,
-   "at": "2026-12-16T21:47:20.724Z",
-   "seconds": 10,
+   "count": 23,
+   "at": "2026-12-17T03:47:23.344Z",
+   "seconds": 21,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 71,
-     "jobRows": 22,
-     "detailOk": 22
+     "rows": 75,
+     "jobRows": 23,
+     "detailOk": 23
     }
    ]
   },
@@ -1295,14 +1330,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-16T21:47:26.200Z",
+   "at": "2026-12-17T03:47:28.350Z",
    "seconds": 5,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 10,
-     "newest": "20261216",
+     "newest": "20261217",
      "stale": false
     }
    ]
@@ -1311,14 +1346,14 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 1,
-   "at": "2026-12-16T21:47:34.680Z",
+   "at": "2026-12-17T03:47:36.065Z",
    "seconds": 8,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
      "jobRows": 1,
-     "newest": "20261216",
+     "newest": "20261217",
      "stale": false
     }
    ]
@@ -1327,7 +1362,7 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-16T21:47:44.806Z",
+   "at": "2026-12-17T03:47:46.332Z",
    "seconds": 10,
    "report": [
     {
@@ -1343,8 +1378,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-16T21:47:59.266Z",
-   "seconds": 14,
+   "at": "2026-12-17T03:47:51.375Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -1366,8 +1401,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-16T21:48:11.949Z",
-   "seconds": 13,
+   "at": "2026-12-17T03:48:03.433Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1389,14 +1424,14 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-16T21:48:17.150Z",
+   "at": "2026-12-17T03:48:08.362Z",
    "seconds": 5,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261216",
+     "newest": "20261217",
      "stale": false
     }
    ]

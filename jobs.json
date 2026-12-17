@@ -1,6 +1,45 @@
 {
- "updatedAt": "2026-12-17T03:48:08.362Z",
+ "updatedAt": "2026-12-17T09:58:48.815Z",
  "jobs": [
+  {
+   "id": "ys-81036",
+   "sourceId": "81036",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2026년 양산시체육회 제3차 사무국 직원 채용 공고",
+   "org": "양산시 체육지원과",
+   "cat": "fac",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "",
+   "people": 1,
+   "status": "모집중",
+   "period": "2026.12.30 ~ 2026.12.31",
+   "deadline": "20261231",
+   "apply": "직접 방문접수(접수 마감일 17:00까지 도착분에 한함)",
+   "phone": "055-392-2583",
+   "clerk": "체육지원과 이미희",
+   "workPeriod": "",
+   "postedAt": "20261217",
+   "note": "양산시체육회 사무국 직원을 채용하고자 다음과 같이 공고합니다.\n\n1. 채용분야: 사무국 직원(일반직 9급, 주임)\n2. 채용인원: 1명\n3. 접수기간: 2026. 12. 30.(수) ~ 12. 31. (목) 17시까지(2일간)\n4. 접수방법: 직접 방문접수(접수 마감일 17:00까지 도착분에 한함)\n5. 접수장소: 양산시체육회(양산종합운동장 내)\n- 연락처: ☎055-781-0265(담당자: 김진우 주임)\n- 주 소: 양산시 양산대로 849 종합운동장 내 양산시체육회(우 50619)\n- 홈페이지: spoyangsan.com\n6. 기타사항: 붙임 공고문 참고",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81036&mid=0102010000",
+   "attachments": [
+    {
+     "name": "신규 직원 채용 공고 제출서류.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98.hwpx&sys_file_nm=%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98_ofr_ofr_PVprlwivgdTm%40gKg_20261217112903358_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261217"
+    },
+    {
+     "name": "제3차 신규 직원 채용 공고.pdf",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EC%A0%9C3%EC%B0%A8%20%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0.pdf&sys_file_nm=%EC%A0%9C3%EC%B0%A8%20%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0_ofr_ofr_PVprlwivgdTm%40gKg_20261217112903358_2.pdf&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261217"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
   {
    "id": "ys-81002",
    "sourceId": "81002",
@@ -1314,15 +1353,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 23,
-   "at": "2026-12-17T03:47:23.344Z",
-   "seconds": 21,
+   "count": 24,
+   "at": "2026-12-17T09:57:34.556Z",
+   "seconds": 31,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 75,
-     "jobRows": 23,
-     "detailOk": 23
+     "rows": 74,
+     "jobRows": 24,
+     "detailOk": 24
     }
    ]
   },
@@ -1330,8 +1369,8 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-17T03:47:28.350Z",
-   "seconds": 5,
+   "at": "2026-12-17T09:57:40.076Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
@@ -1346,8 +1385,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 1,
-   "at": "2026-12-17T03:47:36.065Z",
-   "seconds": 8,
+   "at": "2026-12-17T09:57:47.420Z",
+   "seconds": 7,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -1362,7 +1401,7 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-17T03:47:46.332Z",
+   "at": "2026-12-17T09:57:57.173Z",
    "seconds": 10,
    "report": [
     {
@@ -1378,8 +1417,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-17T03:47:51.375Z",
-   "seconds": 5,
+   "at": "2026-12-17T09:58:22.406Z",
+   "seconds": 25,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -1401,14 +1440,14 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-17T03:48:03.433Z",
+   "at": "2026-12-17T09:58:34.403Z",
    "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261216",
+     "newest": "20261217",
      "stale": false
     },
     {
@@ -1424,8 +1463,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-17T03:48:08.362Z",
-   "seconds": 5,
+   "at": "2026-12-17T09:58:48.814Z",
+   "seconds": 14,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

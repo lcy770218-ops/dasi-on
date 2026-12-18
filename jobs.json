@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-17T21:48:07.893Z",
+ "updatedAt": "2026-12-18T03:54:18.172Z",
  "jobs": [
   {
    "id": "ys-81036",
@@ -828,6 +828,74 @@
    "statusGuessed": true
   },
   {
+   "id": "yangsansj-1591",
+   "sourceId": "1591",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "조리보조직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "food",
+   "region": "상북면",
+   "addr": "상북면",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주5일/월~금 07:30~14:00(휴게30분)",
+   "pay": "시급 10,700원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261218",
+   "note": "복지관 조리보조직",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1591",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1590",
+   "sourceId": "1590",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "미화직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "env",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "오전",
+   "timeText": "주6일 / 평일 07:00~12:00 또는 08:00~13:00(휴게 1시간), 조율가능 / 토요일 오전 2시간, 시간 조율 가능",
+   "pay": "시급 10,700원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261218",
+   "note": "상가 미화직",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1590",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
    "id": "yangsansj-1589",
    "sourceId": "1589",
    "source": "yangsansj",
@@ -858,40 +926,6 @@
    "postedAt": "20261217",
    "note": "학원 차량 운전 기사",
    "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1589",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1588",
-   "sourceId": "1588",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "미화직 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": "동면",
-   "addr": "동면",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "종일",
-   "timeText": "주6일/월~금 09시~16시(휴게1시간), 토 09~12시",
-   "pay": "월 1,754,400원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261216",
-   "note": "아파트 미화직",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1588",
    "attachments": [],
    "statusGuessed": false
   },
@@ -1022,62 +1056,6 @@
    "postedAt": "20261214",
    "note": "물류센터 남녀화장실,사무실,복도,휴게실 등 공용부 청소/쓰레기수거,바닥청소,물기제거,유리세정 등 통근버스도 운행하나 자차출근 가능",
    "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1581",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1580",
-   "sourceId": "1580",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "미화원 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": null,
-   "addr": "어곡공단",
-   "days": null,
-   "slot": "오전",
-   "timeText": "주4일(화수목금) 3시간/ 여(오전): 8시~11시(or 9시~12시)",
-   "pay": "시급 10,320원",
-   "who": "나이 무관",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261211",
-   "note": "회사 미화직",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1580",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1579",
-   "sourceId": "1579",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "품질관리(QC) 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "fac",
-   "region": null,
-   "addr": "산막공단",
-   "days": null,
-   "slot": null,
-   "timeText": "시급 10,700원",
-   "pay": "시급 10,700원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261211",
-   "note": "배 안에 들어가는 부품 관련 품질관리직",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1579",
    "attachments": [],
    "statusGuessed": false
   },
@@ -1242,12 +1220,12 @@
    "name": "양산시청",
    "ok": true,
    "count": 21,
-   "at": "2026-12-17T21:47:18.976Z",
-   "seconds": 30,
+   "at": "2026-12-18T03:53:03.066Z",
+   "seconds": 31,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 71,
+     "rows": 70,
      "jobRows": 21,
      "detailOk": 21
     }
@@ -1257,14 +1235,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-17T21:47:23.073Z",
-   "seconds": 4,
+   "at": "2026-12-18T03:53:08.695Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 10,
-     "newest": "20261217",
+     "newest": "20261218",
      "stale": false
     }
    ]
@@ -1273,14 +1251,14 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 1,
-   "at": "2026-12-17T21:47:29.039Z",
-   "seconds": 6,
+   "at": "2026-12-18T03:53:16.020Z",
+   "seconds": 7,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
      "jobRows": 1,
-     "newest": "20261217",
+     "newest": "20261218",
      "stale": false
     }
    ]
@@ -1289,8 +1267,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-17T21:47:38.070Z",
-   "seconds": 9,
+   "at": "2026-12-18T03:53:25.643Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -1305,8 +1283,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-17T21:47:42.543Z",
-   "seconds": 4,
+   "at": "2026-12-18T03:53:51.454Z",
+   "seconds": 26,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -1328,8 +1306,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-17T21:48:02.732Z",
-   "seconds": 20,
+   "at": "2026-12-18T03:54:03.682Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1351,8 +1329,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-17T21:48:07.893Z",
-   "seconds": 5,
+   "at": "2026-12-18T03:54:18.172Z",
+   "seconds": 14,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

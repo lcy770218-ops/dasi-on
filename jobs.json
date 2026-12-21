@@ -1,6 +1,47 @@
 {
- "updatedAt": "2026-12-21T04:00:21.970Z",
+ "updatedAt": "2026-12-21T10:11:20.792Z",
  "jobs": [
+  {
+   "id": "ys-81087",
+   "sourceId": "81087",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 양산시보건소 기간제근로자(관리의사) 채용 공고(2차)",
+   "org": "양산시 보건행정과",
+   "cat": "fac",
+   "region": null,
+   "addr": "",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주 5일(35시간), 1일 7시간 (9:00~17:00, 근무시간 협의가능/점심시간 제외)",
+   "pay": "",
+   "who": "",
+   "people": null,
+   "status": "모집중",
+   "period": "2026.12.21 ~ 2027.01.06",
+   "deadline": "20270106",
+   "apply": "",
+   "phone": "055-392-5103",
+   "clerk": "보건행정과 최미진",
+   "workPeriod": "2027. 2. 1.(월) ~12. 31.(금)",
+   "postedAt": "20261221",
+   "note": "2027년 양산시보건소 기간제근로자(관리의사) 채용 공고(1차)\n\n가. 채용내용 : 2027년 양산시보건소 기간제근로자(관리의사) 1명\n나. 접수기간 : 2026. 12. 21.(월) ~ 2027.1.6.(수)\n다. 근무기간 : 2027. 2. 1.(월) ~12. 31.(금)\n라. 근무장소 : 양산시보건소\n마. 기 본 급 : 700,000/일\n바. 수 당 : 주휴수당, 월차수당, 유급휴일수당 지급\n※ 4대 보험 가입(단, 본인부담금은 임금에서 공제)\n사. 근무시간 : 주 5일(35시간), 1일 7시간 (9:00~17:00, 근무시간 협의가능/점심시간 제외)\n아. 복무 및 근무조건 : 「양산시 기간제 근로자 관리규정」에 따름\n자. 담당업무 : 보건소 진료 및 예방접종 예진, 건강진단결과서 및 제증명 등 진단(판독) 등",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81087&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 양산시보건소 관리의사 기간제 근로자 채용 공고(2차).hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8)_ofr_ofr_6evtODbRloLCKQDi_20261221115121513_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
   {
    "id": "ys-81079",
    "sourceId": "81079",
@@ -801,15 +842,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 11,
-   "at": "2026-12-21T03:59:37.609Z",
-   "seconds": 28,
+   "count": 12,
+   "at": "2026-12-21T10:10:35.846Z",
+   "seconds": 31,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 63,
-     "jobRows": 11,
-     "detailOk": 11
+     "rows": 65,
+     "jobRows": 12,
+     "detailOk": 12
     }
    ]
   },
@@ -817,8 +858,8 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-21T03:59:42.517Z",
-   "seconds": 5,
+   "at": "2026-12-21T10:10:39.373Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
@@ -833,8 +874,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-21T03:59:49.669Z",
-   "seconds": 7,
+   "at": "2026-12-21T10:10:45.430Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -849,8 +890,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-21T03:59:59.240Z",
-   "seconds": 10,
+   "at": "2026-12-21T10:10:59.283Z",
+   "seconds": 14,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -865,7 +906,7 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-21T04:00:04.428Z",
+   "at": "2026-12-21T10:11:03.954Z",
    "seconds": 5,
    "report": [
     {
@@ -888,8 +929,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-21T04:00:16.378Z",
-   "seconds": 12,
+   "at": "2026-12-21T10:11:15.436Z",
+   "seconds": 11,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -911,8 +952,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-21T04:00:21.970Z",
-   "seconds": 6,
+   "at": "2026-12-21T10:11:20.792Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

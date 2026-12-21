@@ -1,6 +1,41 @@
 {
- "updatedAt": "2026-12-20T21:55:09.555Z",
+ "updatedAt": "2026-12-21T04:00:21.970Z",
  "jobs": [
+  {
+   "id": "ys-81079",
+   "sourceId": "81079",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고",
+   "org": "양산시 여성청소년과",
+   "cat": "env",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": "오후",
+   "timeText": "12:00~13:00",
+   "pay": "",
+   "who": "",
+   "people": 2,
+   "status": "모집중",
+   "period": "2026.12.21 ~ 2026.12.28",
+   "deadline": "20261228",
+   "apply": "",
+   "phone": "055-392-2592",
+   "clerk": "여성청소년과 성혜원",
+   "workPeriod": "",
+   "postedAt": "20261221",
+   "note": "1. 접수기간: 2026. 12. 21.(월) ~ 12. 28..(월)\n* 토, 일, 점심시간(12:00~13:00) 제외\n2. 채용분야: 양산시청소년상담복지센터 청소년동반자(시간제)\n3. 채용인원: 시간제 청소년동반자 2명\n4. 접 수 처: 양산시청소년회관(양주3길 36) 2층 사무실, 직접 방문접수\n5. 응시자격 및 제출서류: 붙임 공고문 참조\n6. 문 의: 여성청소년과 청소년팀(☎055-392-2592)\n\n붙임 2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고문 1부. 끝.",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81079&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 기간제 청소년동반자 채용 추가 공고문.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_6evtODbRlemztwCu_20261221090410807_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
   {
    "id": "ys-81036",
    "sourceId": "81036",
@@ -50,9 +85,12 @@
    "cat": "shop",
    "region": null,
    "addr": "",
-   "days": null,
+   "days": [
+    "화",
+    "수"
+   ],
    "slot": null,
-   "timeText": "",
+   "timeText": "제약 없음",
    "pay": "",
    "who": "",
    "people": null,
@@ -62,9 +100,9 @@
    "apply": "",
    "phone": "055-392-2303",
    "clerk": "민생경제과 변지원",
-   "workPeriod": "",
+   "workPeriod": "2027. 1. 1. ∼ 12. 31.",
    "postedAt": "20261216",
-   "note": "2027년 양산시 물가조사모니터요원 모집을 다음과 같이 공고합니다.\n\n1. 사 업 명 : 2027년 양산시 물가조사모니터요원 운영\n2. 모집분야 및 인원 : 시 및 도 물가조사모니터요원 8명(시 6, 도 2) [웅상지역 포함]\n3. 모집기간 : 2026. 12. 16.(수) ~ 12. 23.(수)\n4. 접 수 처 : 양산시청 비즈니스센터 2층 민생경제과 지역경제팀\n5. 신청자격 및 제출서류 : 붙임 공고문 참조\n6. 문 의 처 : 양산시청 민생경제과 민생경제팀(☎055-392-2303)\n\n붙임 2027년 양산시 물가조사모니터요원 모집 공고문. 끝.",
+   "note": "2027년 양산시 물가조사모니터요원 모집을 다음과 같이 공고합니다.\n\n1. 사 업 명 : 2027년 양산시 물가조사모니터요원 운영\n2. 모집분야 및 인원 : 시 및 도 물가조사모니터요원 8명(시 6, 도 2) [웅상지역 포함]\n3. 모집기간 : 2026. 12. 16.(수) ~ 12. 23.(수)\n4. 접 수 처 : 양산시청 비즈니스센터 2층 민생경제과 지역경제팀\n5. 신청자격 및 제출서류 : 붙임 공고문 참조\n6. 문 의 처 : 양산시청 민생경제과 민생경제팀(☎055-392-2303)\n\n붙임 2027년 양산시 물가조사모니터요원 모집 공고문. 끝.\n\n양산시 공고 제2026-3570호\n양산시 물가조사모니터요원 모집 공고\n물가안정 관리 및 물가동향 파악을 위하여 2027년 물가조사 모니터요원 모집을 다음과 같이 공고합니다.\n2026년  12월  16일\n양  산  시  장\n1. 모집분야 및 인원\n모집분야\n인 원\n업 무 내 용\n합계\n8명\n시 물가조사\n모니터요원\n6명\n1) 담당 권역별 주요생필품 및 개인서비스요금 가격조사\n- 총 64개 품목(주요생필품 38종, 개인서비스 26종) 가격조사\n- 전통시장, 개인 서비스업소 등 현지방문, 가격 모니터링\n- 명절 성수품 물가조사 등\n2) 물가안정 관련 캠페인 참여\n- 명절(설, 추석 각1회), 착한가격업소 홍보 분기별 1회\n3) 기타 물가안정 시책 업무 지원\n- 물가안정, 상거래질서, 소비자보호 등에 대한 계도활동 등\n도 물가조사\n모니터요원\n2명\n1) 담당 권역별 주요생필품 및 개인서비스요금 가격조사\n- 총 64개 품목(주요생필품 38종, 개인서비스 26종) 가격조사\n- 전통",
    "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81002&mid=0102010000",
    "attachments": [
     {
@@ -72,7 +110,7 @@
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_vx8bzSxyfJzuIAIj_20261216110949088_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261216"
     }
    ],
-   "textFrom": "page",
+   "textFrom": "hwpx",
    "statusGuessed": false
   },
   {
@@ -400,6 +438,74 @@
    "statusGuessed": true
   },
   {
+   "id": "yangsansj-1593",
+   "sourceId": "1593",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "환자이송직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "care",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주5일(7:50~17:00)휴게 10:00~10:30, 12:00~12:40, 15:00~15:20/ 토요일 2회정도근무, 1.5배 별도지급",
+   "pay": "월 207만원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261221",
+   "note": "요양병원 환자이송직",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1593",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1592",
+   "sourceId": "1592",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "외곽미화직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "env",
+   "region": "물금읍",
+   "addr": "물금읍",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주6일 / 월-금 09:00-16:00(휴게1시간) 토09:00-12:00",
+   "pay": "월 1,750,000원",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261221",
+   "note": "아파트 외곽미화직",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1592",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
    "id": "yangsansj-1591",
    "sourceId": "1591",
    "source": "yangsansj",
@@ -536,40 +642,6 @@
    "statusGuessed": false
   },
   {
-   "id": "yangsansj-1586",
-   "sourceId": "1586",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "외곽미화직 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": null,
-   "addr": "기장군 정관읍",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "종일",
-   "timeText": "월~금09:00~15:30(휴게1시간)토:09:00~12:00",
-   "pay": "월 1,715,000원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261216",
-   "note": "아파트 외곽미화직",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1586",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
    "id": "yangsansj-1584",
    "sourceId": "1584",
    "source": "yangsansj",
@@ -594,40 +666,6 @@
    "postedAt": "20261215",
    "note": "요양보호사 2인1조로 목욕서비스 제공 주3회 또는 5회 목욕 서비스 이루어짐",
    "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1584",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
-   "id": "yangsansj-1581",
-   "sourceId": "1581",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "야간 미화원 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "env",
-   "region": "물금읍",
-   "addr": "물금읍",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": null,
-   "timeText": "주5일/월~금. 저녁7시~새벽4시(휴게1.5시간)/토.일 중 하루는 특근형태로 근무가능",
-   "pay": "월 2,527,200원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261214",
-   "note": "물류센터 남녀화장실,사무실,복도,휴게실 등 공용부 청소/쓰레기수거,바닥청소,물기제거,유리세정 등 통근버스도 운행하나 자차출근 가능",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1581",
    "attachments": [],
    "statusGuessed": false
   },
@@ -763,15 +801,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 10,
-   "at": "2026-12-20T21:54:15.243Z",
-   "seconds": 21,
+   "count": 11,
+   "at": "2026-12-21T03:59:37.609Z",
+   "seconds": 28,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 62,
-     "jobRows": 10,
-     "detailOk": 10
+     "rows": 63,
+     "jobRows": 11,
+     "detailOk": 11
     }
    ]
   },
@@ -779,14 +817,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-20T21:54:21.131Z",
-   "seconds": 6,
+   "at": "2026-12-21T03:59:42.517Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 10,
-     "newest": "20261218",
+     "newest": "20261221",
      "stale": false
     }
    ]
@@ -795,14 +833,14 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-20T21:54:28.339Z",
+   "at": "2026-12-21T03:59:49.669Z",
    "seconds": 7,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261220",
+     "newest": "20261221",
      "stale": false
     }
    ]
@@ -811,8 +849,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-20T21:54:39.028Z",
-   "seconds": 11,
+   "at": "2026-12-21T03:59:59.240Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -827,8 +865,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-20T21:54:45.744Z",
-   "seconds": 7,
+   "at": "2026-12-21T04:00:04.428Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -850,8 +888,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-20T21:54:58.358Z",
-   "seconds": 13,
+   "at": "2026-12-21T04:00:16.378Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -871,10 +909,10 @@
   },
   "yscwf": {
    "name": "양산시복지재단",
-   "ok": false,
+   "ok": true,
    "count": 0,
-   "at": "2026-12-20T09:46:12.655Z",
-   "seconds": 5,
+   "at": "2026-12-21T04:00:21.970Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
@@ -883,9 +921,7 @@
      "newest": "20261218",
      "stale": false
     }
-   ],
-   "error": "UNREACHABLE: fetch failed (UND_ERR_CONNECT_TIMEOUT) https://yscwf.or.kr/bbs/bbs16/list.do",
-   "failedAt": "2026-12-20T21:55:09.555Z"
+   ]
   }
  },
  "via": "github"

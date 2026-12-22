@@ -1,6 +1,41 @@
 {
- "updatedAt": "2026-12-22T09:59:02.228Z",
+ "updatedAt": "2026-12-22T21:47:40.287Z",
  "jobs": [
+  {
+   "id": "ys-81128",
+   "sourceId": "81128",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 양산시 원동면 공중화장실 청소관리 기간제 근로자 채용공고",
+   "org": "양산시 원동면",
+   "cat": "env",
+   "region": "동면",
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "만 60세 이상",
+   "people": null,
+   "status": "모집중",
+   "period": "2026.12.22 ~ 2026.12.29",
+   "deadline": "20261229",
+   "apply": "직접 방문",
+   "phone": "055-392-7153",
+   "clerk": "원동면 이성진",
+   "workPeriod": "2027.1.1.~2027.12.31.",
+   "postedAt": "20261222",
+   "note": "2027년 양산시 원동면 공중화장실 청소관리 기간제 근로자를 다음과 같이 공개 모집합니다.\n\n1. 채용분야 및 모집인원: 원동면 공중화장실 청소관리(1명)\n2. 채용기간: 2027.1.1.~2027.12.31.\n3. 주요 업무내용\n- 공중화장실 내외부 청소\n- 공중화장실 소모품 비치\n- 공중화장실 소,대변기, 세면대 막힘 수선 등의 유지관리 업무 일체\n\n4. 응시자격\n- 근무시작월 기준 만60세 이상인 자\n- 공고일로부터 최종시험일(면접시험일)까지 계속하여 양산시 내 주민등록이 되어 있는 자\n- 양산시 기간제 근로자 채용 및 관리규정에 적합한 자\n- 담당업무 수행에 지장이 없는 신체적 조건을 갖춘 자\n\n5. 채용방법 및 일정\n가. 채용방법: 1차 서류심사, 2차 면접평가\n나. 면접일시: 2026. 12. 30.(수) 10:00 / 원동면행정복지센터 2층 대회의실(예정)\n\n6. 원서접수 및 제출서류\n가. 접수기간: 2026.12.22.(화) 09:00 ~ 2026.12.29.(화) 18:00(토, 일, 공휴일/점심시간(12:00~13:00) 제외)\n나. 접 수 처: 원동면 행정복지센터 총무팀\n다. 접수방법: 직접 방문\n라. 제출서류: 응시원서, 개인정보 수집 및 이용동의서, 행정정보 공동이용 사전동의서 등\n\n* 자세한 내용은 붙임 공고문 참조",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81128&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 원동면 기간제근로자 채용 재공고.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%9B%90%EB%8F%99%EB%A9%B4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%9E%AC%EA%B3%B5%EA%B3%A0.hwpx&sys_file_nm=2027%EB%85%84%20%EC%9B%90%EB%8F%99%EB%A9%B4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%9E%AC%EA%B3%B5%EA%B3%A0_ofr_ofr_RSXVjnBIm63kCQGs_20261222115634313_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261222"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
   {
    "id": "ys-81061",
    "sourceId": "81061",
@@ -47,41 +82,6 @@
    ],
    "textFrom": "page",
    "statusGuessed": true
-  },
-  {
-   "id": "ys-81128",
-   "sourceId": "81128",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 양산시 원동면 공중화장실 청소관리 기간제 근로자 채용공고",
-   "org": "양산시 원동면",
-   "cat": "env",
-   "region": "동면",
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "만 60세 이상",
-   "people": null,
-   "status": "모집중",
-   "period": "2026.12.22 ~ 2026.12.29",
-   "deadline": "20261229",
-   "apply": "직접 방문",
-   "phone": "055-392-7153",
-   "clerk": "원동면 이성진",
-   "workPeriod": "2027.1.1.~2027.12.31.",
-   "postedAt": "20261222",
-   "note": "2027년 양산시 원동면 공중화장실 청소관리 기간제 근로자를 다음과 같이 공개 모집합니다.\n\n1. 채용분야 및 모집인원: 원동면 공중화장실 청소관리(1명)\n2. 채용기간: 2027.1.1.~2027.12.31.\n3. 주요 업무내용\n- 공중화장실 내외부 청소\n- 공중화장실 소모품 비치\n- 공중화장실 소,대변기, 세면대 막힘 수선 등의 유지관리 업무 일체\n\n4. 응시자격\n- 근무시작월 기준 만60세 이상인 자\n- 공고일로부터 최종시험일(면접시험일)까지 계속하여 양산시 내 주민등록이 되어 있는 자\n- 양산시 기간제 근로자 채용 및 관리규정에 적합한 자\n- 담당업무 수행에 지장이 없는 신체적 조건을 갖춘 자\n\n5. 채용방법 및 일정\n가. 채용방법: 1차 서류심사, 2차 면접평가\n나. 면접일시: 2026. 12. 30.(수) 10:00 / 원동면행정복지센터 2층 대회의실(예정)\n\n6. 원서접수 및 제출서류\n가. 접수기간: 2026.12.22.(화) 09:00 ~ 2026.12.29.(화) 18:00(토, 일, 공휴일/점심시간(12:00~13:00) 제외)\n나. 접 수 처: 원동면 행정복지센터 총무팀\n다. 접수방법: 직접 방문\n라. 제출서류: 응시원서, 개인정보 수집 및 이용동의서, 행정정보 공동이용 사전동의서 등\n\n* 자세한 내용은 붙임 공고문 참조",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81128&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 원동면 기간제근로자 채용 재공고.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%9B%90%EB%8F%99%EB%A9%B4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%9E%AC%EA%B3%B5%EA%B3%A0.hwpx&sys_file_nm=2027%EB%85%84%20%EC%9B%90%EB%8F%99%EB%A9%B4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%9E%AC%EA%B3%B5%EA%B3%A0_ofr_ofr_RSXVjnBIm63kCQGs_20261222115634313_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261222"
-    }
-   ],
-   "textFrom": "page",
-   "statusGuessed": false
   },
   {
    "id": "ys-81079",
@@ -357,44 +357,6 @@
    "statusGuessed": false
   },
   {
-   "id": "ys-80972",
-   "sourceId": "80972",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 웅상청소년방과후아카데미 학습지원 및 전문체험 강사 모집",
-   "org": "양산시 여성청소년과",
-   "cat": "edu",
-   "region": null,
-   "addr": "",
-   "days": [
-    "토",
-    "일"
-   ],
-   "slot": "종일",
-   "timeText": "12:00~21:00",
-   "pay": "일 40,000원",
-   "who": "",
-   "people": 2,
-   "status": "모집중",
-   "period": "2026.12.15 ~ 2026.12.22",
-   "deadline": "20261222",
-   "apply": "본인 직접 방문 접수",
-   "phone": "055-392-2594",
-   "clerk": "여성청소년과 유보은",
-   "workPeriod": "2027.01. ~ 12. (12개월간)",
-   "postedAt": "20261215",
-   "note": "웅상청소년방과후아카데미 학습지원 및 전문체험 강사 모집을 다음과 같이 공고합니다.\n1. 공고기간: 2026.12.15. ~ 12.22.\n2. 모집인원: 학습지원 강사 2명, 전문체험강사 2명\n3. 서류심사: 2026.12.23.\n4. 면접심사: 2026.12.29.\n5. 최종발표: 2026.12.30. 개별통지\n6. 강의시작일: 2027.01.18.(월) ~\n7. 계약기간: 2027.01. ~ 12. (12개월간)\n※기타 자세한 사항은 붙임 공고문을 참고하시기 바랍니다.\n\n양산시 공고  제 2026-  호\n웅상청소년방과후아카데미\n강사 모집 공고\n웅상청소년방과후아카데미 교육 강사 모집을 다음과 같이 공고합니다.\n2026.   12.    .\n양   산   시   장\n1. 모집분야 및 인원 등\n- 모집분야: 학습지원(수학, 영어), 전문체험(보드게임, 방송댄스)\n- 모집인원: 총 4명\n- 근무장소: 웅상청소년방과후아카데미(양산시 모래들길 57-57)\n- 교육대상: 양산지역 초등학생 4 ~ 6학년(30명)\n- 근무기간: 2027. 1. 18. ~ 12. 31 (12개월간)\n2. 근무조건 및 수당\n과목 (모집 인원)\n주 시수\n교육시간\n강사수당\n수학 (1명)\n주 2회\n4시간/2일\n40,000원/1시간\n영어 (1명)\n주 1회\n2시간/일\n40,000원/1시간\n보드게임(1명)\n주 1회\n45,000원/1시간\n방송댄스 (1명)\n주 1회\n45,000원/1시간\n※ 기관사정으로 인한 일부 과목, 시간이 변경될 수 있습니다.\n3. 응시자격 및 기준\n- 아동․청소년의성보호에 관한 법률 제56조 및 아동복지법 제29조의 3에 의거 성범죄",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80972&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 웅상청소년방과후아카데미 강사모집 공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%9B%85%EC%83%81%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%9B%85%EC%83%81%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_PVprlwivd1YD4gGu_20261215103415522_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
    "id": "ys-80979",
    "sourceId": "80979",
    "source": "yangsan",
@@ -469,55 +431,6 @@
    ],
    "textFrom": "hwpx",
    "statusGuessed": false
-  },
-  {
-   "id": "ys-80700",
-   "sourceId": "80700",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2026년 소주청소년문화의집 청소년문화예술단 지도강사 모집 공고",
-   "org": "양산시 여성청소년과",
-   "cat": "culture",
-   "region": null,
-   "addr": "",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "오후",
-   "timeText": "12:00~13:00",
-   "pay": "",
-   "who": "",
-   "people": null,
-   "status": "모집중",
-   "period": ", 장소 및 방법",
-   "deadline": "",
-   "apply": "방문, 우편, 이메일 접수 중 택1",
-   "phone": "055-392-5991",
-   "clerk": "여성청소년과 한소진",
-   "workPeriod": "",
-   "postedAt": "20261203",
-   "note": "1. 채용대상: 소주청소년문화의집 청소년문화예술단 지도강사 8명\n2. 고시 및 접수기간:2026. 12. 03.(목) ~ 12. 22.(화)\n3. 면접일시: 2026.12.29.(화) 예정\n※ 세부사항은 개별 안내 예정\n4. 합격자 발표: 2026. 12. 31.(목)\n\n2027년 소주청소년문화의집\n청소년문화예술단 지도 강사 모집 공고\n소주청소년문화의집 청소년문화예술단 지도 강사 모집을 다음과 같이 공고합니다.\n2026. 12. 3.\n양 산 시 장\n1. 채용대상 : 소주청소년문화의집 청소년문화예술단 지도 강사\n2. 채용분야 및 인원\n구분\n대상\n인원\n요일\n교육시간\n교 육 내 용\n영상동아리\n초등\n1명\n평일\n월 4회\n/매회 2시간\n영상 기획, 촬영,\n편집 지도\n중‧고등\n토\n월 4회\n/매회 2시간\n밴드동아리\n초등\n1명\n토\n월 4회\n/매회 2시간\n합주 교육 및 개별 지도\n중등\n1명\n토\n월 4회\n/매회 2시간\n합주 교육 및 개별 지도\n고등\n1명\n토\n월 4회\n/매회 2시간\n노래동아리\n초등\n1명\n토\n월 4회\n/매회 2시간\n보컬 교육 및 개별 지도\n댄스동아리\n초등\n1명\n토\n월 4회\n/매회 3시간\n댄스 기초, K-POP, 코레오 등 안무 및 창작지도\n중‧고등\n1명\n토\n월 4회\n/매회 3시간\n스포츠(탁구)동아리\n초,중,고\n1명\n토\n월 4회\n/매회 2시간\n탁구 기술 교육 개별 지도\n※ 참가자 및 기관 운영사정에 의해 강의시간(요일) 변경 및 조정 가능\n※ 강사료 : 지방자치인재개발원 강사 기준(최고 4급 기준으로 지급예정)\n3. 응시자격\n가) 청소년 지도에 부합하는 인성과 자질을 겸비한 자\n나) 해당 과정 전공자 또는 자격증 소지",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80700&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027 문화예술단 지도강사 채용 공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%20%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EC%A7%80%EB%8F%84%EA%B0%95%EC%82%AC%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%20%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EC%A7%80%EB%8F%84%EA%B0%95%EC%82%AC%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_xuBw4HvvNUGAjQKV_20261202143654925_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261202"
-    },
-    {
-     "name": "문화예술단 강사 개인정보수집이용 동의서.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EA%B0%95%EC%82%AC%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EC%88%98%EC%A7%91%EC%9D%B4%EC%9A%A9%20%EB%8F%99%EC%9D%98%EC%84%9C.hwpx&sys_file_nm=%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EA%B0%95%EC%82%AC%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EC%88%98%EC%A7%91%EC%9D%B4%EC%9A%A9%20%EB%8F%99%EC%9D%98%EC%84%9C_ofr_ofr_xuBw4HvvNUGAjQKV_20261202143654925_2.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261202"
-    },
-    {
-     "name": "문화예술단 강사지원서(2027년 강사).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EA%B0%95%EC%82%AC%EC%A7%80%EC%9B%90%EC%84%9C(2027%EB%85%84%20%EA%B0%95%EC%82%AC).hwpx&sys_file_nm=%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EA%B0%95%EC%82%AC%EC%A7%80%EC%9B%90%EC%84%9C(2027%EB%85%84%20%EA%B0%95%EC%82%AC)_ofr_ofr_xuBw4HvvNUGAjQKV_20261202143654925_3.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261202"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": true
   },
   {
    "id": "ys-80372",
@@ -921,15 +834,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 14,
-   "at": "2026-12-22T09:58:14.813Z",
-   "seconds": 42,
+   "count": 12,
+   "at": "2026-12-22T21:46:30.945Z",
+   "seconds": 45,
    "report": [
     {
      "list": "양산시청 고시·공고",
      "rows": 67,
-     "jobRows": 14,
-     "detailOk": 14
+     "jobRows": 12,
+     "detailOk": 12
     }
    ]
   },
@@ -937,7 +850,7 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 9,
-   "at": "2026-12-22T09:58:20.345Z",
+   "at": "2026-12-22T21:46:37.133Z",
    "seconds": 6,
    "report": [
     {
@@ -953,8 +866,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-22T09:58:27.763Z",
-   "seconds": 7,
+   "at": "2026-12-22T21:46:44.668Z",
+   "seconds": 8,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -969,7 +882,7 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-22T09:58:37.959Z",
+   "at": "2026-12-22T21:46:54.794Z",
    "seconds": 10,
    "report": [
     {
@@ -985,8 +898,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-22T09:58:43.268Z",
-   "seconds": 5,
+   "at": "2026-12-22T21:47:21.060Z",
+   "seconds": 26,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -1008,8 +921,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-22T09:58:56.176Z",
-   "seconds": 13,
+   "at": "2026-12-22T21:47:33.544Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -1031,8 +944,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-22T09:59:02.227Z",
-   "seconds": 6,
+   "at": "2026-12-22T21:47:40.286Z",
+   "seconds": 7,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

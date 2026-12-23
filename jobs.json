@@ -1,41 +1,6 @@
 {
- "updatedAt": "2026-12-23T09:59:59.909Z",
+ "updatedAt": "2026-12-23T21:49:18.252Z",
  "jobs": [
-  {
-   "id": "ys-81143",
-   "sourceId": "81143",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027 양산시청소년방과후아카데미 강사 모집",
-   "org": "양산시 여성청소년과",
-   "cat": "edu",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": 3,
-   "status": "모집중",
-   "period": "2026.12.23 ~ 2026.12.30",
-   "deadline": "20261230",
-   "apply": "",
-   "phone": "055-392-2595",
-   "clerk": "여성청소년과 정나영",
-   "workPeriod": "2027.01. ~ 12. (12개월간)",
-   "postedAt": "20261223",
-   "note": "아래의 고시공고를 [홈페이지]에 게재 하고자 합니다.\n\n양산시청소년방과후아카데미 교과 및 전문체험 강사 모집을 다음과 같이 공고합니다.\n1. 공고기간: 2026.12.23. ~ 12.30.\n2. 모집인원: 교과 강사 3명, 전문체험강사 6명\n3. 서류심사: 2027.1.4.\n4. 면접심사: 2027.1.5.\n5. 최종발표: 2027.1.8. 개별통지\n6. 강의시작일: 2027.1.11.(월) ~\n7. 계약기간: 2027.01. ~ 12. (12개월간)\n※기타 자세한 사항은 붙임 공고문을 참고하시기 바랍니다.\n\n붙임 2027년 웅상청소년방과후아카데미 강사모집 공고문. 끝.",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81143&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027 양산시청소년방과후아카데미 강사 모집 공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_RSXVjnBIoEaG6AIM_20261223092146344_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
-    }
-   ],
-   "textFrom": "page",
-   "statusGuessed": false
-  },
   {
    "id": "ys-81161",
    "sourceId": "81161",
@@ -66,6 +31,41 @@
     {
      "name": "2027년 상반기 지역사회서비스투자사업 안내문(제공기관 포함).hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%A7%80%EC%97%AD%EC%82%AC%ED%9A%8C%EC%84%9C%EB%B9%84%EC%8A%A4%ED%88%AC%EC%9E%90%EC%82%AC%EC%97%85%20%EC%95%88%EB%82%B4%EB%AC%B8(%EC%A0%9C%EA%B3%B5%EA%B8%B0%EA%B4%80%20%ED%8F%AC%ED%95%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%A7%80%EC%97%AD%EC%82%AC%ED%9A%8C%EC%84%9C%EB%B9%84%EC%8A%A4%ED%88%AC%EC%9E%90%EC%82%AC%EC%97%85%20%EC%95%88%EB%82%B4%EB%AC%B8(%EC%A0%9C%EA%B3%B5%EA%B8%B0%EA%B4%80%20%ED%8F%AC%ED%95%A8)_ofr_ofr_6evtODbRodkf%40wKg_20261223164131007_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
+  {
+   "id": "ys-81143",
+   "sourceId": "81143",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027 양산시청소년방과후아카데미 강사 모집",
+   "org": "양산시 여성청소년과",
+   "cat": "edu",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": null,
+   "timeText": "",
+   "pay": "",
+   "who": "",
+   "people": 3,
+   "status": "모집중",
+   "period": "2026.12.23 ~ 2026.12.30",
+   "deadline": "20261230",
+   "apply": "",
+   "phone": "055-392-2595",
+   "clerk": "여성청소년과 정나영",
+   "workPeriod": "2027.01. ~ 12. (12개월간)",
+   "postedAt": "20261223",
+   "note": "아래의 고시공고를 [홈페이지]에 게재 하고자 합니다.\n\n양산시청소년방과후아카데미 교과 및 전문체험 강사 모집을 다음과 같이 공고합니다.\n1. 공고기간: 2026.12.23. ~ 12.30.\n2. 모집인원: 교과 강사 3명, 전문체험강사 6명\n3. 서류심사: 2027.1.4.\n4. 면접심사: 2027.1.5.\n5. 최종발표: 2027.1.8. 개별통지\n6. 강의시작일: 2027.1.11.(월) ~\n7. 계약기간: 2027.01. ~ 12. (12개월간)\n※기타 자세한 사항은 붙임 공고문을 참고하시기 바랍니다.\n\n붙임 2027년 웅상청소년방과후아카데미 강사모집 공고문. 끝.",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81143&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027 양산시청소년방과후아카데미 강사 모집 공고문.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%EB%B0%A9%EA%B3%BC%ED%9B%84%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_RSXVjnBIoEaG6AIM_20261223092146344_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
     }
    ],
    "textFrom": "page",
@@ -154,41 +154,6 @@
    "statusGuessed": false
   },
   {
-   "id": "ys-81079",
-   "sourceId": "81079",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고",
-   "org": "양산시 여성청소년과",
-   "cat": "env",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": "오후",
-   "timeText": "12:00~13:00",
-   "pay": "",
-   "who": "",
-   "people": 2,
-   "status": "모집중",
-   "period": "2026.12.21 ~ 2026.12.28",
-   "deadline": "20261228",
-   "apply": "",
-   "phone": "055-392-2592",
-   "clerk": "여성청소년과 성혜원",
-   "workPeriod": "",
-   "postedAt": "20261221",
-   "note": "1. 접수기간: 2026. 12. 21.(월) ~ 12. 28..(월)\n* 토, 일, 점심시간(12:00~13:00) 제외\n2. 채용분야: 양산시청소년상담복지센터 청소년동반자(시간제)\n3. 채용인원: 시간제 청소년동반자 2명\n4. 접 수 처: 양산시청소년회관(양주3길 36) 2층 사무실, 직접 방문접수\n5. 응시자격 및 제출서류: 붙임 공고문 참조\n6. 문 의: 여성청소년과 청소년팀(☎055-392-2592)\n\n붙임 2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고문 1부. 끝.",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81079&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 기간제 청소년동반자 채용 추가 공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_6evtODbRlemztwCu_20261221090410807_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
-    }
-   ],
-   "textFrom": "page",
-   "statusGuessed": false
-  },
-  {
    "id": "ys-81087",
    "sourceId": "81087",
    "source": "yangsan",
@@ -224,6 +189,41 @@
     {
      "name": "2027년 양산시보건소 관리의사 기간제 근로자 채용 공고(2차).hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8)_ofr_ofr_6evtODbRloLCKQDi_20261221115121513_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
+    }
+   ],
+   "textFrom": "page",
+   "statusGuessed": false
+  },
+  {
+   "id": "ys-81079",
+   "sourceId": "81079",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고",
+   "org": "양산시 여성청소년과",
+   "cat": "env",
+   "region": null,
+   "addr": "",
+   "days": null,
+   "slot": "오후",
+   "timeText": "12:00~13:00",
+   "pay": "",
+   "who": "",
+   "people": 2,
+   "status": "모집중",
+   "period": "2026.12.21 ~ 2026.12.28",
+   "deadline": "20261228",
+   "apply": "",
+   "phone": "055-392-2592",
+   "clerk": "여성청소년과 성혜원",
+   "workPeriod": "",
+   "postedAt": "20261221",
+   "note": "1. 접수기간: 2026. 12. 21.(월) ~ 12. 28..(월)\n* 토, 일, 점심시간(12:00~13:00) 제외\n2. 채용분야: 양산시청소년상담복지센터 청소년동반자(시간제)\n3. 채용인원: 시간제 청소년동반자 2명\n4. 접 수 처: 양산시청소년회관(양주3길 36) 2층 사무실, 직접 방문접수\n5. 응시자격 및 제출서류: 붙임 공고문 참조\n6. 문 의: 여성청소년과 청소년팀(☎055-392-2592)\n\n붙임 2027년도 양산시청소년상담복지센터 기간제 청소년동반자 추가 채용 공고문 1부. 끝.",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81079&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 기간제 청소년동반자 채용 추가 공고문.hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%8F%99%EB%B0%98%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EC%B6%94%EA%B0%80%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_6evtODbRlemztwCu_20261221090410807_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
     }
    ],
    "textFrom": "page",
@@ -269,44 +269,6 @@
    "statusGuessed": false
   },
   {
-   "id": "ys-81002",
-   "sourceId": "81002",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 양산시 물가조사모니터요원 모집 공고",
-   "org": "양산시 민생경제과",
-   "cat": "shop",
-   "region": null,
-   "addr": "",
-   "days": [
-    "화",
-    "수"
-   ],
-   "slot": null,
-   "timeText": "제약 없음",
-   "pay": "",
-   "who": "",
-   "people": null,
-   "status": "모집중",
-   "period": "2026.12.16 ~ 2026.12.23",
-   "deadline": "20261223",
-   "apply": "",
-   "phone": "055-392-2303",
-   "clerk": "민생경제과 변지원",
-   "workPeriod": "2027. 1. 1. ∼ 12. 31.",
-   "postedAt": "20261216",
-   "note": "2027년 양산시 물가조사모니터요원 모집을 다음과 같이 공고합니다.\n\n1. 사 업 명 : 2027년 양산시 물가조사모니터요원 운영\n2. 모집분야 및 인원 : 시 및 도 물가조사모니터요원 8명(시 6, 도 2) [웅상지역 포함]\n3. 모집기간 : 2026. 12. 16.(수) ~ 12. 23.(수)\n4. 접 수 처 : 양산시청 비즈니스센터 2층 민생경제과 지역경제팀\n5. 신청자격 및 제출서류 : 붙임 공고문 참조\n6. 문 의 처 : 양산시청 민생경제과 민생경제팀(☎055-392-2303)\n\n붙임 2027년 양산시 물가조사모니터요원 모집 공고문. 끝.\n\n양산시 공고 제2026-3570호\n양산시 물가조사모니터요원 모집 공고\n물가안정 관리 및 물가동향 파악을 위하여 2027년 물가조사 모니터요원 모집을 다음과 같이 공고합니다.\n2026년  12월  16일\n양  산  시  장\n1. 모집분야 및 인원\n모집분야\n인 원\n업 무 내 용\n합계\n8명\n시 물가조사\n모니터요원\n6명\n1) 담당 권역별 주요생필품 및 개인서비스요금 가격조사\n- 총 64개 품목(주요생필품 38종, 개인서비스 26종) 가격조사\n- 전통시장, 개인 서비스업소 등 현지방문, 가격 모니터링\n- 명절 성수품 물가조사 등\n2) 물가안정 관련 캠페인 참여\n- 명절(설, 추석 각1회), 착한가격업소 홍보 분기별 1회\n3) 기타 물가안정 시책 업무 지원\n- 물가안정, 상거래질서, 소비자보호 등에 대한 계도활동 등\n도 물가조사\n모니터요원\n2명\n1) 담당 권역별 주요생필품 및 개인서비스요금 가격조사\n- 총 64개 품목(주요생필품 38종, 개인서비스 26종) 가격조사\n- 전통",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81002&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 양산시 물가조사모니터요원 모집 공고문.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%20%EB%AC%BC%EA%B0%80%EC%A1%B0%EC%82%AC%EB%AA%A8%EB%8B%88%ED%84%B0%EC%9A%94%EC%9B%90%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_vx8bzSxyfJzuIAIj_20261216110949088_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261216"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
    "id": "ys-80982",
    "sourceId": "80982",
    "source": "yangsan",
@@ -339,88 +301,6 @@
     {
      "name": "261216 2027년 농작업안전관리자(기간제근로자) 선발 모집 공고_게시 (1).hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=261216%202027%EB%85%84%20%EB%86%8D%EC%9E%91%EC%97%85%EC%95%88%EC%A0%84%EA%B4%80%EB%A6%AC%EC%9E%90(%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)%20%EC%84%A0%EB%B0%9C%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0_%EA%B2%8C%EC%8B%9C%20(1).hwpx&sys_file_nm=261216%202027%EB%85%84%20%EB%86%8D%EC%9E%91%EC%97%85%EC%95%88%EC%A0%84%EA%B4%80%EB%A6%AC%EC%9E%90(%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90)%20%EC%84%A0%EB%B0%9C%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0_%EA%B2%8C%EC%8B%9C%20(1)_ofr_ofr_PVprlwiveBCmvQHS_20261215135806909_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
-   "id": "ys-80862",
-   "sourceId": "80862",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 육아종합지원센터 영유아 체험 프로그램 강사 모집 공고",
-   "org": "양산시 아동보육과",
-   "cat": "food",
-   "region": null,
-   "addr": "",
-   "days": [
-    "화",
-    "수",
-    "목",
-    "금",
-    "토"
-   ],
-   "slot": "오후",
-   "timeText": "12:00~13:00",
-   "pay": "",
-   "who": "",
-   "people": 6,
-   "status": "모집중",
-   "period": "2026.12.15 ~ 2026.12.23",
-   "deadline": "20261223",
-   "apply": "본인 방문 접수(신분증 지참)",
-   "phone": "055-392-5814",
-   "clerk": "아동보육과 정호정",
-   "workPeriod": "2027년 2월 ~ 12월",
-   "postedAt": "20261215",
-   "note": "2027년 육아종합지원센터 영유아 체험 프로그램 강사를 다음과 같이 모집 공고합니다.\n\n가. 모집대상 및 인원 : 영유아 체험 프로그램 강사 6명\n나. 모집방법 : 공개모집 및 서류심사\n다. 모집분야 : 오감, 요리, 미술, 체육, 과학, 자유분야 등\n라. 접수기간 : 2026. 12. 15.(화). ~ 2026. 12. 23.(수), 9:00~18:00\n※ 점심시간 제외(12:00~13:00), 일요일 제외\n마. 접수방법 : 본인 방문 접수(신분증 지참)\n※ 우편, 인터넷, 이메일 접수 등 대리인 접수 불가\n- 접 수 처 : 양산시육아종합지원센터 2층 사무실\n- 문 의 처 : 육아종합센터팀(☎055-392-5814)\n바. 기타사항 : 붙임 공고문 참조\n\n붙임 2027년 강사 모집공고문(제출서식 포함) 1부. 끝.\n\n양산시 공고 제2026-3485호\n2027년 육아종합지원센터 영유아 체험 프로그램 강사 모집\n2027년 육아종합지원센터 영유아 체험 프로그램 운영을 위한 지도강사를\n다음과 같이 모집 공고합니다.\n2026년  12월    일\n양  산  시  장\n1. 모집대상 및 인원 : 영유아 체험 프로그램 강사 6명\n2. 모집방법 : 공개모집 및 서류심사\n3. 모집분야\n○ 프로그램 모집 분야: 오감, 요리, 미술, 체육, 과학, 자유 분야 등\n○ 활동기간: 2027년 2월 ~ 12월\n○ 교육대상: 관내 미취학 영유아 및 부모\n○ 강사수당: 최소 1시간 지급 기준 80,000원 초과 매시간 40,000원\n※ 2026년 경상남도 지방자치인재개발원 4급 강사수당 지급 기준\n○ 활동내용\n분야\n모집인원\n대상연령\n활동내용\n",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80862&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 강사 모집 공고문(제출서식 포함).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%9C%EC%B6%9C%EC%84%9C%EC%8B%9D%20%ED%8F%AC%ED%95%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%9C%EC%B6%9C%EC%84%9C%EC%8B%9D%20%ED%8F%AC%ED%95%A8)_ofr_ofr_na_8oKg5WSEBcgJl_20261209134745010_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261209"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
-   "id": "ys-80895",
-   "sourceId": "80895",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 양산시 장난감도서관 영유아 특화 프로그램 강사 모집 공고",
-   "org": "양산시 아동보육과",
-   "cat": "edu",
-   "region": null,
-   "addr": "",
-   "days": [
-    "화",
-    "수",
-    "목",
-    "금",
-    "토"
-   ],
-   "slot": "오후",
-   "timeText": "12:00~13:00",
-   "pay": "",
-   "who": "",
-   "people": 7,
-   "status": "모집중",
-   "period": "2026.12.15 ~ 2026.12.23",
-   "deadline": "20261223",
-   "apply": "방문 접수(신분증) 우편, 인터넷, 팩스, 대리인 접수 불가",
-   "phone": "055-392-5841",
-   "clerk": "아동보육과 김정은",
-   "workPeriod": "2027년 2월 ~ 12월",
-   "postedAt": "20261215",
-   "note": "2027년 양산시 장난감도서관 영유아 특화 프로그램 강사를 다음과 같이 모집 공고합니다.\n\n가. 모집대상 및 인원 : 영유아 프로그램 강사 7명\n나. 모집방법 : 서류심사에 의한 공개채용\n다. 모집분야 : 오감, 미술, 체육, 독서, 퍼포먼스, 자유 분야 등\n라. 접수기간 : 2026. 12. 15.(화). ~ 2026. 12. 23.(수) 9:00~18:00\n※ 점심시간 제외(12:00~13:00), 일요일, 월요일 제외\n마. 접수방법 : 방문 접수(신분증) 우편, 인터넷, 팩스, 대리인 접수 불가\n- 접 수 처 : 양산시 장난감도서관(북안남5길, 22) 사무실\n- 문 의 처 : 장난감도서관 프로그램 담당자 (☎055-392-5841)\n바. 기타사항 : 붙임 공고문 참조\n\n붙임. 2027년 강사 모집공고문(제출서식 포함) 1부. 끝.\n\n양산시 공고 제2026 - 3508호\n2027년 양산시 장난감도서관 영유아 특화 프로그램 강사 모집\n2027년 양산시 장난감도서관 영유아 특화 프로그램 운영을 위한 지도강사를\n다음과 같이 모집 공고합니다.\n2026년  12월  15일\n양  산  시  장\n1. 모집대상 및 인원 : 영유아 특화 프로그램 강사 7명\n2. 모집방법 : 서류심사에 의한 공개모집\n3. 모집분야\n○ 프로그램 모집 분야: 오감, 미술, 체육, 독서, 퍼포먼스, 자유 분야 등\n○ 활동기간: 2027년 2월 ~ 12월\n○ 교육대상: 관내 미취학 영유아\n○ 강사수당: 80,000원(최초 1시간 기준)\n※ 2026년 경상남도 인재개발원 4급 강사수당 지급 기준\n○ 활동내용\n분야\n모집인원\n대상연령\n활동내용\n교육시간",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80895&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 강사 모집공고문(제출서식 포함).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%9C%EC%B6%9C%EC%84%9C%EC%8B%9D%20%ED%8F%AC%ED%95%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%A0%9C%EC%B6%9C%EC%84%9C%EC%8B%9D%20%ED%8F%AC%ED%95%A8)_ofr_ofr_04Ce8OWkXnDAmwLj_20261210143257371_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261210"
     }
    ],
    "textFrom": "hwpx",
@@ -462,41 +342,6 @@
     {
      "name": "2027년 상반기 일자리센터 직업상담사 기간제근로자 채용공고문.hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%EB%85%84%20%EC%83%81%EB%B0%98%EA%B8%B0%20%EC%9D%BC%EC%9E%90%EB%A6%AC%EC%84%BC%ED%84%B0%20%EC%A7%81%EC%97%85%EC%83%81%EB%8B%B4%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_PVprlwivd%40_bIQHM_20261215133929825_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261215"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
-   "id": "ys-80903",
-   "sourceId": "80903",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 상반기 코로나19 예방접종 기간제 근로자 채용 공고",
-   "org": "양산시 보건행정과",
-   "cat": "adm",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": "종일",
-   "timeText": "내로 합니다.",
-   "pay": "일급 101,008원",
-   "who": "",
-   "people": 1,
-   "status": "모집중",
-   "period": "2026.12.14 ~ 2026.12.23",
-   "deadline": "20261223",
-   "apply": "신분증 지참 본인 방문 제출 ※ 우편, 이메일 접수 불가",
-   "phone": "055-392-5765",
-   "clerk": "보건행정과 정가은",
-   "workPeriod": "2027. 1. 4.(월) ~ 2027. 5. 31.(월)",
-   "postedAt": "20261210",
-   "note": "예방접종사업 기간제 근로자 채용 계획을 붙임과 같이 공고합니다.\n\n1. 채용분야: 코로나19 예방접종\n2. 채용기간: 2027. 1. 4.(월) ~ 2027. 5. 31.(월)\n3. 채용인원: 1명\n4. 채용방법: 서류 및 면접심사에 의한 공개채용\n5. 접수기간: 2026. 12. 14.(월) ~ 2026. 12. 23.(수)\n6. 접 수 처: 양산시보건소 보건행정과 감염병예방팀(본인 방문접수)\n7. 응시자격 및 제출서류: 붙임 공고 참고\n8. 문 의 처: 양산시보건소 보건행정과 감염병예방팀 ☎ 055-392-5765\n\n양산시 공고 제2026-3515호\n양산시 기간제 근로자 채용 공고\n양산시 보건소에서 근무할 기간제 근로자 채용 계획을 다음과 같이 공고합니다.\n2026년 12월 10일\n양   산   시   장\n1. 채용개요\n채용분야\n주요업무\n신청자격\n모집인원\n계약기간\n보수수준\n코로나19\n예방접종\n예방접종 관련 민원 응대\n예방접종 미접종자 접종 독려\n예방접종 이상반응 신고 및\n피해보상 신청 서류 접수\n코로나19 백신 재고 관리 보조\n예방접종실 업무 보조\n간호사\n1명\n2027.1.4.\n~\n2027.5.31.\n일급 101,008원\n(주휴 및 공정수당 별도 지급)\n2. 응시자격 및 우대사항\n가. 응시자격\n- 간호사\n- 「지방공무원법」 제31조(결격사유) 각 호에 해당하지 않는 자\n※ 신청 제한자: 공고일 이전 6개월 내 양산시 소속 근무 경력자\n나. 우대사항\n- 컴퓨터 관련 자격증 소지자\n- 관련 업무 경력자\n- 공고일 현재 양산시 거주자\n구   분\n심사내용 및 점수\n평   점\n합   계\n평가근거\n평가기준\n30점\n1",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=80903&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 코로나19 예방접종사업 채용 공고문(안).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%BD%94%EB%A1%9C%EB%82%9819%20%EC%98%88%EB%B0%A9%EC%A0%91%EC%A2%85%EC%82%AC%EC%97%85%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%95%88).hwpx&sys_file_nm=2027%EB%85%84%20%EC%BD%94%EB%A1%9C%EB%82%9819%20%EC%98%88%EB%B0%A9%EC%A0%91%EC%A2%85%EC%82%AC%EC%97%85%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%EB%AC%B8(%EC%95%88)_ofr_ofr_na_8oKg5Xqs%40BAMG_20261210153650820_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261210"
     }
    ],
    "textFrom": "hwpx",
@@ -861,15 +706,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 14,
-   "at": "2026-12-23T09:59:00.982Z",
-   "seconds": 43,
+   "count": 10,
+   "at": "2026-12-23T21:48:35.298Z",
+   "seconds": 41,
    "report": [
     {
      "list": "양산시청 고시·공고",
      "rows": 67,
-     "jobRows": 14,
-     "detailOk": 14
+     "jobRows": 10,
+     "detailOk": 10
     }
    ]
   },
@@ -877,7 +722,7 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 9,
-   "at": "2026-12-23T09:59:04.934Z",
+   "at": "2026-12-23T21:48:38.934Z",
    "seconds": 4,
    "report": [
     {
@@ -893,8 +738,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T09:59:12.062Z",
-   "seconds": 7,
+   "at": "2026-12-23T21:48:45.203Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -909,8 +754,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-23T09:59:20.944Z",
-   "seconds": 9,
+   "at": "2026-12-23T21:48:55.242Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -925,8 +770,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-23T09:59:33.981Z",
-   "seconds": 13,
+   "at": "2026-12-23T21:48:59.741Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -948,8 +793,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T09:59:53.864Z",
-   "seconds": 20,
+   "at": "2026-12-23T21:49:11.823Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -971,7 +816,7 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T09:59:59.909Z",
+   "at": "2026-12-23T21:49:18.251Z",
    "seconds": 6,
    "report": [
     {

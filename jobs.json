@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T21:49:18.252Z",
+ "updatedAt": "2026-12-24T03:57:39.400Z",
  "jobs": [
   {
    "id": "ys-81161",
@@ -389,6 +389,40 @@
    "statusGuessed": true
   },
   {
+   "id": "yangsansj-1602",
+   "sourceId": "1602",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "운전직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "drive",
+   "region": "평산동",
+   "addr": "평산동",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "오전",
+   "timeText": "주5일/ 오전7:50~9:20 / 오후16:00~17:30 (1일 3시간)",
+   "pay": "최저시급",
+   "who": "어르신 대상 (센터 취업알선)",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261224",
+   "note": "유치원 차량 운전직 1종보통 면허 소지 및 스타렉스 차량 운전 가능한 자",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1602",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
    "id": "yangsansj-1601",
    "sourceId": "1601",
    "source": "yangsansj",
@@ -541,40 +575,6 @@
    "statusGuessed": false
   },
   {
-   "id": "yangsansj-1589",
-   "sourceId": "1589",
-   "source": "yangsansj",
-   "sourceName": "양산노인일자리창출지원센터 취업정보",
-   "title": "운전원 모집",
-   "org": "양산노인일자리창출지원센터",
-   "cat": "drive",
-   "region": "물금읍",
-   "addr": "물금읍",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "오후",
-   "timeText": "주5일/월~금13시30분~18시30분",
-   "pay": "시급 10,320원",
-   "who": "어르신 대상 (센터 취업알선)",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
-   "phone": "055-392-5651",
-   "clerk": "",
-   "postedAt": "20261217",
-   "note": "학원 차량 운전 기사",
-   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1589",
-   "attachments": [],
-   "statusGuessed": false
-  },
-  {
    "id": "yscsc-280",
    "sourceId": "280",
    "source": "yscsc",
@@ -707,12 +707,12 @@
    "name": "양산시청",
    "ok": true,
    "count": 10,
-   "at": "2026-12-23T21:48:35.298Z",
+   "at": "2026-12-24T03:56:42.338Z",
    "seconds": 41,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 67,
+     "rows": 66,
      "jobRows": 10,
      "detailOk": 10
     }
@@ -722,14 +722,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 9,
-   "at": "2026-12-23T21:48:38.934Z",
-   "seconds": 4,
+   "at": "2026-12-24T03:56:47.954Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 9,
-     "newest": "20261223",
+     "newest": "20261224",
      "stale": false
     }
    ]
@@ -738,14 +738,14 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T21:48:45.203Z",
-   "seconds": 6,
+   "at": "2026-12-24T03:56:55.731Z",
+   "seconds": 8,
    "report": [
     {
      "list": "양산시청 구인정보",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261223",
+     "newest": "20261224",
      "stale": false
     }
    ]
@@ -754,14 +754,14 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-23T21:48:55.242Z",
+   "at": "2026-12-24T03:57:05.580Z",
    "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
      "rows": 10,
      "jobRows": 3,
-     "newest": "20261207",
+     "newest": "20261224",
      "stale": false
     }
    ]
@@ -770,8 +770,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-23T21:48:59.741Z",
-   "seconds": 4,
+   "at": "2026-12-24T03:57:19.946Z",
+   "seconds": 14,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -793,14 +793,14 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T21:49:11.823Z",
-   "seconds": 12,
+   "at": "2026-12-24T03:57:32.535Z",
+   "seconds": 13,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261223",
+     "newest": "20261224",
      "stale": false
     },
     {
@@ -816,14 +816,14 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-23T21:49:18.251Z",
-   "seconds": 6,
+   "at": "2026-12-24T03:57:39.400Z",
+   "seconds": 7,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
      "rows": 10,
      "jobRows": 0,
-     "newest": "20261223",
+     "newest": "20261224",
      "stale": false
     }
    ]

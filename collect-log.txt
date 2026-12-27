@@ -1,18 +1,27 @@
-지난 결과 18건에서 이어서 모읍니다 (2026-12-26T09:48:56.292Z)
+지난 결과 18건에서 이어서 모읍니다 (2026-12-26T21:42:49.672Z)
 수집 출처: 노인일자리 (한국노인인력개발원)(키 없음), 양산시청, 양산노인일자리창출지원센터, 양산시청 구인정보, 양산시니어클럽, 양산시노인복지관, 웅상종합사회복지관, 양산시복지재단, 고용24(키 없음)
 공고를 모으는 중… (처음에는 몇 분 걸릴 수 있어요)
-양산시청 목록 실패 (양산시청 고시·공고): fetch failed
-수집 실패 - 양산시청: YANGSAN_UNREACHABLE fetch failed
-수집 완료 - 양산노인일자리창출지원센터: 9건 (3초)
-양산시청 구인정보 목록 실패: fetch failed (UND_ERR_CONNECT_TIMEOUT) https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000
-수집 실패 - 양산시청 구인정보: UNREACHABLE fetch failed (UND_ERR_CONNECT_TIMEOUT) https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000
-수집 완료 - 양산시니어클럽: 3건 (11초)
-수집 완료 - 양산시노인복지관: 1건 (5초)
-수집 완료 - 웅상종합사회복지관: 0건 (12초)
+양산시청: 첨부 2027 양산시청소년방과후아카데미 강사 모집 공고문.hwpx 를 읽지 못했습니다 - fetch failed
+양산시청: 첨부 2027 양산시청소년회관 청소년문화예술단 지도강사 모집 공고문.hwpx 를 읽지 못했습니다 - HTTP 400 https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%ED%9A%8C%EA%B4%80%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EC%A7%80%EB%8F%84%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8.hwpx&sys_file_nm=2027%20%EC%96%91%EC%82%B0%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%ED%9A%8C%EA%B4%80%20%EC%B2%AD%EC%86%8C%EB%85%84%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%EB%8B%A8%20%EC%A7%80%EB%8F%84%EA%B0%95%EC%82%AC%20%EB%AA%A8%EC%A7%91%20%EA%B3%B5%EA%B3%A0%EB%AC%B8_ofr_ofr_RSXVjnBIhvr8_AA8_20261218112845432_4.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261218
+수집 완료 - 양산시청: 8건 (21초)
+수집 완료 - 양산노인일자리창출지원센터: 9건 (4초)
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+양산시청 구인정보: 상세 실패 HTTP 500 https://www.yangsan.go.kr/job/board/post/view.do?bcIdx=33&mid=0201030000
+수집 완료 - 양산시청 구인정보: 0건 (6초)
+수집 완료 - 양산시니어클럽: 3건 (9초)
+수집 완료 - 양산시노인복지관: 1건 (4초)
+수집 완료 - 웅상종합사회복지관: 0건 (20초)
 수집 완료 - 양산시복지재단: 0건 (8초)
-  ✗ 양산시청: YANGSAN_UNREACHABLE: fetch failed
+  ✓ 양산시청: 8건
   ✓ 양산노인일자리창출지원센터: 9건
-  ✗ 양산시청 구인정보: UNREACHABLE: fetch failed (UND_ERR_CONNECT_TIMEOUT) https://www.yangsan.go.kr/job/board/post/list.do?bcIdx=33&mid=0201030000
+  ✓ 양산시청 구인정보: 0건
   ✓ 양산시니어클럽: 3건
   ✓ 양산시노인복지관: 1건
   ✓ 웅상종합사회복지관: 0건

@@ -1,6 +1,47 @@
 {
- "updatedAt": "2026-12-28T21:49:43.004Z",
+ "updatedAt": "2026-12-29T05:06:08.071Z",
  "jobs": [
+  {
+   "id": "ys-81146",
+   "sourceId": "81146",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 농업미생물배양실 기간제 근로자 채용공고(1차)",
+   "org": "양산시 농업기술과",
+   "cat": "safe",
+   "region": "동면",
+   "addr": "",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "09:00 ~ 18:00",
+   "pay": "",
+   "who": "만 19세 이상",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "방문, 우편 및 이메일 접수",
+   "phone": "055-392-5336",
+   "clerk": "농업기술과 변선미",
+   "workPeriod": "2027. 1. 22. ~ 2027. 8. 20.",
+   "postedAt": "20261228",
+   "note": "1. 채용분야: 농업미생물배양실 운영\n2. 채용인원: 1명\n3. 채용기간: 2027. 1. 22. ~ 2027. 8. 20.\n4. 근 무 처: 농업기술센터 농업기술과 미생물배양실(경상남도 양산시 동면 양산대로 618)\n5. 주요업무: 농업미생물배양실 운영전반(시설 안전관리업무 포함)\n6. 채용일정:\n- 공고 및 접수기간: 2026. 12. 28.(월) ~ 2027. 1. 13.(수)\n- 1차 서류심사 합격자 발표: 2027. 1. 15.\n- 2차 면접심사: 2027. 1. 18.(예정)\n- 최종합격자 발표: 2027. 1. 21.(합격자에 한해 개별통보)\n7. 접수방법: 방문, 우편 및 이메일 접수\n\n양산시 농업기술센터 공고 제2026-48호\n농업미생물배양실 기간제근로자 채용 공고\n농업미생물배양실에서 근무할 기간제근로자를 다음과 같이 공개 모집합니다.\n2026년 12월 28일\n양  산  시  장\n1\n모집개요\n❍ 공고기간: 2026.12.28.(월) ~ 2027.1.13.(수)\n❍ 공고방법: 양산시청 홈페이지 공고\n❍ 채용내역\n채용분야\n업무내용\n채용인원\n근무기간\n농업미생물배양실 운영\n농업미생물배양실 운영 전반\n(시설 안전관리업무 포함)\n1명\n2027. 1. 22.\n~ 2027. 8. 20.\n❍ 채용방법: 1차 서류심사 및 2차 면접심사\n❍ 응시자격\n- 공고일 기준 만19세 이상인 양산시 거주자 (주민등록 기준)\n- 담당업무 수행에 지장이 없는 신체적 조건을 갖춘 자\n❍ 우대조건\n- 미생물 관련 학과 및 업무 유경험자, 실험실 연구 경험자\n2\n채용일정\n공고 및 접수기간\n시험일정\n1차 서류심사\n2차 면접심사\n최종합",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81146&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 농업미생물배양실 기간제근로자 채용 공고(261228).hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EB%86%8D%EC%97%85%EB%AF%B8%EC%83%9D%EB%AC%BC%EB%B0%B0%EC%96%91%EC%8B%A4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(261228).hwpx&sys_file_nm=2027%EB%85%84%20%EB%86%8D%EC%97%85%EB%AF%B8%EC%83%9D%EB%AC%BC%EB%B0%B0%EC%96%91%EC%8B%A4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(261228)_ofr_ofr_RSXVjnBIoHJyQgIa_20261223100944642_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
+    }
+   ],
+   "textFrom": "hwpx",
+   "statusGuessed": true
+  },
   {
    "id": "ys-81152",
    "sourceId": "81152",
@@ -35,41 +76,6 @@
    ],
    "textFrom": "page",
    "statusGuessed": false
-  },
-  {
-   "id": "ys-81146",
-   "sourceId": "81146",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 농업미생물배양실 기간제 근로자 채용공고(1차)",
-   "org": "양산시 농업기술과",
-   "cat": "safe",
-   "region": "동면",
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": 1,
-   "status": "모집중",
-   "period": "",
-   "deadline": "",
-   "apply": "방문, 우편 및 이메일 접수",
-   "phone": "055-392-5336",
-   "clerk": "농업기술과 변선미",
-   "workPeriod": "2027. 1. 22. ~ 2027. 8. 20.",
-   "postedAt": "20261228",
-   "note": "1. 채용분야: 농업미생물배양실 운영\n2. 채용인원: 1명\n3. 채용기간: 2027. 1. 22. ~ 2027. 8. 20.\n4. 근 무 처: 농업기술센터 농업기술과 미생물배양실(경상남도 양산시 동면 양산대로 618)\n5. 주요업무: 농업미생물배양실 운영전반(시설 안전관리업무 포함)\n6. 채용일정:\n- 공고 및 접수기간: 2026. 12. 28.(월) ~ 2027. 1. 13.(수)\n- 1차 서류심사 합격자 발표: 2027. 1. 15.\n- 2차 면접심사: 2027. 1. 18.(예정)\n- 최종합격자 발표: 2027. 1. 21.(합격자에 한해 개별통보)\n7. 접수방법: 방문, 우편 및 이메일 접수",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81146&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 농업미생물배양실 기간제근로자 채용 공고(261228).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EB%86%8D%EC%97%85%EB%AF%B8%EC%83%9D%EB%AC%BC%EB%B0%B0%EC%96%91%EC%8B%A4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(261228).hwpx&sys_file_nm=2027%EB%85%84%20%EB%86%8D%EC%97%85%EB%AF%B8%EC%83%9D%EB%AC%BC%EB%B0%B0%EC%96%91%EC%8B%A4%20%EA%B8%B0%EA%B0%84%EC%A0%9C%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(261228)_ofr_ofr_RSXVjnBIoHJyQgIa_20261223100944642_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
-    }
-   ],
-   "textFrom": "page",
-   "statusGuessed": true
   },
   {
    "id": "ys-80942",
@@ -380,6 +386,68 @@
     }
    ],
    "textFrom": "hwpx",
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1606",
+   "sourceId": "1606",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "상가 미화직 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "env",
+   "region": null,
+   "addr": "사송",
+   "days": null,
+   "slot": null,
+   "timeText": "주3일. 2시간 근무(요일.시간은 협의가능)",
+   "pay": "월 500,000원",
+   "who": "나이 무관",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261229",
+   "note": "3층 건물 2개 청소 청소구역 옆 건물이 더 생길 수도 있다고 하심.(급여조정)",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1606",
+   "attachments": [],
+   "statusGuessed": false
+  },
+  {
+   "id": "yangsansj-1605",
+   "sourceId": "1605",
+   "source": "yangsansj",
+   "sourceName": "양산노인일자리창출지원센터 취업정보",
+   "title": "제조단순종사원 모집",
+   "org": "양산노인일자리창출지원센터",
+   "cat": "etc",
+   "region": "상북면",
+   "addr": "상북면",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "종일",
+   "timeText": "주 5일 (08:00-18:00/휴게1시간)",
+   "pay": "시급 10,700원",
+   "who": "만 60세 이상",
+   "people": 1,
+   "status": "모집중",
+   "period": "",
+   "deadline": "",
+   "apply": "양산노인일자리창출지원센터 전화문의 055)392-5651~3",
+   "phone": "055-392-5651",
+   "clerk": "",
+   "postedAt": "20261229",
+   "note": "기계(성형연마, 가공 관련) 제조 단순 종사원",
+   "url": "https://yangsansj.or.kr/yss/work/w03_dtl.do?pNum=1605",
+   "attachments": [],
    "statusGuessed": false
   },
   {
@@ -735,8 +803,8 @@
    "name": "양산시청",
    "ok": true,
    "count": 10,
-   "at": "2026-12-28T21:47:54.719Z",
-   "seconds": 42,
+   "at": "2026-12-29T05:05:03.184Z",
+   "seconds": 34,
    "report": [
     {
      "list": "양산시청 고시·공고",
@@ -750,14 +818,14 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-28T21:48:00.359Z",
-   "seconds": 6,
+   "at": "2026-12-29T05:05:07.628Z",
+   "seconds": 4,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
      "rows": 20,
      "jobRows": 10,
-     "newest": "20261228",
+     "newest": "20261229",
      "stale": false
     }
    ]
@@ -766,8 +834,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-28T21:48:08.088Z",
-   "seconds": 8,
+   "at": "2026-12-29T05:05:13.444Z",
+   "seconds": 6,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -782,8 +850,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-28T21:48:18.610Z",
-   "seconds": 11,
+   "at": "2026-12-29T05:05:22.639Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -798,8 +866,8 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-28T21:48:45.048Z",
-   "seconds": 26,
+   "at": "2026-12-29T05:05:47.438Z",
+   "seconds": 25,
    "report": [
     {
      "list": "양산시노인복지관 공지사항",
@@ -821,8 +889,8 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-28T21:48:57.829Z",
-   "seconds": 13,
+   "at": "2026-12-29T05:05:59.187Z",
+   "seconds": 12,
    "report": [
     {
      "list": "웅상종합사회복지관 채용공고",
@@ -844,8 +912,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-28T21:49:43.004Z",
-   "seconds": 45,
+   "at": "2026-12-29T05:06:08.070Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시복지재단 채용공고",

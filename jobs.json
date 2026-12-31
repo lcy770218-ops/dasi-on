@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T09:58:52.252Z",
+ "updatedAt": "2026-12-31T21:45:55.189Z",
  "jobs": [
   {
    "id": "ys-81235",
@@ -71,6 +71,47 @@
    ],
    "textFrom": "hwpx",
    "statusGuessed": true
+  },
+  {
+   "id": "ys-81152",
+   "sourceId": "81152",
+   "source": "yangsan",
+   "sourceName": "양산시청 고시·공고",
+   "title": "2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용 공고",
+   "org": "양산시 하수과",
+   "cat": "fac",
+   "region": null,
+   "addr": "",
+   "days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금"
+   ],
+   "slot": "오후",
+   "timeText": "1일 8시간 근무",
+   "pay": "",
+   "who": "만 18세 이상",
+   "people": 1,
+   "status": "모집중",
+   "period": "2026.12.28 ~ 2027.01.08",
+   "deadline": "20270108",
+   "apply": "방문접수(공고문 참조)",
+   "phone": "055-392-5594",
+   "clerk": "하수과 이현건",
+   "workPeriod": "2017.05.01.~2017.10.31.)]",
+   "postedAt": "20261228",
+   "note": "양산시 빗물펌프장 운영관리 기간제근로자 채용을 위하여 다음과 같이 공고하고자 합니다.\n\n1. 공 고 문 : 2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용 공고\n2. 모집인원 : 1명\n3. 접수기간 : 2026. 12. 28.(월) 9:00 ~ 2027. 1. 8.(금) 18:00\n4. 접 수 처 : 양산시 제2청사 상하수도사업소 하수과 빗물배수팀(제2청사 2층 사무실)\n5. 접수방법 : 방문접수(공고문 참조)\n6. 응시자격 및 제출서류 : 붙임 공고문 참조\n\n붙임 2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용계획 공고문. 끝\n\n양산시 상하수도사업소 하수과 공고 제2026-53호\n빗물펌프장(우수저류시설) 전기안전관리자 및 운영관리 기간제근로자 채용계획 공고(안)\n양산시 상하수도사업소 하수과 기간제근로자 채용계획을 다음과 같이 공고합니다.\n2026년  12월  일\n양 산 시 장\n1. 채용분야 및 인원\n채용분야\n주 요 업 무\n인 원\n계약기간\n빗물펌프장 전기안전관리보조자\n(시설물관리원)\nㅇ빗물펌프장 17개소 시설물 관리\nㅇ전기설비의 유지관리 및 점검\nㅇ전기사고예방, 부하관리\nㅇ빗물펌프장 설비 운영\nㅇ빗물펌프장 시설 정비, 경비, 청결유지 등 운영을 위한 전반적인 사항\nㅇ유수지 관리(제초작업 포함)\n전기\n안전관리\n보조자\n1명\n‘27. 02. 01.\n~\n‘27. 11. 30.\n2. 근무조건\n 신분조건 : 기간제근로자\n 보수 수준 : 양산시기간제근로자 노임단가기준 및 예산편성기준에 의함\n 4대 보험 가입(단, 본인부담금은 임금에서 공제)\n 주 5일, 1일 8시간 근무시간을 원칙으로 하되",
+   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81152&mid=0102010000",
+   "attachments": [
+    {
+     "name": "2027년 빗물펌프장 시설물 관리원 채용공고(안).hwpx",
+     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EB%B9%97%EB%AC%BC%ED%8E%8C%ED%94%84%EC%9E%A5%20%EC%8B%9C%EC%84%A4%EB%AC%BC%20%EA%B4%80%EB%A6%AC%EC%9B%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0(%EC%95%88).hwpx&sys_file_nm=2027%EB%85%84%20%EB%B9%97%EB%AC%BC%ED%8E%8C%ED%94%84%EC%9E%A5%20%EC%8B%9C%EC%84%A4%EB%AC%BC%20%EA%B4%80%EB%A6%AC%EC%9B%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0(%EC%95%88)_ofr_ofr_6evtODbRoLfpeQJK_20261223112537145_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
+    }
+   ],
+   "textFrom": "hwpx",
+   "statusGuessed": false
   },
   {
    "id": "ys-80942",
@@ -147,47 +188,6 @@
    ],
    "textFrom": "hwpx",
    "statusGuessed": true
-  },
-  {
-   "id": "ys-81152",
-   "sourceId": "81152",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용 공고",
-   "org": "양산시 하수과",
-   "cat": "fac",
-   "region": null,
-   "addr": "",
-   "days": [
-    "월",
-    "화",
-    "수",
-    "목",
-    "금"
-   ],
-   "slot": "오후",
-   "timeText": "1일 8시간 근무",
-   "pay": "",
-   "who": "만 18세 이상",
-   "people": 1,
-   "status": "모집중",
-   "period": "2026.12.28 ~ 2027.01.08",
-   "deadline": "20270108",
-   "apply": "방문접수(공고문 참조)",
-   "phone": "055-392-5594",
-   "clerk": "하수과 이현건",
-   "workPeriod": "2017.05.01.~2017.10.31.)]",
-   "postedAt": "20261228",
-   "note": "양산시 빗물펌프장 운영관리 기간제근로자 채용을 위하여 다음과 같이 공고하고자 합니다.\n\n1. 공 고 문 : 2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용 공고\n2. 모집인원 : 1명\n3. 접수기간 : 2026. 12. 28.(월) 9:00 ~ 2027. 1. 8.(금) 18:00\n4. 접 수 처 : 양산시 제2청사 상하수도사업소 하수과 빗물배수팀(제2청사 2층 사무실)\n5. 접수방법 : 방문접수(공고문 참조)\n6. 응시자격 및 제출서류 : 붙임 공고문 참조\n\n붙임 2027년 빗물펌프장 전기안전관리보조자(시설물 관리원) 채용계획 공고문. 끝\n\n양산시 상하수도사업소 하수과 공고 제2026-53호\n빗물펌프장(우수저류시설) 전기안전관리자 및 운영관리 기간제근로자 채용계획 공고(안)\n양산시 상하수도사업소 하수과 기간제근로자 채용계획을 다음과 같이 공고합니다.\n2026년  12월  일\n양 산 시 장\n1. 채용분야 및 인원\n채용분야\n주 요 업 무\n인 원\n계약기간\n빗물펌프장 전기안전관리보조자\n(시설물관리원)\nㅇ빗물펌프장 17개소 시설물 관리\nㅇ전기설비의 유지관리 및 점검\nㅇ전기사고예방, 부하관리\nㅇ빗물펌프장 설비 운영\nㅇ빗물펌프장 시설 정비, 경비, 청결유지 등 운영을 위한 전반적인 사항\nㅇ유수지 관리(제초작업 포함)\n전기\n안전관리\n보조자\n1명\n‘27. 02. 01.\n~\n‘27. 11. 30.\n2. 근무조건\n 신분조건 : 기간제근로자\n 보수 수준 : 양산시기간제근로자 노임단가기준 및 예산편성기준에 의함\n 4대 보험 가입(단, 본인부담금은 임금에서 공제)\n 주 5일, 1일 8시간 근무시간을 원칙으로 하되",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81152&mid=0102010000",
-   "attachments": [
-    {
-     "name": "2027년 빗물펌프장 시설물 관리원 채용공고(안).hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EB%B9%97%EB%AC%BC%ED%8E%8C%ED%94%84%EC%9E%A5%20%EC%8B%9C%EC%84%A4%EB%AC%BC%20%EA%B4%80%EB%A6%AC%EC%9B%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0(%EC%95%88).hwpx&sys_file_nm=2027%EB%85%84%20%EB%B9%97%EB%AC%BC%ED%8E%8C%ED%94%84%EC%9E%A5%20%EC%8B%9C%EC%84%A4%EB%AC%BC%20%EA%B4%80%EB%A6%AC%EC%9B%90%20%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0(%EC%95%88)_ofr_ofr_6evtODbRoLfpeQJK_20261223112537145_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261223"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
   },
   {
    "id": "ys-81161",
@@ -307,45 +307,6 @@
     {
      "name": "2027년 양산시보건소 관리의사 기간제 근로자 채용 공고(2차).hwpx",
      "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8).hwpx&sys_file_nm=2027%EB%85%84%20%EC%96%91%EC%82%B0%EC%8B%9C%EB%B3%B4%EA%B1%B4%EC%86%8C%20%EA%B4%80%EB%A6%AC%EC%9D%98%EC%82%AC%20%EA%B8%B0%EA%B0%84%EC%A0%9C%20%EA%B7%BC%EB%A1%9C%EC%9E%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0(2%EC%B0%A8)_ofr_ofr_6evtODbRloLCKQDi_20261221115121513_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261221"
-    }
-   ],
-   "textFrom": "hwpx",
-   "statusGuessed": false
-  },
-  {
-   "id": "ys-81036",
-   "sourceId": "81036",
-   "source": "yangsan",
-   "sourceName": "양산시청 고시·공고",
-   "title": "2026년 양산시체육회 제3차 사무국 직원 채용 공고",
-   "org": "양산시 체육지원과",
-   "cat": "fac",
-   "region": null,
-   "addr": "",
-   "days": null,
-   "slot": null,
-   "timeText": "",
-   "pay": "",
-   "who": "",
-   "people": 1,
-   "status": "모집중",
-   "period": "2026.12.30 ~ 2026.12.31",
-   "deadline": "20261231",
-   "apply": "직접 방문접수(접수 마감일 17:00까지 도착분에 한함)",
-   "phone": "055-392-2583",
-   "clerk": "체육지원과 이미희",
-   "workPeriod": "",
-   "postedAt": "20261217",
-   "note": "양산시체육회 사무국 직원을 채용하고자 다음과 같이 공고합니다.\n\n1. 채용분야: 사무국 직원(일반직 9급, 주임)\n2. 채용인원: 1명\n3. 접수기간: 2026. 12. 30.(수) ~ 12. 31. (목) 17시까지(2일간)\n4. 접수방법: 직접 방문접수(접수 마감일 17:00까지 도착분에 한함)\n5. 접수장소: 양산시체육회(양산종합운동장 내)\n- 연락처: ☎055-781-0265(담당자: 김진우 주임)\n- 주 소: 양산시 양산대로 849 종합운동장 내 양산시체육회(우 50619)\n- 홈페이지: spoyangsan.com\n6. 기타사항: 붙임 공고문 참고\n\n[서식 1]        응  시  원  서\n본인은 양산시체육회 채용을 위한 원서를 제출합니다.\n※아래 기재사항은 사실과 다름없으며, 만일 시험결과에 부당한 영향을 끼칠 목적으로 허위사실을 기재하는 관계법령에 의하여 당해 시험이 정지 또는 무효가 되고 향후 5년간 응시자격이 정지되어도 이의를 제기하지 않겠습니다.\n※응시(접수)번호\n응시직급\n사 진 (1)\n3개월이내에\n촬영한 상반신사진\n(3.5cm×4.5cm)\n성명\n(한글)\n주민등록\n번    호\n―\n(한자)\n주소\n(전화)\n(H.P)\n학\n력\n부터\n까지\n학   교   명\n전공학과\n학위명\n가\n족\n사\n항\n관계\n성  명\n연령\n학력\n직    업\n비  고\n자격\n면허\n취득일자\n종 별\n병역\n군별\n계급\n복무기간\n미필사유\n주\n요\n경\n력\n기   간\n직 장 명\n직 위\n담당업무\n귀 체육회의 채용시험에 응시하고자 원서를 제출합니다.\n년      월      일\n지 원 자                (인)\n양산시체육회장  귀하\n※ 작성",
-   "url": "https://www.yangsan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=81036&mid=0102010000",
-   "attachments": [
-    {
-     "name": "신규 직원 채용 공고 제출서류.hwpx",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98.hwpx&sys_file_nm=%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0%20%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98_ofr_ofr_PVprlwivgdTm%40gKg_20261217112903358_1.hwpx&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261217"
-    },
-    {
-     "name": "제3차 신규 직원 채용 공고.pdf",
-     "url": "https://eminwon.yangsan.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=%EC%A0%9C3%EC%B0%A8%20%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0.pdf&sys_file_nm=%EC%A0%9C3%EC%B0%A8%20%EC%8B%A0%EA%B7%9C%20%EC%A7%81%EC%9B%90%20%EC%B1%84%EC%9A%A9%20%EA%B3%B5%EA%B3%A0_ofr_ofr_PVprlwivgdTm%40gKg_20261217112903358_2.pdf&file_path=%2Fntishome%2Ffile%2Fupload%2Fofr%2Fofr%2F20261217"
     }
    ],
    "textFrom": "hwpx",
@@ -778,15 +739,15 @@
   "yangsan": {
    "name": "양산시청",
    "ok": true,
-   "count": 10,
-   "at": "2026-12-31T09:58:02.741Z",
-   "seconds": 17,
+   "count": 9,
+   "at": "2026-12-31T21:45:06.522Z",
+   "seconds": 31,
    "report": [
     {
      "list": "양산시청 고시·공고",
-     "rows": 63,
-     "jobRows": 10,
-     "detailOk": 10
+     "rows": 57,
+     "jobRows": 9,
+     "detailOk": 9
     }
    ]
   },
@@ -794,8 +755,8 @@
    "name": "양산노인일자리창출지원센터",
    "ok": true,
    "count": 10,
-   "at": "2026-12-31T09:58:06.990Z",
-   "seconds": 4,
+   "at": "2026-12-31T21:45:11.603Z",
+   "seconds": 5,
    "report": [
     {
      "list": "양산노인일자리창출지원센터 취업정보",
@@ -810,8 +771,8 @@
    "name": "양산시청 구인정보",
    "ok": true,
    "count": 0,
-   "at": "2026-12-31T09:58:14.158Z",
-   "seconds": 7,
+   "at": "2026-12-31T21:45:19.332Z",
+   "seconds": 8,
    "report": [
     {
      "list": "양산시청 구인정보",
@@ -826,8 +787,8 @@
    "name": "양산시니어클럽",
    "ok": true,
    "count": 3,
-   "at": "2026-12-31T09:58:24.958Z",
-   "seconds": 11,
+   "at": "2026-12-31T21:45:29.244Z",
+   "seconds": 10,
    "report": [
     {
      "list": "양산시니어클럽 공지사항",
@@ -842,7 +803,7 @@
    "name": "양산시노인복지관",
    "ok": true,
    "count": 1,
-   "at": "2026-12-31T09:58:30.117Z",
+   "at": "2026-12-31T21:45:34.070Z",
    "seconds": 5,
    "report": [
     {
@@ -865,7 +826,7 @@
    "name": "웅상종합사회복지관",
    "ok": true,
    "count": 0,
-   "at": "2026-12-31T09:58:42.495Z",
+   "at": "2026-12-31T21:45:46.185Z",
    "seconds": 12,
    "report": [
     {
@@ -888,8 +849,8 @@
    "name": "양산시복지재단",
    "ok": true,
    "count": 0,
-   "at": "2026-12-31T09:58:52.251Z",
-   "seconds": 10,
+   "at": "2026-12-31T21:45:55.189Z",
+   "seconds": 9,
    "report": [
     {
      "list": "양산시복지재단 채용공고",
